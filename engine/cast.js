@@ -3,7 +3,7 @@ const id = v => typeof v==='string' && /^[a-z][a-z0-9_]{0,31}$/.test(v);
 const color = v => typeof v==='string' && /^#[0-9a-f]{6}$/i.test(v);
 const vec = v => Array.isArray(v) && v.length===3 && v.every(x=>Number.isFinite(x)&&Math.abs(x)<=1000);
 const motions = ['idle','walk','talk','wave'];
-const joints = ['root','head','leftArm','rightArm','leftLeg','rightLeg','mouth'];
+const joints = ['root','head','leftArm','rightArm','leftLeg','rightLeg','mouth','leftElbow','rightElbow','leftKnee','rightKnee','leftHand','rightHand'];
 const record = v => !!v && typeof v==='object' && !Array.isArray(v);
 export function validateCast(project) {
   const cast=project.cast??[], ids=new Set(['hafiz']);
