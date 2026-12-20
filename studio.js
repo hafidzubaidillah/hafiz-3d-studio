@@ -1,40 +1,56 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {Muxer,ArrayBufferTarget} from 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm';
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
-import {buildObjects,disposeObjects} from './engine/geometry-builder.js?v=4.3.0';
-import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.3.0';
-import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=4.3.0';
-import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.3.0';
-import {character} from './engine/character.js?v=4.3.0';
-import {bedroom} from './engine/bedroom.js?v=4.3.0';
-import {world} from './engine/world.js?v=4.3.0';
-import {demo,validate,shotAt} from './engine/project.js?v=4.3.0';
+import {buildObjects,disposeObjects} from './engine/geometry-builder.js?v=4.4.0';
+import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.4.0';
+import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=4.4.0';
+import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.4.0';
+import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=4.4.0';
+import {character} from './engine/character.js?v=4.4.0';
+import {bedroom} from './engine/bedroom.js?v=4.4.0';
+import {world} from './engine/world.js?v=4.4.0';
+import {demo,validate,shotAt} from './engine/project.js?v=4.4.0';
 const $=id=>document.getElementById(id),canvas=$('canvas'),status=s=>$('status').textContent=s;
 const r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;
-const scene=new T.Scene();scene.background=new T.Color(0xd6c9b8);scene.fog=new T.Fog(0xd6c9b8,15,40);const camera=new T.PerspectiveCamera(35,16/9,.1,100);const ambient=new T.HemisphereLight(0xfff4df,0x77849b,2);scene.add(ambient);const sun=new T.DirectionalLight(0xffe4bf,3);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);const town=new T.Group();scene.add(town);world(town);const room=bedroom(scene);const actor=character();scene.add(actor.root);const resetPose=snapshotPose(actor);const fadeScene=new T.Scene(),fadeCamera=new T.Camera();const fadeMaterial=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});const fadeQuad=new T.Mesh(new T.PlaneGeometry(2,2),fadeMaterial);fadeQuad.frustumCulled=false;fadeScene.add(fadeQuad);$('engineVersion').textContent='Engine '+ENGINE_VERSION+' · 30 FPS';
+const scene=new T.Scene();scene.background=new T.Color(0xd6c9b8);scene.fog=new T.Fog(0xd6c9b8,15,40);const camera=new T.PerspectiveCamera(35,16/9,.1,100);const ambient=new T.HemisphereLight(0xfff4df,0x77849b,2);scene.add(ambient);const sun=new T.DirectionalLight(0xffe4bf,3);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);const town=new T.Group();scene.add(town);world(town);const room=bedroom(scene);let actor=character();scene.add(actor.root);let resetPose=snapshotPose(actor);const fadeScene=new T.Scene(),fadeCamera=new T.Camera();const fadeMaterial=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});const fadeQuad=new T.Mesh(new T.PlaneGeometry(2,2),fadeMaterial);fadeQuad.frustumCulled=false;fadeScene.add(fadeQuad);const subtitleScene=new T.Scene(),subtitleCanvas=document.createElement('canvas');subtitleCanvas.width=1024;subtitleCanvas.height=192;const subtitleCtx=subtitleCanvas.getContext('2d'),subtitleTex=new T.CanvasTexture(subtitleCanvas);subtitleTex.colorSpace=T.SRGBColorSpace;const subtitleMat=new T.MeshBasicMaterial({map:subtitleTex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});const subtitleQuad=new T.Mesh(new T.PlaneGeometry(1,1),subtitleMat);subtitleQuad.frustumCulled=false;subtitleScene.add(subtitleQuad);let lastSubtitle='';
+function drawSubtitle(cue){
+const key=cue?cue.actor+': '+cue.text:'';
+if(!key)return;
+if(key!==lastSubtitle){
+subtitleCtx.clearRect(0,0,1024,192);subtitleCtx.fillStyle='rgba(10,15,24,0.83)';subtitleCtx.fillRect(16,12,992,168);
+subtitleCtx.font='bold 28px sans-serif';subtitleCtx.fillStyle='#f4c979';subtitleCtx.textAlign='center';subtitleCtx.fillText(cue.actor.toUpperCase(),512,49);
+subtitleCtx.font='40px sans-serif';subtitleCtx.fillStyle='#ffffff';const lines=[];let line='';
+for(const word of cue.text.split(/\s+/)){if(line&&subtitleCtx.measureText(line+' '+word).width>920){lines.push(line);line=word}else line+=(line?' ':'')+word}if(line)lines.push(line);
+lines.slice(0,2).forEach((l,i)=>subtitleCtx.fillText(i===1&&lines.length>2?l+'…':l,512,103+i*48,920));
+subtitleTex.needsUpdate=true;lastSubtitle=key;
+}
+const w=1.85,h=w*192/1024*camera.aspect;subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(0,-1+h/2+.045,0);
+const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
+}
+$('engineVersion').textContent='Engine '+ENGINE_VERSION+' · 30 FPS';
 let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
 function level(t){if(!buffer)return .4+.3*Math.sin(t*12);const a=buffer.getChannelData(0),i=Math.floor(t*buffer.sampleRate),n=Math.min(512,a.length-i);if(n<=0)return 0;let sum=0;for(let j=0;j<n;j++)sum+=a[i+j]**2;return Math.min(1,Math.sqrt(sum/n)*5)}
-function finishFrame(t){const shot=shotAt(p,t);poseSupporting(supporting,shot,t,level(t));attachments.reset();applyTracks(tracks,t);const activeAttachments=attachments.apply(t);
+function finishFrame(t){const shot=shotAt(p,t);poseSupporting(supporting,shot,t,level(t));const castActors=new Map([["hafiz",actor],...[...supporting].map(([id,e])=>[id,e.actor])]);applyPerformance(castActors,p.performance??[],t,p.duration);const cue=dialogueAt(p.dialogue??[],t,p.duration);if(p.dialogue?.length){for(const [id,a] of castActors){const active=id===cue?.actor;const mouthLevel=active?(buffer?level(t):.25+.65*Math.abs(Math.sin(t*13))):0;a.joints.mouth.scale.y=.025+.09*mouthLevel}}attachments.reset();applyTracks(tracks,t);const activeAttachments=attachments.apply(t);
 const c=cinematicAt(shotAt(p,t),t);
 if(c.camera){camera.position.set(...c.camera.eye);camera.lookAt(...c.camera.target);camera.fov=c.camera.fov;camera.updateProjectionMatrix()}
 if(c.lighting){const l=c.lighting;sun.intensity=l.sun;ambient.intensity=l.ambient;sun.position.set(...l.sunPosition);sun.color.setRGB(...l.sunColor,T.SRGBColorSpace);scene.background.setRGB(...l.background,T.SRGBColorSpace);scene.fog.color.copy(scene.background)}
 $('trackInfo').textContent=describeTracks(tracks,t)+' · '+(1+supporting.size)+' cast · '+activeAttachments+' attached'+(c.camera?' · Camera keys':'')+(c.lighting?' · Light keys':'')+(c.fade>0?' · Fade '+Math.round(c.fade*100)+'%':'');
-r.render(scene,camera);
+r.render(scene,camera);if(cue)drawSubtitle(cue);
 if(c.fade>0){fadeMaterial.opacity=c.fade;const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(fadeScene,fadeCamera)}finally{r.autoClear=auto}}}
 function draw(t){resetPose();ambient.intensity=2;sun.color.set(0xffe4bf);sun.position.set(4,8,5);if(camera.fov!==35){camera.fov=35;camera.updateProjectionMatrix()}const s=shotAt(p,t),u=t-s.start;const custom=s.environment==='custom';dynamic.visible=custom;if(custom){town.visible=false;room.group.visible=false;scene.background.set(0xbfcddd);scene.fog.color.copy(scene.background);sun.intensity=3;actor.root.visible=s.hideCharacter!==true;actor.pose(t,s.motion,s.expression,level(t));actor.root.position.set(...(s.position||[2,0,0]));actor.root.rotation.set(0,s.yaw||0,0);const a=s.eye||[5,3,7],b=s.eyeEnd||a;const q=Math.max(0,Math.min(1,u/(s.end-s.start)));camera.position.set(...a.map((v,i)=>v+(b[i]-v)*q));camera.lookAt(...(s.target||[0,1,0]));finishFrame(t);return}const night=s.environment==='bedroom';town.visible=!night;room.group.visible=night;scene.background.set(night?0x11182b:0xd6c9b8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:3;if(night){const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};const q=smooth(u/Math.max(.1,s.end-s.start));actor.pose(t,s.motion,s.expression,level(t));actor.root.visible=s.framing!=='clock';actor.root.position.set(...(s.position||[-.8,0,-.5]));actor.root.rotation.set(0,s.yaw||0,0);if(s.action==='wake'){actor.root.rotation.x=-Math.PI/2*(1-smooth(u/3));actor.root.position.y=.9*(1-smooth(u/3));}const from=s.eye||[3,2.7,5],to=s.eyeEnd||from;camera.position.set(...from.map((v,i)=>v+(to[i]-v)*q));camera.lookAt(...(s.target||[-.8,1.5,-.5]));room.lamp.intensity=s.light==='off'?0:12;finishFrame(t);return}actor.root.visible=true;actor.root.rotation.set(0,0,0);let x=0;for(const k of p.shots){if(k.start>t)break;if(k.motion==='walk')x+=Math.min(t-k.start,k.end-k.start)*.4}actor.root.position.x=x;actor.pose(t,s.motion,s.expression,level(t));const a=s.camera==='orbit'?.35*Math.sin(u*.7):.15,d=s.camera==='close'?4:7;camera.position.set(x+Math.sin(a)*d,s.camera==='close'?2.3:2.8,Math.cos(a)*d);camera.lookAt(x,s.camera==='close'?2:1.35,0);finishFrame(t)}
 function load(q){
-const next=validateCast(validateCinematics(validate(q)));const objects=buildObjects(next.objects);
-const candidate=new Map();let nextTracks,nextAttachments;
+const next=validatePerformance(validateCast(validateCinematics(validate(q))));const objects=buildObjects(next.objects);
+const candidate=new Map();let nextTracks,nextAttachments;const nextActor=character({articulated:next.motionRig==="articulated"});
 try{
-  for(const style of next.cast??[]){const a=character(style);candidate.set(style.id,{actor:a,reset:snapshotPose(a)})}
+  for(const style of next.cast??[]){const a=character({...style,articulated:next.motionRig==="articulated"});candidate.set(style.id,{actor:a,reset:snapshotPose(a)})}
   const castActors=new Map([...candidate].map(([id,e])=>[id,e.actor]));
-  nextTracks=compileTracks(next.tracks,objects,actor,next.duration,castActors);
-  const allActors=new Map([['hafiz',actor],...castActors]);
+  nextTracks=compileTracks(next.tracks,objects,nextActor,next.duration,castActors);
+  const allActors=new Map([['hafiz',nextActor],...castActors]);
   nextAttachments=compileAttachments(next.attachments,objects,allActors,next.duration);
-}catch(e){disposeObjects(objects);for(const e2 of candidate.values())disposeObjects(e2.actor.root);throw e}
-stop();for(const e of supporting.values())disposeObjects(e.actor.root);
+}catch(e){disposeObjects(objects);disposeObjects(nextActor.root);for(const e2 of candidate.values())disposeObjects(e2.actor.root);throw e}
+stop();disposeObjects(actor.root);actor=nextActor;resetPose=snapshotPose(actor);scene.add(actor.root);for(const e of supporting.values())disposeObjects(e.actor.root);
 supporting=candidate;for(const e of supporting.values())scene.add(e.actor.root);attachments=nextAttachments;
 tracks=nextTracks;disposeObjects(dynamic);dynamic=objects;scene.add(dynamic);p=next;
 if(p.aspect==='portrait'||p.aspect==='landscape'){$('ratio').value=p.aspect==='portrait'?'tall':'wide';size()}
