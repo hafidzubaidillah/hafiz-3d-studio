@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compileTracks,applyTracks,sampleTrack,snapshotPose,describeTracks} from '../engine/animation-engine.js';
+const vec=(...values)=>({values,set(...v){this.values=v},clone(){return vec(...this.values)},copy(o){this.set(...o.values)}});
+const node=name=>({name,position:vec(0,0,0),rotation:vec(0,0,0),scale:vec(1,1,1)});
+const setup=()=>{const ball=node('ball'),root=node('root'),head=node('head');head.position.set(0,2.15,0);return {ball,root,head,objects:{traverse(f){f(ball)}},actor:{joints:{root,head}}}};
+const key=(time,value)=>({time,value});
+const track={target:'ball',property:'position',keys:[key(0,[0,.4,0]),key(.5,[.25,2,0]),key(1,[.5,.4,0])]};
+test('interpolation between integer seconds, clamping and backwards seeks',()=>{const s=setup(),ts=compileTracks([track],s.objects,s.actor,1);for(const [t,y] of [[0,.4],[.25,1.2],[.5,2],[1,.4],[.5,2],[-1,.4],[2,.4]]){applyTracks(ts,t);assert.ok(Math.abs(s.ball.position.values[1]-y)<1e-10)}assert.match(describeTracks(ts,.5),/1 tracks · 3 keys/);});
+test('smooth interpolation and single key',()=>{assert.deepEqual(sampleTrack({keys:[key(0,[0,0,0]),key(1,[1,1,1])],easing:'smooth'},.25),[.15625,.15625,.15625]);assert.deepEqual(sampleTrack({keys:[key(.5,[1,2,3])]},99),[1,2,3]);});
+test('character transforms can reset before evaluating another project',()=>{const s=setup(),reset=snapshotPose(s.actor);const ts=compileTracks([{target:'hafiz.head',property:'scale',keys:[key(0,[2,3,4])]}],s.objects,s.actor,1);applyTracks(ts,0);assert.deepEqual(s.head.scale.values,[2,3,4]);s.head.position.set(8,8,8);reset();assert.deepEqual(s.head.scale.values,[1,1,1]);assert.deepEqual(s.head.position.values,[0,2.15,0]);});
+test('invalid target, duplicate, unordered keys and invalid scale fail',()=>{const s=setup();const compile=t=>compileTracks(t,s.objects,s.actor,1);for(const t of [[{...track,target:'missing'}],[track,track],[{...track,keys:[key(1,[0,0,0]),key(0,[0,0,0])]}],[{...track,property:'scale',keys:[key(0,[1,0,1])]}]])assert.throws(()=>compile(t));});
