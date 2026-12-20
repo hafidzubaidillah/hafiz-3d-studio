@@ -1,4 +1,4 @@
-export const ENGINE_VERSION = '4.2.0';
+export const ENGINE_VERSION = '4.3.0';
 const props = ['position', 'rotation', 'scale'];
 
 export function snapshotPose(actor) {
@@ -12,7 +12,7 @@ export function snapshotPose(actor) {
   };
 }
 
-export function compileTracks(tracks=[], objects, actor, duration) {
+export function compileTracks(tracks=[], objects, actor, duration, supporting = new Map()) {
   if (!Array.isArray(tracks) || tracks.length > 200) throw Error('Invalid tracks');
   const nodes = new Map();
   objects.traverse(n => {
@@ -22,6 +22,7 @@ export function compileTracks(tracks=[], objects, actor, duration) {
     }
   });
   for (const [k,v] of Object.entries(actor.joints)) nodes.set('hafiz.'+k,v);
+  for (const [id, other] of supporting) for(const [k,v] of Object.entries(other.joints)) nodes.set(id+'.'+k,v);
   const used = new Set();
   return tracks.map(track => {
     if (!track || typeof track !== 'object') throw Error('Invalid track');
