@@ -10,7 +10,7 @@ function keys(list,duration,valid,label){
   if(!Array.isArray(list)||!list.length||list.length>500)throw Error('Invalid '+label+' keyframes');
   let last=-1;
   for(const k of list){
-    if(!k||!finite(k.time,0,duration)||k.time<=last||!valid(k))throw Error('Invalid '+label+' keyframe');
+    if(!k||!finite(k.time,0,duration+1e-7)||k.time<=last||!valid(k))throw Error('Invalid '+label+' keyframe');
     last=k.time;
   }
 }
