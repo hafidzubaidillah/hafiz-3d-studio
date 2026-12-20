@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "character": "HAFIZ_001",
+  "duration": 12,
+  "shots": [
+    {
+      "start": 0,
+      "end": 4,
+      "motion": "walk",
+      "camera": "wide"
+    },
+    {
+      "start": 4,
+      "end": 8,
+      "motion": "talk",
+      "camera": "close"
+    },
+    {
+      "start": 8,
+      "end": 12,
+      "motion": "wave",
+      "camera": "orbit"
+    }
+  ]
+}
