@@ -1,0 +1,57 @@
+// Project-time character performance and speaker cues. No wall-clock state.
+const actions=['idle','walk','run','sitDown','sit','standUp','reach','pickUp','wave','talk'];
+const expressions=['neutral','surprised','happy','worried','sad'];
+const vec=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<=1000);
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const mix=(a,b,q)=>a+(b-a)*q;
+function validWindow(c,d){return c&&Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.start>=0&&c.end>c.start&&c.end<=d}
+function noOverlap(rows,key){
+  const groups=new Map();for(const row of rows){const k=key(row);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(row)}
+  for(const group of groups.values()){group.sort((a,b)=>a.start-b.start);for(let i=1;i<group.length;i++)if(group[i].start<group[i-1].end)throw Error('Overlapping performance or dialogue')}
+}
+export function validatePerformance(p){
+  if(p.motionRig!==undefined&&!['legacy','articulated'].includes(p.motionRig))throw Error('Invalid motion rig');
+  const ids=new Set(['hafiz',...(p.cast??[]).map(c=>c.id)]), clips=p.performance??[], cues=p.dialogue??[];
+  if(!Array.isArray(clips)||clips.length>500||!Array.isArray(cues)||cues.length>500)throw Error('Invalid performance timeline');
+  if(clips.length&&p.motionRig!=='articulated')throw Error('Performance requires articulated motionRig');
+  for(const c of clips)if(!validWindow(c,p.duration)||!ids.has(c.actor)||!actions.includes(c.action)||!vec(c.position)||(c.to!==undefined&&!vec(c.to))||(c.yaw!==undefined&&!Number.isFinite(c.yaw))||(c.yawEnd!==undefined&&!Number.isFinite(c.yawEnd))||(c.expression!==undefined&&!expressions.includes(c.expression)))throw Error('Invalid performance clip');
+  for(const c of cues)if(!validWindow(c,p.duration)||!ids.has(c.actor)||typeof c.text!=='string'||c.text.length<1||c.text.length>120)throw Error('Invalid dialogue cue');
+  noOverlap(clips,c=>c.actor);noOverlap(cues,()=>0);return p;
+}
+const active=(c,t,d)=>t>=c.start&&(t<c.end||(t===d&&c.end===d));
+export function dialogueAt(cues,t,duration){return cues.find(c=>active(c,t,duration))??null}
+export function performanceAt(clips,t,duration){return clips.filter(c=>active(c,t,duration))}
+export function poseAt(c,t){
+  const d=c.end-c.start,u=Math.max(0,Math.min(d,t-c.start)),q=smooth(u/d),v=c.to??c.position;
+  const p=c.position.map((x,i)=>mix(x,v[i],q));
+  const dx=v[0]-c.position[0],dz=v[2]-c.position[2];
+  const yawStart=c.yaw??(Math.hypot(dx,dz)>.001?Math.atan2(dx,dz):0);const yaw=mix(yawStart,c.yawEnd??yawStart,q);
+  let hip=0,knees=[0,0],legs=[0,0],arms=[0,0],elbows=[0,0],armZ=[-.08,.08],head=0;
+  const envelope=smooth(u/.25)*smooth((d-u)/.25);
+  if(c.action==='walk'||c.action==='run'){
+    const run=c.action==='run',dist=Math.hypot(dx,dz),phase=2*Math.PI*(dist>.001?dist*q/(run?1.55:1.05):u*(run?2.4:1.5));
+    const amp=(run?.85:.5)*envelope;
+    for(let i=0;i<2;i++){const s=i?1:-1,w=s*Math.sin(phase);legs[i]=amp*w;knees[i]=Math.max(0,w)*(run?.95:.55)*envelope;arms[i]=-amp*w*.85;elbows[i]=-(run?.8:.18)*envelope}
+    hip=(run?.055:.025)*envelope*Math.abs(Math.sin(phase*2));head=run?-.09*envelope:0;
+  }else if(['sitDown','sit','standUp'].includes(c.action)){
+    const w=c.action==='sit'?1:c.action==='sitDown'?q:1-q;hip=-.43*w;legs=[-1.48*w,-1.48*w];knees=[1.48*w,1.48*w];arms=[-.25*w,-.25*w];elbows=[-.23*w,-.23*w];head=.07*w;
+  }else if(c.action==='reach'||c.action==='pickUp'){
+    const w=Math.sin(Math.PI*u/d)**2;arms[1]=-.85*w;elbows[1]=-.34*w;
+    if(c.action==='pickUp'){hip=-.35*w;legs=[-.6*w,-.6*w];knees=[.9*w,.9*w];head=.25*w}
+  }else if(c.action==='wave'){
+    armZ[1]=.08+(1.85+.25*Math.sin(u*7))*envelope;elbows[1]=-.35*envelope;
+  }else if(c.action==='talk'){arms[1]=-.25*envelope*(.5+.5*Math.sin(u*5));elbows[1]=-.38*envelope;}
+  p[1]+=hip;
+  return {position:p,yaw,legs,knees,arms,elbows,armZ,head,expression:c.expression??'neutral'};
+}
+export function applyPerformance(actors,clips,t,duration){
+  for(const c of performanceAt(clips,t,duration)){
+    const a=actors.get(c.actor),j=a.joints,v=poseAt(c,t);
+    j.root.position.set(...v.position);j.root.rotation.set(0,v.yaw,0);j.head.rotation.set(v.head,0,0);
+    for(const [i,side] of ['left','right'].entries()){
+      j[side+'Leg'].rotation.set(v.legs[i],0,0);j[side+'Knee'].rotation.set(v.knees[i],0,0);
+      j[side+'Arm'].rotation.set(v.arms[i],0,v.armZ[i]);j[side+'Elbow'].rotation.set(v.elbows[i],0,0);
+    }
+    a.face(v.expression,0,t);
+  }
+}
