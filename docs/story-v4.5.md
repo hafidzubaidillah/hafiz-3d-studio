@@ -1,0 +1,7 @@
+# Story Engine V4.5
+A story file uses format "hafiz-story-v1", title, aspect, motionRig, optional cast, locations, and scenes.
+Each location has a unique id and objects array. Every top-level object requires a unique id across all locations; nested named objects also require unique ids. Locations are built once and only the active location is shown.
+Each scene has a unique id, title, location id, duration in seconds and shots covering the complete local duration. Shots use the previous camera/light schema, but their start/end are relative to the scene. Camera/light keys remain relative to their individual shot.
+Optional scene performance, dialogue, attachments and tracks use scene-local times. Compilation offsets those times to the full project timeline. A target/property track may occur only once per story; use separate location-specific objects or performance clips for repeated movements. The compile result keeps the HAFIZ_001 character and runs the existing validated deterministic renderer.
+ZIP entries: project.json (mandatory), audio/narration.mp3 or .wav (optional), or audio/soundtrack.mp3 or .wav (optional). Narration takes priority. A soundtrack plays during render but is not used as speech amplitude; dialogue mouth motion is procedural. Upload a separately recorded narration track through the audio input if desired. Audio must match total timeline duration. No automatic speech synthesis.
+Legacy version-1 project JSON and ZIP remain supported.
