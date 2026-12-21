@@ -25,7 +25,7 @@ export function universeCharacter(code,outfit='default'){
  const smile=mesh(head,new T.TubeGeometry(new T.QuadraticBezierCurve3(
    new T.Vector3(-.099,-.161,.507),new T.Vector3(0,-.26,.53),new T.Vector3(.099,-.161,.507)),12,.013,7,false),'#57272b',0,0,0);
  smile.visible=false;
- const joints={root,head,mouth},eyes=[],brows=[];
+ const joints={root,head,mouth},eyes=[],brows=[],pupils=[];
  const darkPants=outfit==='sleep'?'#566e97':kind==='bows'?'#9b5372':'#25334a';
  box(root,fabric,0,1.313,0,.81,.835,.54,.15);
  box(root,kind==='hero'?navy:fabric,0,.956,0,.805,.122,.538,.05);
@@ -45,7 +45,8 @@ export function universeCharacter(code,outfit='default'){
    box(knee,accent,0,-.343,.329,.23,.04,.024,.01);
    if(c.cut!=='hijab')oval(head,skin,s*.625,-.062,0,.086,.132,.081);
    const eye=joint(head,s*.237,-.035,.501);eyes.push(eye);
-   oval(eye,ink,0,0,0,.057,.087,.023);oval(eye,'#fffaf4',-.015,.031,.023,.016,.017,.007);
+   const pupil=joint(eye,0,0,0);pupils.push(pupil);
+   oval(pupil,ink,0,0,0,.057,.087,.023);oval(pupil,'#fffaf4',-.015,.031,.023,.016,.017,.007);
    brows.push(oval(head,hair,s*.236,.103,.502,.084,.018,.016,s*.075));
    oval(head,'#d9826c',s*.359,-.134,.483,.069,.023,.01);
  }
@@ -132,8 +133,9 @@ export function universeCharacter(code,outfit='default'){
  if(outfit==='school'){box(root,'#b33542',0,1.42,.285,.102,.43,.031,.013)}
  if(outfit==='sleep')for(let i=0;i<3;i++)oval(root,white,0,1.15+i*.178,.273,.027,.027,.017);
  function face(expr='neutral',level=0,t=0){
+   pupils.forEach(p=>p.position.set(.009*Math.sin(t*1.7),.004*Math.sin(t*2.3),0));
    const happy=expr==='happy',shock=expr==='surprised',sad=expr==='sad'||expr==='worried';
-   eyes.forEach((e,i)=>{e.scale.y=(t%4<.10?.14:1)*(happy?.77:shock?1.17:1);brows[i].rotation.z=(i?1:-1)*(sad?-.34:kind==='hero'?.2:.08);brows[i].position.y=shock?.156:.103});
+   eyes.forEach((e,i)=>{e.scale.y=(((t+code.charCodeAt(0)*.13+Number(code.slice(-3))*.37)%4.3<.12?.14:1))*(happy?.77:shock?1.17:1);brows[i].rotation.z=(i?1:-1)*(sad?-.34:kind==='hero'?.2:.08);brows[i].position.y=shock?.156:.103});
    smile.visible=happy&&level===0;
    mouth.visible=!smile.visible;
    mouth.scale.x=shock?.061:happy?.127:.091;mouth.scale.y=.021+(shock?.049:happy?.019:0)+.071*level;
@@ -154,5 +156,6 @@ export function universeCharacter(code,outfit='default'){
    face(expr,talk?level:0,t);
  }
  function speak(value){if(value>0){smile.visible=false;mouth.visible=true;mouth.scale.y=.025+.09*value}}
- return {root,joints,pose,face,speak};
+ function gaze(yaw,pitch){pupils.forEach(p=>p.position.set(.025*Math.max(-1,Math.min(1,yaw)), -.018*Math.max(-1,Math.min(1,pitch)),0));}
+ return {root,joints,pose,face,speak,gaze};
 }
