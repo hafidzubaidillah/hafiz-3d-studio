@@ -5,6 +5,9 @@ const mix=(a,b,t)=>a+(b-a)*t;
 // Optional quadratic curve, sampled by arc length rather than parameter time.
 export function curvePath(v,w,b){
  if(!Array.isArray(b)||b.length!==3||!b.every(Number.isFinite)||b[1]!==v[1])throw Error('Invalid level curve control');
+ const ax=b[0]-v[0],az=b[2]-v[2],bx=w[0]-2*b[0]+v[0],bz=w[2]-2*b[2]+v[2];
+ const denom=bx*bx+bz*bz,u=denom?max(0,min(1,-(ax*bx+az*bz)/denom)):0;
+ if(hypot(ax+u*bx,az+u*bz)<.001)throw Error('Curve reverses or stops');
  const points=[],N=128;let length=0;
  for(let i=0;i<=N;i++){
   const u=i/N,x=(1-u)**2*v[0]+2*u*(1-u)*b[0]+u*u*w[0],z=(1-u)**2*v[2]+2*u*(1-u)*b[2]+u*u*w[2];
@@ -101,11 +104,13 @@ export function stridePose(a,r,t){
   j[side+'Elbow'].rotation.set(mix(-fade*(.31+.79*run+.12*swing),-.48,wave),0,s*wave*(.78+.32*sin(10*t)));
   j[side+'Hand'].rotation.set(.13*fade*swing,0,s*.27*wave*sin(10*t-.6));
  }
+ const ahead=sample(min(total,d+.45*scale)).yaw;
+ const behind=sample(max(0,d-.45*scale)).yaw;
+ const turn=atan2(sin(ahead-behind),cos(ahead-behind));
  const lean=fade*(.047+.145*run);
- body.rotation.set(lean,-1.8*twist,-.44*sway);
+ body.rotation.set(lean,-1.8*twist,-.44*sway-fade*max(-.16,min(.16,turn*(.12+.09*run))));
  body.position.set(0,-1,0).applyQuaternion(body.quaternion);body.position.y+=1;
  j.head.rotation.x+=fade*.036*sin(2*PI*phase-.48)-lean*.62;
- const ahead=sample(min(total,d+.45*scale)).yaw;
  j.head.rotation.y+=.7*twist+fade*.65*atan2(sin(ahead-center.yaw),cos(ahead-center.yaw));j.head.rotation.z+=.4*sway;
  a.follow(t,fade*1.3*cos(PI*phase-.35));
  return feet;
