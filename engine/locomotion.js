@@ -43,14 +43,33 @@ export function planMotion(p){
    c.yaw!==undefined||c.yawEnd!==undefined||(c.gesture!==undefined&&c.gesture!=='wave'))
     throw Error('Grounded walk/run needs a level path, automatic yaw, ≥0.25s and ≤6 units/s');
   const yaw=curve?.points[0].yaw??atan2(w[0]-v[0],w[2]-v[2]),prev=last.get(c.actor);
-  const linked=prev&&prev.c.end===c.start&&prev.c.to.every((x,i)=>x===v[i])&&cos(yaw-prev.endYaw)>1-1e-12;
+  const adjacent=prev&&prev.c.end===c.start&&prev.c.to.every((x,i)=>x===v[i]);
+  const linked=adjacent&&cos(yaw-prev.endYaw)>1-1e-12;
   const row={c,D,dt,yaw,endYaw:curve?.points.at(-1).yaw??yaw,curve,speed:D/dt,run:+(c.action==='run'),start:linked?prev.start+prev.D:0,
    origin:linked?prev.origin:v,steps:linked?prev.steps:[]};
   if(linked){prev.next=row;row.prev=prev}
+  if(adjacent&&!linked&&p.motionTransitions!=='off')bridgeTurn(prev,row);
   row.steps.push(row);
   plans.set(c,row);last.set(c.actor,row);
  }
  return plans;
+}
+// Keep authored timestamps and positions. Reserve time on either side of a sharp join.
+// Only plan a transfer when both clips can spare time without exceeding the speed limit.
+function bridgeTurn(a,b){
+ const delta=atan2(sin(b.yaw-a.endYaw),cos(b.yaw-a.endYaw));
+ if(Math.abs(delta)<PI/12)return;
+ const count=1+Math.ceil(Math.abs(delta)/(PI/4)-1e-9);
+ const half=min(.157*count,.41*a.dt,.41*b.dt,a.dt-max(.25,a.D/6),b.dt-max(.25,b.D/6));
+ if(half<count*.1-1e-9)return;
+ const start=a.c.end-half,end=b.c.start+half;
+ const turn={c:{start,end,position:b.c.position,yaw:a.endYaw},delta,count};
+ a.exitTurn=b.entryTurn=turn;
+ a.c={...a.c,end:start};
+ b.c={...b.c,start:end};
+ for(const r of [a,b]){
+  r.dt=r.c.end-r.c.start;r.speed=r.D/r.dt;
+ }
 }
 // Hermite interpolation with harmonic-mean velocities at internal joins.
 export function distanceAt(r,t){
@@ -59,6 +78,8 @@ export function distanceAt(r,t){
  return r.start+r.D*ease(u)+r.dt*u*(1-u)*((1-u)*speed(r.prev)-u*speed(r.next));
 }
 export function stridePose(a,r,t){
+ if(r.entryTurn&&t<=r.c.start)return pivotPose(a,r.entryTurn,t);
+ if(r.exitTurn&&t>=r.c.end)return pivotPose(a,r.exitTurn,t);
  if(r.c.locomotion==='pivot')return pivotPose(a,r,t);
  const j=a.joints,scale=a.root.scale.x,hip=j.pelvis,body=j.spine;
  const d=distanceAt(r,t),total=r.steps.at(-1).start+r.steps.at(-1).D;
@@ -116,10 +137,16 @@ export function stridePose(a,r,t){
   j[side+'Elbow'].rotation.set(mix(-fade*(.31+.79*run+.12*swing),-.48,wave),0,s*wave*(.78+.32*sin(10*t)));
   j[side+'Hand'].rotation.set(.13*fade*swing,0,s*.27*wave*sin(10*t-.6));
  }
+ // Ease the independent personality layer into a neutral pose at each pivot.
+ const blendIn=r.steps[0].entryTurn?ease((t-r.steps[0].c.start)/.26):1;
+ const blendOut=last.exitTurn?ease((last.c.end-t)/.26):1;
+ const mixHead=blendIn*blendOut;
+ j.head.rotation.set(j.head.rotation.x*mixHead,j.head.rotation.y*mixHead,j.head.rotation.z*mixHead);
  const ahead=sample(min(total,d+.45*scale)).yaw;
  const behind=sample(max(0,d-.45*scale)).yaw;
  const turn=atan2(sin(ahead-behind),cos(ahead-behind));
- const lean=fade*(.047+.145*run);
+ const brake=last.exitTurn?ease((t-last.c.end+.45)/.28)*ease((last.c.end-t)/.17):0;
+ const lean=fade*(.047+.145*run)-.085*brake;
  body.rotation.set(lean,-1.8*twist,-.44*sway-fade*max(-.16,min(.16,turn*(.12+.09*run))));
  body.position.set(0,-1,0).applyQuaternion(body.quaternion);body.position.y+=1;
  j.head.rotation.x+=fade*.036*sin(2*PI*phase-.48)-lean*.62;
