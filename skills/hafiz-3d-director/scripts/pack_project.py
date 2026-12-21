@@ -107,6 +107,21 @@ def safe_asset(root,name):
 def validate(p,root):
     ids=set(); seen=set(); models=[]
     require(p.get("aspect","landscape") in {"landscape","portrait"},"Invalid aspect")
+    if p.get("environment")=="classroom":
+        d=duration(p.get("duration",9))
+        require(d>=1 and p.get("teacher","BU_RATNA_008")=="BU_RATNA_008","Classroom requires Bu Ratna and at least one second")
+        c=p.get("crowd")
+        require(isinstance(c,dict),"Missing crowd")
+        n=c.get("count");seed=c.get("seed",12345)
+        require(type(n) is int and 1<=n<=100 and type(seed) is int and 0<=seed<=4294967295,"Invalid class size or seed")
+        for key,value in dict(type="students",style="anime-chibi-c",uniform="school",layout="classroom_seating",variation="automatic",animation="automatic").items():
+            require(c.get(key,value)==value,"Unsupported crowd "+key)
+        allowed=["HAFIZ_001","RAKA_006","NAUFAL_007","NISA_011","BIMO_012","ATQO_005","HANA_004"]
+        a=c.get("students",allowed[:min(n,4)])
+        require(isinstance(a,list) and "HAFIZ_001" in a and len(a)<=n and all(i in allowed for i in a) and len(set(a))==len(a),"Invalid student list")
+        v=p.get("views",["wide","students","teacher"])
+        require(isinstance(v,list) and 1<=len(v)<=30 and all(x in ["wide","students","teacher","hafiz"] for x in v),"Invalid views")
+        return d,models
     if p.get("format")=="hafiz-custom-v1":
         d=duration(p.get("duration"));require(isinstance(p.get("title"),str) and p.get("aspect") in {"landscape","portrait"},"Custom title/aspect required")
         objects(p.get("objects",[]),ids)
