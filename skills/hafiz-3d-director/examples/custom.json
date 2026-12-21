@@ -1,0 +1,20 @@
+{
+  "format":"hafiz-custom-v1","title":"Robot penjelajah","duration":5,"aspect":"portrait","background":"#7494b3",
+  "look":"daylight","camera":{"eye":[0,2.5,7],"target":[0,1.2,0],"fov":40},
+  "objects":[
+    {"id":"ground","type":"box","size":[10,0.2,10],"position":[0,-0.1,0],"color":"#aec4ba"},
+    {"id":"robot","type":"group","position":[-1,0,0],"children":[
+      {"type":"box","size":[0.85,0.85,0.7],"position":[0,0.9,0],"color":"#266d7c"},
+      {"type":"box","size":[0.65,0.55,0.6],"position":[0,1.65,0],"color":"#f2d494"},
+      {"type":"sphere","size":[0.15,0.15,0.15],"position":[-0.16,1.7,0.31],"color":"#142433"},
+      {"type":"sphere","size":[0.15,0.15,0.15],"position":[0.16,1.7,0.31],"color":"#142433"},
+      {"type":"box","size":[0.24,0.45,0.37],"position":[-0.23,0.25,0],"color":"#254255"},
+      {"type":"box","size":[0.24,0.45,0.37],"position":[0.23,0.25,0],"color":"#254255"},
+      {"id":"robot_arm","type":"group","position":[0.52,1.13,0],"children":[{"type":"box","size":[0.19,0.55,0.2],"position":[0,-0.22,0],"color":"#f2d494"}]}
+    ]}
+  ],
+  "tracks":[
+    {"target":"robot","property":"position","easing":"smooth","keys":[{"time":0,"value":[-1,0,0]},{"time":2.5,"value":[0,0,0]},{"time":5,"value":[0.8,0,0]}]},
+    {"target":"robot_arm","property":"rotation","easing":"smooth","keys":[{"time":0,"value":[0,0,0]},{"time":2,"value":[0,0,1.8]},{"time":4,"value":[0,0,0.4]},{"time":5,"value":[0,0,0]}]}
+  ]
+}
