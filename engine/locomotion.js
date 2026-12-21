@@ -1,4 +1,4 @@
-// Plan contiguous straight paths once. Evaluate in project time, without a playback cursor.
+// Plan contiguous paths with matching tangents once. Evaluate in project time, without a playback cursor.
 const {sin,cos,PI,hypot,atan2,acos,sqrt,min,max}=Math;
 const ease=x=>(x=max(0,min(1,x)),x*x*(3-2*x));
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -33,9 +33,9 @@ export function planMotion(p){
    !['walk','run'].includes(c.action)||!D||v[1]!==w[1]||D>6*dt||dt<.25||
    c.yaw!==undefined||c.yawEnd!==undefined||(c.gesture!==undefined&&c.gesture!=='wave'))
     throw Error('Grounded walk/run needs a level path, automatic yaw, ≥0.25s and ≤6 units/s');
-  const yaw=atan2(w[0]-v[0],w[2]-v[2]),prev=last.get(c.actor);
-  const linked=!curve&&prev&&!prev.curve&&prev.c.end===c.start&&prev.c.to.every((x,i)=>x===v[i])&&cos(yaw-prev.yaw)>1-1e-12;
-  const row={c,D,dt,yaw,curve,speed:D/dt,run:+(c.action==='run'),start:linked?prev.start+prev.D:0,
+  const yaw=curve?.points[0].yaw??atan2(w[0]-v[0],w[2]-v[2]),prev=last.get(c.actor);
+  const linked=prev&&prev.c.end===c.start&&prev.c.to.every((x,i)=>x===v[i])&&cos(yaw-prev.endYaw)>1-1e-12;
+  const row={c,D,dt,yaw,endYaw:curve?.points.at(-1).yaw??yaw,curve,speed:D/dt,run:+(c.action==='run'),start:linked?prev.start+prev.D:0,
    origin:linked?prev.origin:v,steps:linked?prev.steps:[]};
   if(linked){prev.next=row;row.prev=prev}
   row.steps.push(row);
@@ -60,18 +60,26 @@ export function stridePose(a,r,t){
    b.scale=scale;n+=b.count;
   }
  }
- const phase=r.n+(d-r.start)*r.count/r.D,k=Math.floor(phase),u=phase-k;
+ // Add a transfer at the ends so the first planted foot starts at the origin.
+ const last=r.steps.at(-1),contacts=last.n+last.count;
+ const phase=(r.n+(d-r.start)*r.count/r.D)*(contacts+1)/contacts,k=Math.floor(phase),u=phase-k;
  const at=i=>{
-  if(i<0)return 0;
-  const b=i<r.n?r.prev:i>=r.n+r.count?r.next:r;
-  return b?(!b.next&&i===b.n+b.count-1?total:b.start+(i-b.n+.5)*b.D/b.count):total;
+  if(i<=0)return 0;
+  if(i>=contacts)return total;
+  const b=r.steps.find(step=>i<step.n+step.count);
+  return b.start+(i-b.n)*b.D/b.count;
  };
  const fade=ease(min(d,total-d)/min(.48,total*.5));
  let run=r.run;
  if(r.prev)run=mix((r.prev.run+r.run)/2,run,ease((t-r.c.start)/min(.32,r.dt*.5)));
  if(r.next)run=mix((r.next.run+r.run)/2,run,ease((r.c.end-t)/min(.32,r.dt*.5)));
  const stride=sin(PI*phase),sway=-stride*fade*(.065-.038*run),twist=.105*fade*cos(PI*phase);
- const sample=l=>r.curve?sampleCurve(r.curve,l):{x:r.origin[0]+sin(r.yaw)*l,z:r.origin[2]+cos(r.yaw)*l,yaw:r.yaw};
+ const sample=l=>{
+  const b=r.steps.find(step=>l<=step.start+step.D)??r.steps.at(-1);
+  const local=max(0,min(b.D,l-b.start));
+  return b.curve?sampleCurve(b.curve,local):{
+   x:b.c.position[0]+sin(b.yaw)*local,z:b.c.position[2]+cos(b.yaw)*local,yaw:b.yaw};
+ };
  const center=sample(d),x=cos(center.yaw),z=sin(center.yaw);
  j.root.position.set(center.x,r.origin[1],center.z);
  j.root.rotation.set(0,center.yaw,0);
