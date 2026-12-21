@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Structural preflight and ZIP packer for HAFIZ Studio 4.7.7; not a renderer."""
+import argparse
+import json
+import math
+import re
+import shutil
+import struct
+import subprocess
+import wave
+import zipfile
+from pathlib import Path, PurePosixPath
+
+MIB = 1024 * 1024
+CAST = set("HAFIZ_001 MAMA_002 PAPA_003 HANA_004 ATQO_005 RAKA_006 NAUFAL_007 BU_RATNA_008 PAK_BAYU_009 BU_SARI_010 NISA_011 BIMO_012".split())
+MOTIONS = {"idle", "walk", "talk", "wave"}
+ACTIONS = MOTIONS | {"run", "sitDown", "sit", "standUp", "reach", "pickUp"}
+AUDIO = ("audio/narration.mp3", "audio/narration.wav", "audio/soundtrack.mp3", "audio/soundtrack.wav")
+def require(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+def number(v):
+    return type(v) in (int, float) and math.isfinite(v)
+def vector(v, positive=False):
+    return isinstance(v, list) and len(v)==3 and all(number(x) and abs(x)<=1000 and (not positive or x>0) for x in v)
+def window(row, d):
+    return number(row.get("start")) and number(row.get("end")) and 0<=row["start"]<row["end"]<=d+1e-7
+def duration(v):
+    require(number(v) and 0<v<=600, "Duration must be 0–600 seconds")
+    return v
+def objects(rows, ids):
+    for item in rows:
+        typ=item.get("type")
+        require(typ in {"group","box","sphere","cone","cylinder"}, "Unsupported object type")
+        ident=item.get("id")
+        if ident is not None:
+            require(isinstance(ident,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",ident) and ident not in ids, "Duplicate/invalid object ID")
+            ids.add(ident)
+        for k in ("position","rotation"):
+            if k in item: require(vector(item[k]), "Invalid object "+k)
+        if typ=="group": objects(item.get("children",[]),ids)
+        else:
+            require(vector(item.get("size"),True), "Object size must be positive XYZ")
+            require(re.fullmatch(r"#[0-9a-fA-F]{6}",item.get("color","")), "Invalid object color")
+def no_overlap(rows, key):
+    groups={}
+    for r in rows: groups.setdefault(key(r),[]).append(r)
+    for g in groups.values():
+        g.sort(key=lambda r:r["start"])
+        require(all(a["end"]<=b["start"]+1e-8 for a,b in zip(g,g[1:])), "Overlapping time windows")
+def tracks(rows,d,targets,seen):
+    for tr in rows:
+        target,prop=tr.get("target"),tr.get("property")
+        require(target in targets and prop in {"position","rotation","scale"}, "Invalid track target/property: "+str(target))
+        require((target,prop) not in seen and tr.get("easing","linear") in {"linear","smooth"}, "Duplicate track or invalid easing")
+        seen.add((target,prop)); last=-1
+        require(tr.get("keys"), "Empty track")
+        for k in tr["keys"]:
+            t=k.get("time")
+            require(number(t) and last<t<=d and t>=0 and vector(k.get("value"),prop=="scale"), "Invalid track key")
+            last=t
+def timeline(p,d,actors,ids,seen):
+    last=0
+    for s in p.get("shots",[]):
+        require(window(s,d) and abs(s["start"]-last)<=1e-6, "Shot gap/overlap")
+        require(s.get("motion") in MOTIONS and s.get("camera") in {"wide","close","orbit"}, "Invalid shot motion/camera")
+        last=s["end"]
+        for a,c in s.get("cast",{}).items():
+            require(a in actors-{"hafiz"} and vector(c.get("position")) and c.get("motion","idle") in MOTIONS, "Invalid shot cast")
+        local=s["end"]-s["start"]; cin=s.get("cinematic",{}); prev=-1
+        for k in cin.get("camera",[]):
+            t=k.get("time")
+            require(number(t) and prev<t<=local+1e-7 and t>=0 and vector(k.get("eye")) and vector(k.get("target")) and math.dist(k["eye"],k["target"])>.01 and number(k.get("fov")) and 15<=k["fov"]<=100,"Invalid cinematic camera key")
+            prev=t
+        require(all(number(cin.get(x,0)) and cin.get(x,0)>=0 for x in ("fadeIn","fadeOut")) and cin.get("fadeIn",0)+cin.get("fadeOut",0)<=local+1e-8,"Invalid fade")
+    require(abs(last-d)<=1e-6,"Shots must cover duration")
+    for a in p.get("performance",[]):
+        require(window(a,d) and a.get("actor") in actors and a.get("action") in ACTIONS and vector(a.get("position")),"Invalid performance")
+        if "to" in a: require(vector(a["to"]),"Invalid movement target")
+        if "lookAt" in a: require(a["lookAt"] in actors and a["lookAt"]!=a["actor"],"Invalid gaze target")
+    no_overlap(p.get("performance",[]),lambda r:r["actor"])
+    for a in p.get("dialogue",[]):
+        require(window(a,d) and a.get("actor") in actors and isinstance(a.get("text"),str) and 0<len(a["text"])<=120,"Invalid dialogue")
+    no_overlap(p.get("dialogue",[]),lambda r:0)
+    for a in p.get("attachments",[]):
+        require(window(a,d) and a.get("actor") in actors and a.get("object") in ids and a.get("joint") in {"leftHand","rightHand"},"Invalid attachment")
+    no_overlap(p.get("attachments",[]),lambda r:r["object"])
+    joints="root head leftArm rightArm leftLeg rightLeg mouth leftElbow rightElbow leftKnee rightKnee leftHand rightHand".split()
+    tracks(p.get("tracks",[]),d,ids|{a+"."+j for a in actors for j in joints},seen)
+def glb_check(path):
+    with path.open("rb") as f:
+        h=f.read(20)
+        require(len(h)==20,"Truncated GLB")
+        magic,ver,total,n,kind=struct.unpack("<4sIIII",h)
+        require(magic==b"glTF" and ver==2 and total==path.stat().st_size and kind==0x4e4f534a and n<=8*MIB,"Invalid GLB 2.0")
+        meta=json.loads(f.read(n))
+    require(not any("uri" in a for a in meta.get("buffers",[])+meta.get("images",[])),"External GLB URI")
+    require(not meta.get("extensionsRequired"),"Use GLB without required extensions/decoders")
+    require(len(meta.get("nodes",[]))<=5000 and len(meta.get("images",[]))<=64 and sum(a.get("count",0) for a in meta.get("accessors",[]))<=12000000,"Model complexity limit")
+    return {a.get("name") for a in meta.get("animations",[])}
+def safe_asset(root,name):
+    p=PurePosixPath(name)
+    require(not p.is_absolute() and ".." not in p.parts and "\\" not in name,"Unsafe asset path")
+    path=root.joinpath(*p.parts)
+    require(path.is_file() and path.resolve().is_relative_to(root.resolve()) and not path.is_symlink(),"Missing/unsafe asset: "+name)
+    return path
+def validate(p,root):
+    ids=set(); seen=set(); models=[]
+    require(p.get("aspect","landscape") in {"landscape","portrait"},"Invalid aspect")
+    if p.get("format")=="hafiz-custom-v1":
+        d=duration(p.get("duration"));require(isinstance(p.get("title"),str) and p.get("aspect") in {"landscape","portrait"},"Custom title/aspect required")
+        objects(p.get("objects",[]),ids)
+        require(p.get("models") or p.get("objects"),"Empty scene")
+        require(len(p.get("models",[]))<=24,"Too many GLB models")
+        for m in p.get("models",[]):
+            i=m.get("id");require(isinstance(i,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",i) and i not in ids and i not in {"camera","target"},"Duplicate/reserved model ID");ids.add(i)
+            name=m.get("file","");require(name.endswith(".glb"),"Expected .glb")
+            path=safe_asset(root,name);models.append(name);clips=glb_check(path)
+            if "clip" in m: require(m["clip"] in clips,"GLB clip not found")
+        require(sum(safe_asset(root,n).stat().st_size for n in models)<=100*MIB,"Model memory budget exceeded")
+        tracks(p.get("tracks",[]),d,ids|{"camera","target"},seen)
+    else:
+        require(p.get("universe")=="hafiz-v1" and p.get("motionRig")=="articulated","Use registered Hafiz universe")
+        actors={"hafiz"}; identities={"HAFIZ_001"}
+        for c in p.get("cast",[]):
+            a,i=c.get("id"),c.get("identity")
+            require(isinstance(a,str) and re.fullmatch(r"[a-z][a-z0-9_]{0,31}",a) and a not in actors and i in CAST-identities and set(c)<={"id","identity","outfit"},"Invalid/duplicate cast")
+            require(c.get("outfit","default") in {"default","school","sleep","sport"},"Invalid outfit")
+            actors.add(a); identities.add(i)
+        if p.get("format")=="hafiz-story-v1":
+            locations={}
+            for l in p.get("locations",[]):
+                require(l["id"] not in locations,"Duplicate location");locations[l["id"]]=l
+                require(all(o.get("id") for o in l["objects"]),"Location objects require ID");objects(l["objects"],ids)
+            d=0; scenes=set()
+            for s in p.get("scenes",[]):
+                require(s["id"] not in scenes and s["location"] in locations,"Invalid scene");scenes.add(s["id"])
+                span=duration(s["duration"]);timeline(s,span,actors,ids,seen);d+=span
+            duration(d)
+        else:
+            require(p.get("version")==1 and p.get("character")=="HAFIZ_001","Invalid built-in project")
+            d=duration(p.get("duration"));objects(p.get("objects",[]),ids);timeline(p,d,actors,ids,seen)
+    return d,models
+def pack(root,out):
+    root=root.resolve();p=json.loads((root/"project.json").read_text(encoding="utf-8"));d,models=validate(p,root)
+    files=["project.json",*dict.fromkeys(models)]
+    audio=[n for n in AUDIO if (root/n).is_file()]
+    require(len(audio)<=1,"Include only one audio file")
+    if audio:
+        name=audio[0];path=safe_asset(root,name); seconds=None
+        if name.endswith(".wav"):
+            try:
+                with wave.open(str(path)) as w: seconds=w.getnframes()/w.getframerate()
+            except (wave.Error,EOFError): pass
+        if seconds is None and shutil.which("ffprobe"):
+            seconds=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(path)],text=True).strip())
+        if seconds is not None: require(abs(seconds-d)<=.15,"Audio duration does not match timeline")
+        else: print("WARNING: audio duration not verified; check in browser before export.")
+        files.append(name)
+    require(sum(safe_asset(root,n).stat().st_size for n in files)<=150*MIB,"Expanded ZIP size exceeded")
+    out.parent.mkdir(parents=True,exist_ok=True)
+    require(out.resolve() not in [safe_asset(root,n).resolve() for n in files],"Output overlaps source")
+    with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z:
+        for n in files: z.write(safe_asset(root,n),n)
+    if out.stat().st_size>100*MIB: out.unlink();raise ValueError("Compressed ZIP size exceeded")
+    with zipfile.ZipFile(out) as z: require(z.testzip() is None and "project.json" in z.namelist(),"ZIP verification failed")
+    print(f"Preflight OK: {out} ({d:g}s); renderer preview/export not tested")
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("project",type=Path);parser.add_argument("output",type=Path)
+    a=parser.parse_args()
+    try: pack(a.project,a.output)
+    except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")
