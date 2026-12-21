@@ -78,3 +78,6 @@ Optional visual.environment: {"intensity":1} enables procedural studio environme
 
 ## Bloom post-processing (4.7.3)
 Optional visual.bloom: {"strength":0.35,"radius":0.4,"threshold":0.85}. Strength 0–2, radius 0–1, threshold 0–2. Use sparingly for emissive GLB materials and bright highlights. Omit for low-powered devices. Applies to custom projects only; actual browser preview and export require verification.
+
+## Ambient occlusion (4.7.4)
+Optional visual.ao: {"radius":8,"minDistance":0.005,"maxDistance":0.1}. Radius 1–32; minDistance 0–0.1; maxDistance 0.001–1 and greater than minDistance. Screen-space approximation, not global illumination. Can combine with visual.bloom or use independently. Omit on slower devices. Browser preview/export verification pending.
