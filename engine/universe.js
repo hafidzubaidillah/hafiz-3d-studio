@@ -139,10 +139,19 @@ export function universeCharacter(code,outfit='default'){
    mouth.scale.x=shock?.061:happy?.127:.091;mouth.scale.y=.021+(shock?.049:happy?.019:0)+.071*level;
  }
  function pose(t,motion,expr,level=0){
-   const w=motion==='walk'?Math.sin(7*t):0;
-   root.position.y=.036*Math.abs(w);
-   for(const s of [-1,1]){const k=s<0?'left':'right';joints[k+'Leg'].rotation.x=s*.46*w;joints[k+'Arm'].rotation.x=-s*.38*w;joints[k+'Arm'].rotation.z=motion==='wave'&&s===1?2+.25*Math.sin(6*t):s*.09}
-   head.rotation.y=.072*Math.sin(1.7*t);face(expr,motion==='talk'?level:0,t);
+   const phase=t*6.4, walk=motion==='walk', talk=motion==='talk', wave=motion==='wave';
+   const breath=Math.sin(t*2.1), sway=Math.sin(t*1.3);
+   root.position.y=walk?.035*(1-Math.cos(phase*2)):.009*breath;
+   head.rotation.set(.025*breath+(talk?.045*Math.sin(t*4.1):0),.065*sway,.025*Math.sin(t*1.7));
+   for(const s of [-1,1]){
+     const k=s<0?'left':'right',p=phase+(s<0?Math.PI:0),w=Math.sin(p);
+     joints[k+'Leg'].rotation.set(walk?.43*w:0,0,0);
+     joints[k+'Knee'].rotation.set(walk?.58*Math.max(0,-w):0,0,0);
+     joints[k+'Arm'].rotation.set(walk?-.36*w:talk?-.16-.13*Math.sin(t*3.2+s):.025*breath,0,s*(.09+.025*sway));
+     joints[k+'Elbow'].rotation.x=walk?-.18-.13*Math.max(0,w):talk?-.32-.18*Math.sin(t*2.7+s):-.045;
+   }
+   if(wave){joints.rightArm.rotation.z=1.65+.16*Math.sin(t*4);joints.rightElbow.rotation.x=-.45+.15*Math.sin(t*6);joints.rightHand.rotation.z=.22*Math.sin(t*7);}
+   face(expr,talk?level:0,t);
  }
  function speak(value){if(value>0){smile.visible=false;mouth.visible=true;mouth.scale.y=.025+.09*value}}
  return {root,joints,pose,face,speak};
