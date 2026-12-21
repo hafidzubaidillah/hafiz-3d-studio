@@ -54,3 +54,6 @@ Optional audio/narration.mp3 or audio/narration.wav must match total duration wi
 
 ## Optional arm reach IK
 For hafiz-v1 registered characters, reach and pickUp performance clips may include reachTarget: [x,y,z], a target in the actor's local coordinates (not world coordinates). The right hand approaches the target at the middle of the clip and returns smoothly. Targets outside arm reach are clamped. Use attachments separately for holding props. Do not assume automatic collision or foot locking.
+
+## Character gaze
+A performance clip may specify lookAt with another declared actor alias, for example "lookAt":"hana". Both actors must be visible. Head yaw and pitch follow the target with eased entry and exit. This is head tracking, not independent eye tracking. For straight flat walk/run clips with a to position, registered actors also receive experimental distance-driven leg IK. Do not assume exact foot contact.
