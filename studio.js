@@ -8,7 +8,7 @@ import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=4.7.0';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
 import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=4.7.0';
 import {compileStory,compileLocations} from './engine/story.js?v=4.7.0';
-import {hafizChibi} from './engine/hafiz-chibi.js?v=2';
+import {hafizChibi} from './engine/hafiz-chibi.js?v=3';
 
 import {checkRoster,identity} from './engine/registry.js?v=4.7.0';
 import {character} from './engine/character.js?v=4.7.0';
