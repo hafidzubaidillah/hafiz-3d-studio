@@ -57,6 +57,19 @@ export async function customScene(q,zip){
     const number=(v,d,min,max)=>{v=v??d;if(!Number.isFinite(v)||v<min||v>max)throw Error('Invalid visual parameter');return v};
     const color=(v,d)=>{v=v??d;if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw Error('Invalid light color');return v};
     const exposure=number(visual.exposure,1,.1,4);
+    const environment=visual.environment;
+    let envTarget=null;
+    if(environment!==undefined){
+      const intensity=number(environment.intensity,1,0,3);
+      const {RoomEnvironment}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js');
+      const room=new RoomEnvironment();
+      scene.userData.environmentSetup=renderer=>{
+        const pmrem=new T.PMREMGenerator(renderer);
+        try{envTarget=pmrem.fromScene(room,.04);scene.environment=envTarget.texture;scene.environmentIntensity=intensity;}
+        finally{pmrem.dispose();room.dispose()}
+      };
+      scene.userData.environmentRoom=room;
+    }
     const shadowSize=number(visual.shadowSize,2048,512,2048);
     if(![512,1024,2048].includes(shadowSize))throw Error('Invalid shadow size');
     const lights=visual.lights??[
@@ -64,7 +77,7 @@ export async function customScene(q,zip){
       {type:'hemisphere',color:'#ffffff',ground:'#9caad5',intensity:1.9}
     ];
     if(!Array.isArray(lights)||lights.length>8)throw Error('Maximum eight lights');
-    let shadows=0;
+    let shadows=0;const lightAnimations=[];
     for(const l of lights){
       const c=color(l.color,'#ffffff'),i=number(l.intensity,1,0,100);
       let light;
@@ -80,6 +93,16 @@ export async function customScene(q,zip){
         light.castShadow=true;light.shadow.mapSize.set(shadowSize,shadowSize);
         light.shadow.normalBias=.025;light.shadow.bias=-.0001;light.shadow.radius=3;
         if(light.isDirectionalLight){const b=number(l.shadowBounds,8,1,50);Object.assign(light.shadow.camera,{left:-b,right:b,top:b,bottom:-b,near:.1,far:100});light.shadow.camera.updateProjectionMatrix()}
+      }
+      if(l.keys!==undefined){
+        if(!Array.isArray(l.keys)||!l.keys.length||l.keys.length>300)throw Error('Invalid light keys');
+        let last=-1;
+        const keys=l.keys.map(k=>{
+          const time=number(k.time,NaN,0,duration);
+          if(time<=last)throw Error('Light keys must increase');last=time;
+          return {time,intensity:number(k.intensity,i,0,100),position:vector(k.position,l.position??[4,7,4]),color:new T.Color(color(k.color,c))};
+        });
+        lightAnimations.push({light,keys});
       }
       scene.add(light);
     }
@@ -120,9 +143,18 @@ export async function customScene(q,zip){
         mixer.clipAction(clip).play();mixers.push(mixer);
       }
     }
-    return {tracks,dispose(){release(scene)},draw(t,r,cam){
+    return {tracks,dispose(){if(envTarget)envTarget.dispose();else scene.userData.environmentRoom?.dispose();release(scene)},draw(t,r,cam){
       applyTracks(tracks,t);
+      for(const {light,keys} of lightAnimations){
+        let a=keys[0],b=a;
+        for(const k of keys){b=k;if(k.time>=t)break;a=k}
+        let u=a===b?0:Math.max(0,Math.min(1,(t-a.time)/(b.time-a.time)));u=u*u*(3-2*u);
+        light.intensity=a.intensity+(b.intensity-a.intensity)*u;
+        light.position.set(...a.position.map((x,j)=>x+(b.position[j]-x)*u));
+        light.color.copy(a.color).lerp(b.color,u);
+      }
       for(const mixer of mixers)mixer.setTime(t);
+      if(scene.userData.environmentSetup){const setup=scene.userData.environmentSetup;delete scene.userData.environmentSetup;setup(r)}
       cam.position.copy(eye.position);cam.lookAt(aim.position);
       cam.fov=fov;cam.updateProjectionMatrix();const previous=r.toneMappingExposure;r.toneMappingExposure=exposure;try{r.render(scene,cam)}finally{r.toneMappingExposure=previous}
     }};
