@@ -1,0 +1,19 @@
+{
+  "version": 1, "title": "Pagi di taman", "character": "HAFIZ_001", "universe": "hafiz-v1",
+  "motionRig": "articulated", "aspect": "portrait", "duration": 6, "look": "daylight",
+  "cast": [{"id":"raka","identity":"RAKA_006","outfit":"default"}],
+  "objects": [
+    {"id":"floor","type":"box","size":[10,0.2,12],"position":[0,-0.1,0],"color":"#8aa080"},
+    {"id":"path","type":"box","size":[3,0.02,10],"position":[0,0.01,0],"color":"#d8c6ad"},
+    {"id":"tree","type":"group","position":[-2.6,0,-2],"children":[
+      {"type":"cylinder","size":[0.4,2,0.4],"position":[0,1,0],"color":"#85654a"},
+      {"type":"sphere","size":[2,1.8,2],"position":[0,2.4,0],"color":"#527c58"}]}
+  ],
+  "shots": [
+    {"start":0,"end":3,"motion":"walk","camera":"wide","environment":"custom","position":[-0.9,0,0],"cast":{"raka":{"position":[0.9,0,0],"motion":"idle","yaw":-0.5}},
+     "cinematic":{"easing":"smooth","camera":[{"time":0,"eye":[0,2.6,7.7],"target":[0,1.3,0],"fov":40},{"time":3,"eye":[0.4,2.2,6.8],"target":[0,1.4,0],"fov":39}]}},
+    {"start":3,"end":6,"motion":"wave","camera":"wide","environment":"custom","position":[-0.9,0,0.6],"cast":{"raka":{"position":[0.9,0,0],"motion":"wave","yaw":-0.5}},
+     "cinematic":{"camera":[{"time":0,"eye":[0.2,2.2,6.8],"target":[0,1.4,0.3],"fov":39}]}}
+  ],
+  "performance":[{"actor":"hafiz","start":0,"end":3,"position":[-0.9,0,0],"to":[-0.9,0,0.6],"action":"walk"},{"actor":"hafiz","start":3,"end":6,"position":[-0.9,0,0.6],"action":"wave","expression":"happy","lookAt":"raka"}]
+}
