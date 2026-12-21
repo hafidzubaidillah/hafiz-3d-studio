@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {buildObjects} from './geometry-builder.js?v=4.7.0';
-import {compileTracks,applyTracks} from './animation-engine.js?v=4.7.0';
+import {compileTracks,applyTracks} from './animation-engine.js?v=4.7.5';
 
 function vector(v, fallback){
   v=v??fallback;
@@ -78,7 +78,13 @@ export async function customScene(q,zip){
       const room=new RoomEnvironment();
       scene.userData.environmentSetup=renderer=>{
         const pmrem=new T.PMREMGenerator(renderer);
-        try{envTarget=pmrem.fromScene(room,.04);scene.environment=envTarget.texture;scene.environmentIntensity=intensity;}
+        try{envTarget=pmrem.fromScene(room,.04);scene.environment=envTarget.texture;
+          // Three r160 reads environment strength from the PBR materials.
+          scene.traverse(node=>{
+            const mats=Array.isArray(node.material)?node.material:[node.material];
+            for(const mat of mats)if(mat?.isMeshStandardMaterial&&!mat.envMap)mat.envMapIntensity=intensity;
+          });
+        }
         finally{pmrem.dispose();room.dispose()}
       };
       scene.userData.environmentRoom=room;
@@ -156,7 +162,7 @@ export async function customScene(q,zip){
         mixer.clipAction(clip).play();mixers.push(mixer);
       }
     }
-    return {tracks,dispose(){for(const pass of passes)pass.dispose?.();composer?.dispose();if(envTarget)envTarget.dispose();else scene.userData.environmentRoom?.dispose();release(scene)},draw(t,r,cam){
+    return {tracks,dispose(){for(const pass of passes){pass.noiseTexture?.dispose();pass.ssaoMaterial?.dispose();pass.dispose?.()}composer?.dispose();if(envTarget)envTarget.dispose();else scene.userData.environmentRoom?.dispose();release(scene)},draw(t,r,cam){
       applyTracks(tracks,t);
       for(const {light,keys} of lightAnimations){
         let a=keys[0],b=a;
