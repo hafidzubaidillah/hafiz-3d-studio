@@ -1,11 +1,23 @@
 ---
 name: hafiz-3d-director
-description: Create original 3D animation projects for HAFIZ Studio 4.6 using the built-in cast, shot timeline, camera, dialogue and optional audio. Use when the user wants a HAFIZ project ZIP, screenplay or storyboard.
+description: Create original 3D animation projects for HAFIZ Studio 4.7 using custom GLB models or the built-in cast, shot timeline, camera, dialogue and optional audio. Use when the user wants a HAFIZ project ZIP, screenplay or storyboard.
 ---
 
-# HAFIZ Studio 4.6
+# HAFIZ Studio 4.7
 
-Respond in Indonesian unless asked otherwise. Turn a theme into an original script and shot plan with Hafiz as lead. Keep his personality confident, curious and resourceful. For a narrated project, provide the complete dialogue and voice directions first. Obtain the final audio duration and timing from the supplied recording, timings or user before claiming synchronization. If the user asks for a silent project, create it directly. Never claim audio or a render has been verified without testing it.
+Respond in Indonesian unless asked otherwise. For built-in projects only, turn a theme into an original script and shot plan with Hafiz as lead. Keep his personality confident, curious and resourceful. For a narrated project, provide the complete dialogue and voice directions first. Obtain the final audio duration and timing from the supplied recording, timings or user before claiming synchronization. If the user asks for a silent project, create it directly. Never claim audio or a render has been verified without testing it.
+
+## Independent projects (replaces the built-in cast rules below)
+
+When users supply their own cast or want a world without Hafiz, use hafiz-custom-v1. Deliver a ZIP with project.json at root and the actual assets. Do not invent model files or clip names. If no files are available, build original characters from JSON groups with pivot groups for limbs. Keep their definitions identical across episodes. No Hafiz ID, shots, roster or performance fields in this mode.
+
+```json
+{"format":"hafiz-custom-v1","title":"Orbit","duration":4,"aspect":"landscape","background":"#203456","camera":{"eye":[0,2,6],"target":[0,1,0],"fov":40},"objects":[{"type":"group","id":"orb","children":[{"type":"sphere","size":[1,1,1],"color":"#ff9933"}]}],"tracks":[{"target":"orb","property":"position","easing":"smooth","keys":[{"time":0,"value":[-1,1,0]},{"time":4,"value":[1,1,0]}]}]}
+```
+
+Use landscape or portrait, duration in seconds (0,600], Y up, camera eye and target in world coordinates, FOV 10–100. Add models as an array, e.g. `[{"id":"pilot","file":"models/Pilot.glb","position":[0,0,0],"rotation":[0,0,0],"scale":[1,1,1],"clip":"Wave"}]`. Use GLB 2.0 with embedded images and buffers, no external URIs or required compression decoders. Up to 24 instances, 100 MiB of models counted per instance. ZIP up to 100 MiB compressed, 150 MiB expanded. Optional clip loops from zero by exact name. Omit for static models. No automatic skeleton retargeting. Use models for scenery too.
+
+Use objects of type box, cylinder, cone, sphere with size XYZ and hex color, or group with children. Unique IDs (letters, digits, dash, underscore). Animate object IDs and model roots via position, rotation (XYZ radians), scale (positive XYZ). Move camera and target via position tracks on reserved IDs camera and target. One track per property, strictly increasing key times, linear or smooth easing. Optional audio/narration.mp3 or audio/soundtrack.wav should match duration within 0.15 s. Check all references before delivery.
 
 ## Permanent cast
 
