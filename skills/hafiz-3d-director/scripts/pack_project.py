@@ -82,6 +82,11 @@ def timeline(p,d,actors,ids,seen):
             require(a.get("style","mix") in ["mix","step","groove","kick","point"] and type(a.get("mirror",False)) is bool,"Invalid dance style or mirror")
             require(not set(a).intersection({"to","yawEnd","lookAt","reachTarget"}),"Use a stationary dance clip")
         if "to" in a: require(vector(a["to"]),"Invalid movement target")
+        if "locomotion" in a or "gesture" in a:
+            require(a.get("locomotion")=="grounded" and a["action"] in ("walk","run") and "to" in a and a.get("gesture","wave")=="wave","Invalid locomotion or gesture")
+            start,end=a["position"],a["to"]
+            dt=a["end"]-a["start"]
+            require(dt>=.25 and start[1]==end[1] and 0<math.dist(start,end)<=6*dt and "yaw" not in a and "yawEnd" not in a,"Use a level path with automatic yaw and reasonable speed")
         if "lookAt" in a: require(a["lookAt"] in actors and a["lookAt"]!=a["actor"],"Invalid gaze target")
     no_overlap(p.get("performance",[]),lambda r:r["actor"])
     for a in p.get("dialogue",[]):
