@@ -14,7 +14,7 @@ export function validatePerformance(p){
   const ids=new Set(['hafiz',...(p.cast??[]).map(c=>c.id)]), clips=p.performance??[], cues=p.dialogue??[];
   if(!Array.isArray(clips)||clips.length>500||!Array.isArray(cues)||cues.length>500)throw Error('Invalid performance timeline');
   if(clips.length&&p.motionRig!=='articulated')throw Error('Performance requires articulated motionRig');
-  for(const c of clips)if(!validWindow(c,p.duration)||!ids.has(c.actor)||!actions.includes(c.action)||!vec(c.position)||(c.to!==undefined&&!vec(c.to))||(c.yaw!==undefined&&!Number.isFinite(c.yaw))||(c.yawEnd!==undefined&&!Number.isFinite(c.yawEnd))||(c.expression!==undefined&&!expressions.includes(c.expression))||(c.reachTarget!==undefined&&(!vec(c.reachTarget)||!['reach','pickUp'].includes(c.action))))throw Error('Invalid performance clip');
+  for(const c of clips)if(!validWindow(c,p.duration)||!ids.has(c.actor)||!actions.includes(c.action)||!vec(c.position)||(c.to!==undefined&&!vec(c.to))||(c.yaw!==undefined&&!Number.isFinite(c.yaw))||(c.yawEnd!==undefined&&!Number.isFinite(c.yawEnd))||(c.expression!==undefined&&!expressions.includes(c.expression))||(c.lookAt!==undefined&&(!ids.has(c.lookAt)||c.lookAt===c.actor))||(c.reachTarget!==undefined&&(!vec(c.reachTarget)||!['reach','pickUp'].includes(c.action))))throw Error('Invalid performance clip');
   for(const c of cues)if(!validWindow(c,p.duration)||!ids.has(c.actor)||typeof c.text!=='string'||c.text.length<1||c.text.length>120)throw Error('Invalid dialogue cue');
   noOverlap(clips,c=>c.actor);noOverlap(cues,()=>0);return p;
 }
@@ -123,6 +123,23 @@ export function personalityMotion(identity,action,u){
  lean:moving?(action==='run'?.075:.025):0,
  gesture:talking?.09*energy*Math.sin(phase*1.8):0};
 }
+// Apply gaze after all actors have been posed, so evaluation order cannot affect it.
+export function gazeAngles(x,y,z){
+ return {yaw:Math.max(-.8,Math.min(.8,Math.atan2(x,z))),pitch:Math.max(-.35,Math.min(.35,-Math.atan2(y,Math.hypot(x,z))))};
+}
+function applyGaze(actors,clips,t,duration){
+ for(const c of performanceAt(clips,t,duration)){
+   if(!c.lookAt)continue;
+   const a=actors.get(c.actor),b=actors.get(c.lookAt);
+   if(!a?.root.visible||!b?.root.visible)continue;
+   const h=a.joints.head,other=b.joints.head;
+   const target=other.getWorldPosition(other.position.clone());
+   a.root.worldToLocal(target);target.sub(h.position);
+   const v=gazeAngles(target.x,target.y,target.z);
+   const w=smooth((t-c.start)/.3)*smooth((c.end-t)/.3);
+   h.rotation.y=mix(h.rotation.y,v.yaw,w);h.rotation.x=mix(h.rotation.x,v.pitch,w);
+ }
+}
 export function applyPerformance(actors,clips,t,duration){
   for(const c of performanceAt(clips,t,duration)){
     const a=actors.get(c.actor),j=a.joints,v=blendedPose(c,clips,t);
@@ -142,4 +159,5 @@ export function applyPerformance(actors,clips,t,duration){
     }
     a.face(v.expression,0,t);
   }
+  applyGaze(actors,clips,t,duration);
 }
