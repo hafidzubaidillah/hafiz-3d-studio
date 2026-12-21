@@ -27,6 +27,15 @@ export function sampleCurve(curve,d){
 export function planMotion(p){
  const plans=new Map(),last=new Map();
  for(const c of [...(p.performance??[])].sort((a,b)=>a.start-b.start)){
+  if(c.locomotion==='pivot'){
+   const delta=c.yawEnd-c.yaw,count=1+Math.ceil(Math.abs(delta)/(PI/4)-1e-9);
+   if(p.universe!=='hafiz-v1'||p.motionRig!=='articulated'||c.action!=='idle'||
+      !Number.isFinite(c.yaw)||!Number.isFinite(c.yawEnd)||Math.abs(delta)<.01||
+      Math.abs(delta)>PI+1e-6||c.end-c.start<count*.2||
+      ['to','curve','gesture','lookAt'].some(key=>c[key]!==undefined))
+     throw Error('Pivot requires idle, signed yaw change up to 180 degrees and 0.2s per step');
+   plans.set(c,{c,delta,count});last.delete(c.actor);continue;
+  }
   if(c.locomotion===undefined&&c.gesture===undefined&&c.curve===undefined)continue;
   const v=c.position,w=c.to,curve=c.curve!==undefined&&w?curvePath(v,w,c.curve):null,D=curve?curve.length:w&&hypot(w[0]-v[0],w[2]-v[2]),dt=c.end-c.start;
   if(p.universe!=='hafiz-v1'||p.motionRig!=='articulated'||c.locomotion!=='grounded'||
@@ -50,6 +59,7 @@ export function distanceAt(r,t){
  return r.start+r.D*ease(u)+r.dt*u*(1-u)*((1-u)*speed(r.prev)-u*speed(r.next));
 }
 export function stridePose(a,r,t){
+ if(r.c.locomotion==='pivot')return pivotPose(a,r,t);
  const j=a.joints,scale=a.root.scale.x,hip=j.pelvis,body=j.spine;
  const d=distanceAt(r,t),total=r.steps.at(-1).start+r.steps.at(-1).D;
  // The two feet start and finish together. Interior contacts straddle each step boundary.
@@ -98,14 +108,8 @@ export function stridePose(a,r,t){
  });
  hip.position.set(sway,y,0);hip.rotation.set(0,twist,0);
  for(const [i,side] of ['left','right'].entries()){
-  const {X,Z,h,heading}=feet[i],down=.78+y-h,s=i?1:-1;
-  const bend=acos(max(-1,min(1,(X*X+Z*Z+down*down-.403**2-.383**2)/(2*.403*.383))));
-  const leg=j[side+'Leg'],knee=j[side+'Knee'],foot=j[side+'Foot'];
-  leg.rotation.set(-atan2(Z,hypot(X,down))-atan2(.383*sin(bend),.403+.383*cos(bend)),0,atan2(X,down),'ZXY');
-  knee.rotation.set(bend,0,0);
-  foot.quaternion.copy(hip.quaternion).multiply(leg.quaternion).multiply(knee.quaternion).invert();
-  foot.rotateY(heading-center.yaw);
-  foot.rotateX(h*(1.9*cos(PI*u)-.5));
+  const s=i?1:-1;
+  solveFoot(j,side,feet[i],y,center.yaw,u);
   const wave=!i&&r.c.gesture==='wave'?ease(min(t-r.c.start,r.c.end-t)/.36):0;
   const swing=-s*cos(PI*phase-.18);
   j[side+'Arm'].rotation.set(mix(fade*(swing*(.42+.28*run)+.16+.31*run),-.31,wave),0,s*mix(.08+.07*fade,1.64,wave),'XYZ');
@@ -121,5 +125,54 @@ export function stridePose(a,r,t){
  j.head.rotation.x+=fade*.036*sin(2*PI*phase-.48)-lean*.62;
  j.head.rotation.y+=.7*twist+fade*.65*atan2(sin(ahead-center.yaw),cos(ahead-center.yaw));j.head.rotation.z+=.4*sway;
  a.follow(t,fade*1.3*cos(PI*phase-.35));
+ return feet;
+}
+
+function solveFoot(j,side,{X,Z,h,heading},y,yaw,u){
+  const down=.78+y-h;
+  const bend=acos(max(-1,min(1,(X*X+Z*Z+down*down-.403**2-.383**2)/(2*.403*.383))));
+  const leg=j[side+'Leg'],knee=j[side+'Knee'],foot=j[side+'Foot'];
+  leg.rotation.set(-atan2(Z,hypot(X,down))-atan2(.383*sin(bend),.403+.383*cos(bend)),0,atan2(X,down),'ZXY');
+  knee.rotation.set(bend,0,0);
+  foot.quaternion.copy(j.pelvis.quaternion).multiply(leg.quaternion).multiply(knee.quaternion).invert();
+  foot.rotateY(heading-yaw);
+  foot.rotateX(h*(1.9*cos(PI*u)-.5));
+}
+// Alternate support feet. Each stance holds its previous world angle until lift-off.
+function pivotPose(a,{c,delta,count},t){
+ const j=a.joints,dir=Math.sign(delta),scale=a.root.scale.x;
+ const u=max(0,min(1,(t-c.start)/(c.end-c.start)));
+ const phase=count*max(0,min(1,(u-.14)/.75)),k=min(count-1,Math.floor(phase)),f=phase-k;
+ const swing=k%2?-dir:dir,progress=ease((f-.08)/.84);
+ const weight=ease(u/.14)*ease((1-u)/.11);
+ const sway=-dir*.079*sin(PI*phase)*weight;
+ const yaw=c.yaw+delta*ease((u-.13)/.77);
+ j.root.position.set(...c.position);
+ j.root.rotation.set(0,yaw,0);
+ let y=.006-weight*(.048+.014*cos(2*PI*phase));
+ const angle=i=>c.yaw+delta*max(0,min(1,i/(count-1)));
+ const feet=[-1,1].map(s=>{
+  const planted=s!==swing||f<=.08||f>=.92;
+  const heading=s===swing?mix(angle(k-1),angle(k+1),progress):angle(k);
+  const lift=s===swing?sin(PI*progress):0;
+  const radius=s*(.19+.055*lift),h=.125*lift;
+  const X=radius*cos(heading-yaw)-s*.19-sway,Z=-radius*sin(heading-yaw);
+  y=min(y,h-.78+sqrt(max(0,.786**2-X*X-Z*Z)));
+  return {X,Z,h,planted,heading,wx:c.position[0]+scale*radius*cos(heading),wz:c.position[2]-scale*radius*sin(heading)};
+ });
+ j.pelvis.position.set(sway,y,0);j.pelvis.rotation.set(0,0,0);
+ const lead=dir*min(1,Math.abs(delta)/1.4)*ease(u/.22)*ease((1-u)/.32);
+ for(const [i,side] of ['left','right'].entries()){
+  const s=i?1:-1;
+  solveFoot(j,side,feet[i],y,yaw,progress);
+  j[side+'Arm'].rotation.set(s*(.17*lead+1.4*sway),0,s*(.08+.105*weight),'XYZ');
+  j[side+'Elbow'].rotation.set(-.27*weight,0,0);
+  j[side+'Hand'].rotation.set(.08*s*lead,0,0);
+ }
+ const spine=j.spine;
+ spine.rotation.set(.027*weight,.19*lead,-.44*sway);
+ spine.position.set(0,-1,0).applyQuaternion(spine.quaternion);spine.position.y+=1;
+ j.head.rotation.set(.035*weight,.39*lead,.35*sway);
+ a.follow(t,-lead+1.8*sway);
  return feet;
 }
