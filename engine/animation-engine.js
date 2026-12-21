@@ -1,4 +1,4 @@
-export const ENGINE_VERSION = '4.7.5';
+export const ENGINE_VERSION = '4.7.6';
 const props = ['position', 'rotation', 'scale'];
 
 export function snapshotPose(actor) {
