@@ -97,3 +97,6 @@ Contoh pengaturan dalam shot atau proyek
 ```
 
 lightOrigin opsional, koordinat dunia [x,y,z] sumber cahaya lokal untuk candle atau moon. Jika tidak ada titik atau api, posisi bawaan [-0.8,1.45,1.15]. Sesuaikan dengan lokasi karakter. Preset menggantikan lampu, warna latar dan environment map selama frame itu dirender. Untuk mempertahankan keyframe lampu buatan sendiri gunakan original. Bloom dan AO proyek GLB tetap berlaku. Teks dialog ditampilkan setelah koreksi warna. Pengaturan proyek berlaku otomatis pada pratinjau dan ekspor. Director wajib menentukan pencahayaan sesuai konteks setiap adegan. Untuk proyek custom dengan pencahayaan dinamis, gunakan visual.lights dan keyframe, tanpa preset yang menggantikan lampu tersebut.
+
+## Audio analysis JSON
+Use https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html to obtain hafiz-audio-analysis-v1. Read duration, energy and activity segments for approximate timing. Active segments may contain music or noise, not necessarily speech. Optional script is unaligned user text. Never infer exact words, speakers or phoneme timing from energy. Keep the original audio in the render ZIP; analysis JSON does not replace audio.\n
