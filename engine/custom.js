@@ -57,6 +57,16 @@ export async function customScene(q,zip){
     const number=(v,d,min,max)=>{v=v??d;if(!Number.isFinite(v)||v<min||v>max)throw Error('Invalid visual parameter');return v};
     const color=(v,d)=>{v=v??d;if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw Error('Invalid light color');return v};
     const exposure=number(visual.exposure,1,.1,4);
+    let composer=null,passes=[],postSize=new T.Vector2();
+    const bloom=visual.bloom;
+    let postModules=null;
+    if(bloom!==undefined){
+      const strength=number(bloom.strength,.35,0,2),radius=number(bloom.radius,.4,0,1),threshold=number(bloom.threshold,.85,0,2);
+      const base='https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/';
+      const [{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass}]=await Promise.all([
+        import(base+'EffectComposer.js'),import(base+'RenderPass.js'),import(base+'UnrealBloomPass.js'),import(base+'OutputPass.js')]);
+      postModules={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,strength,radius,threshold};
+    }
     const environment=visual.environment;
     let envTarget=null;
     if(environment!==undefined){
@@ -143,7 +153,7 @@ export async function customScene(q,zip){
         mixer.clipAction(clip).play();mixers.push(mixer);
       }
     }
-    return {tracks,dispose(){if(envTarget)envTarget.dispose();else scene.userData.environmentRoom?.dispose();release(scene)},draw(t,r,cam){
+    return {tracks,dispose(){for(const pass of passes)pass.dispose?.();composer?.dispose();if(envTarget)envTarget.dispose();else scene.userData.environmentRoom?.dispose();release(scene)},draw(t,r,cam){
       applyTracks(tracks,t);
       for(const {light,keys} of lightAnimations){
         let a=keys[0],b=a;
@@ -156,7 +166,19 @@ export async function customScene(q,zip){
       for(const mixer of mixers)mixer.setTime(t);
       if(scene.userData.environmentSetup){const setup=scene.userData.environmentSetup;delete scene.userData.environmentSetup;setup(r)}
       cam.position.copy(eye.position);cam.lookAt(aim.position);
-      cam.fov=fov;cam.updateProjectionMatrix();const previous=r.toneMappingExposure;r.toneMappingExposure=exposure;try{r.render(scene,cam)}finally{r.toneMappingExposure=previous}
+      cam.fov=fov;cam.updateProjectionMatrix();const previous=r.toneMappingExposure;r.toneMappingExposure=exposure;try{
+        if(postModules){
+          if(!composer){
+            const {EffectComposer,RenderPass,UnrealBloomPass,OutputPass,strength,radius,threshold}=postModules;
+            composer=new EffectComposer(r);
+            passes=[new RenderPass(scene,cam),new UnrealBloomPass(new T.Vector2(1,1),strength,radius,threshold),new OutputPass()];
+            for(const pass of passes)composer.addPass(pass);
+          }
+          const size=r.getSize(new T.Vector2());
+          if(!size.equals(postSize)){composer.setSize(size.x,size.y);postSize.copy(size)}
+          composer.render(0);
+        }else r.render(scene,cam);
+      }finally{r.toneMappingExposure=previous}
     }};
   }catch(e){release(scene);throw e}
 }
