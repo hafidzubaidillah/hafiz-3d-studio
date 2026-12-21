@@ -14,7 +14,7 @@ from pathlib import Path, PurePosixPath
 MIB = 1024 * 1024
 CAST = set("HAFIZ_001 MAMA_002 PAPA_003 HANA_004 ATQO_005 RAKA_006 NAUFAL_007 BU_RATNA_008 PAK_BAYU_009 BU_SARI_010 NISA_011 BIMO_012".split())
 MOTIONS = {"idle", "walk", "talk", "wave"}
-ACTIONS = MOTIONS | {"run", "sitDown", "sit", "standUp", "reach", "pickUp"}
+ACTIONS = MOTIONS | {"dance", "run", "sitDown", "sit", "standUp", "reach", "pickUp"}
 AUDIO = ("audio/narration.mp3", "audio/narration.wav", "audio/soundtrack.mp3", "audio/soundtrack.wav")
 def require(ok, msg):
     if not ok:
@@ -76,6 +76,11 @@ def timeline(p,d,actors,ids,seen):
     require(abs(last-d)<=1e-6,"Shots must cover duration")
     for a in p.get("performance",[]):
         require(window(a,d) and a.get("actor") in actors and a.get("action") in ACTIONS and vector(a.get("position")),"Invalid performance")
+        if a["action"]=="dance":
+            bpm=a.get("bpm",120);offset=a.get("offset",0)
+            require(number(bpm) and 60<=bpm<=200 and number(offset) and abs(offset)<=10,"Invalid BPM or offset")
+            require(a.get("style","mix") in ["mix","step","groove","kick","point"] and type(a.get("mirror",False)) is bool,"Invalid dance style or mirror")
+            require(not set(a).intersection({"to","yawEnd","lookAt","reachTarget"}),"Use a stationary dance clip")
         if "to" in a: require(vector(a["to"]),"Invalid movement target")
         if "lookAt" in a: require(a["lookAt"] in actors and a["lookAt"]!=a["actor"],"Invalid gaze target")
     no_overlap(p.get("performance",[]),lambda r:r["actor"])
