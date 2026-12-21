@@ -7,7 +7,7 @@ const joints = ['root','head','leftArm','rightArm','leftLeg','rightLeg','mouth',
 const record = v => !!v && typeof v==='object' && !Array.isArray(v);
 export function validateCast(project) {
   const cast=project.cast??[], ids=new Set(['hafiz']);
-  if(!Array.isArray(cast)||cast.length>5)throw Error('Cast limit: 5 supporting characters');
+  if(!Array.isArray(cast)||cast.length>11)throw Error('Cast limit: 11 supporting characters');
   for(const c of cast){
     if(!record(c)||!id(c.id)||ids.has(c.id)||(c.shirt!==undefined&&!color(c.shirt))||(c.hair!==undefined&&!color(c.hair)))throw Error('Invalid cast character');
     ids.add(c.id);
