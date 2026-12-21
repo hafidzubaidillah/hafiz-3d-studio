@@ -1,0 +1,14 @@
+{
+  "title":"Pagi di Kelas",
+  "environment":"classroom",
+  "duration":6,
+  "aspect":"landscape",
+  "teacher":"BU_RATNA_008",
+  "crowd":{
+    "type":"students",
+    "count":30,
+    "seed":12345,
+    "students":["HAFIZ_001","RAKA_006","NAUFAL_007","NISA_011"]
+  },
+  "views":["wide","students","teacher"]
+}
