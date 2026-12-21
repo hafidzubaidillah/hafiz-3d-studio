@@ -84,7 +84,7 @@ Optional visual.ao: {"radius":8,"minDistance":0.005,"maxDistance":0.1}. Radius 1
 
 ## Warna dan cahaya (Studio 4.7.6)
 
-Untuk hafiz-story-v1, proyek version 1 dan hafiz-custom-v1, tambahkan "look" di tingkat teratas project.json. Pada dua format dengan shots, setiap shot juga boleh memiliki "look" sendiri. Shot mengalahkan pilihan proyek. Pilih Ikuti proyek di studio agar pergantian otomatis berjalan.
+Untuk hafiz-story-v1, proyek version 1 dan hafiz-custom-v1, tambahkan "look" di tingkat teratas project.json. Pada dua format dengan shots, setiap shot juga boleh memiliki "look" sendiri. Shot mengalahkan pilihan proyek. Studio mengikuti pengaturan proyek dan shot secara otomatis; tidak ada pemilihan preset manual.
 
 - "candle" untuk adegan dengan sumber cahaya jingga dekat wajah, bayangan ungu kecokelatan dan kedipan halus. Letakkan mesh kecil berbentuk sphere ber-ID "candle_flame" pada sumbu lilin. Mesh akan berpijar dan lampu mengikutinya jika lightOrigin tidak ditentukan. Gunakan hanya satu mesh aktif dengan nama tersebut.
 - "moon" untuk malam biru keabu-abuan dan cahaya tepi dingin.
@@ -96,4 +96,4 @@ Contoh pengaturan dalam shot atau proyek
 {"look":"candle","lightOrigin":[-0.315,1.54,1.22]}
 ```
 
-lightOrigin opsional, koordinat dunia [x,y,z] sumber cahaya lokal untuk candle atau moon. Jika tidak ada titik atau api, posisi bawaan [-0.8,1.45,1.15]. Sesuaikan dengan lokasi karakter. Preset menggantikan lampu, warna latar dan environment map selama frame itu dirender. Untuk mempertahankan keyframe lampu buatan sendiri gunakan original. Bloom dan AO proyek GLB tetap berlaku. Teks dialog ditampilkan setelah koreksi warna. Menu warna di studio mengubah pratinjau dan ekspor selama dipilih, tanpa menulis ulang ZIP.
+lightOrigin opsional, koordinat dunia [x,y,z] sumber cahaya lokal untuk candle atau moon. Jika tidak ada titik atau api, posisi bawaan [-0.8,1.45,1.15]. Sesuaikan dengan lokasi karakter. Preset menggantikan lampu, warna latar dan environment map selama frame itu dirender. Untuk mempertahankan keyframe lampu buatan sendiri gunakan original. Bloom dan AO proyek GLB tetap berlaku. Teks dialog ditampilkan setelah koreksi warna. Pengaturan proyek berlaku otomatis pada pratinjau dan ekspor. Director wajib menentukan pencahayaan sesuai konteks setiap adegan. Untuk proyek custom dengan pencahayaan dinamis, gunakan visual.lights dan keyframe, tanpa preset yang menggantikan lampu tersebut.
