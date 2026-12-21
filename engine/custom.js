@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {buildObjects} from './geometry-builder.js?v=4.7.0';
-import {compileTracks,applyTracks} from './animation-engine.js?v=4.7.5';
+import {compileTracks,applyTracks} from './animation-engine.js?v=4.7.6';
 
 function vector(v, fallback){
   v=v??fallback;
@@ -162,7 +162,7 @@ export async function customScene(q,zip){
         mixer.clipAction(clip).play();mixers.push(mixer);
       }
     }
-    return {tracks,dispose(){for(const pass of passes){pass.noiseTexture?.dispose();pass.ssaoMaterial?.dispose();pass.dispose?.()}composer?.dispose();if(envTarget)envTarget.dispose();else scene.userData.environmentRoom?.dispose();release(scene)},draw(t,r,cam){
+    return {tracks,dispose(){for(const pass of passes){pass.noiseTexture?.dispose();pass.ssaoMaterial?.dispose();pass.dispose?.()}composer?.dispose();if(envTarget)envTarget.dispose();else scene.userData.environmentRoom?.dispose();release(scene)},draw(t,r,cam,wrap=(sc,paint)=>paint()){
       applyTracks(tracks,t);
       for(const {light,keys} of lightAnimations){
         let a=keys[0],b=a;
@@ -175,7 +175,7 @@ export async function customScene(q,zip){
       for(const mixer of mixers)mixer.setTime(t);
       if(scene.userData.environmentSetup){const setup=scene.userData.environmentSetup;delete scene.userData.environmentSetup;setup(r)}
       cam.position.copy(eye.position);cam.lookAt(aim.position);
-      cam.fov=fov;cam.updateProjectionMatrix();const previous=r.toneMappingExposure;r.toneMappingExposure=exposure;try{
+      cam.fov=fov;cam.updateProjectionMatrix();const previous=r.toneMappingExposure;r.toneMappingExposure=exposure;try{wrap(scene,()=>{
         if(postModules){
           if(!composer){
             const {EffectComposer,RenderPass,UnrealBloomPass,OutputPass,strength,radius,threshold}=postModules;
@@ -193,7 +193,7 @@ export async function customScene(q,zip){
           const size=r.getSize(new T.Vector2());
           if(!size.equals(postSize)){composer.setSize(size.x,size.y);postSize.copy(size)}
           composer.render(0);
-        }else r.render(scene,cam);
+        }else r.render(scene,cam);});
       }finally{r.toneMappingExposure=previous}
     }};
   }catch(e){release(scene);throw e}
