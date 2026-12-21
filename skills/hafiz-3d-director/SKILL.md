@@ -58,3 +58,7 @@ If the user wants silent video, skip the audio stage and directly create a proje
 - Audio file and analysis clearly distinct. Missing or partial recognition disclosed.
 - Root `project.json`, embedded assets only, compressed ≤100 MiB, expanded ≤150 MiB.
 - Filename and link to the actual ZIP. State whether structural preflight, preview or real MP4 export was actually tested.
+
+## Cross-AI production and portrait composition
+
+These instructions apply equally to Claude, ChatGPT and Gemini. Start with a compelling visual hook, develop curiosity, deliver a meaningful payoff; optional cliffhanger must have a planned resolution. Plan spatially consistent sets, camera blocking and object placement before authoring shots. For 9:16 use conservative normalized screen margins left 48/1080, right 192/1080, top .15, bottom .35. Keep essential faces, props and text inside this region throughout shots; reserve subtitle space near its lower edge. Use short dialogue cues, at most two readable lines; avoid overlapping text. Preview the complete timeline and inspect actual exports. Platform overlays vary. Do not claim automatic camera collision or framing validation is implemented. Use existing supported project schema, not invented fields.
