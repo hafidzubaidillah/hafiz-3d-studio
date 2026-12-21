@@ -72,3 +72,6 @@ A performance clip may specify lookAt with another declared actor alias, for exa
 
 ## Custom cinematic lighting (4.7.1)
 In hafiz-custom-v1 use optional visual: {"exposure":1,"shadowSize":2048,"lights":[{"type":"directional","color":"#ffd5a0","intensity":3,"position":[4,7,4],"target":[0,0,0],"shadow":true,"shadowBounds":8},{"type":"hemisphere","color":"#c6ddff","ground":"#524333","intensity":0.8}],"fog":{"color":"#bfcddd","near":10,"far":40}}. Up to eight lights, two shadow lights. Types directional, hemisphere, point, spot. Point/spot support distance; spot supports angle in radians and penumbra 0–1. Exposure 0.1–4; shadowSize 512/1024/2048. These are static scene settings, not animated lighting. No bloom or depth of field yet.
+
+## Animated lights and environment reflections (4.7.2)
+Optional visual.environment: {"intensity":1} enables procedural studio environment reflections for PBR materials; it is not a reflection of the actual scene. Each visual.lights entry may include keys: [{"time":0,"intensity":1,"position":[4,7,4],"color":"#ffffff"},{"time":4,"intensity":3,"position":[-4,7,4],"color":"#ffbb77"}]. Times are global seconds, strictly increasing, at most 300 keys per light. Omitted key fields use the light's base values. Smooth interpolation and endpoint hold. Browser rendering not yet verified for this patch.
