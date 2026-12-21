@@ -61,7 +61,7 @@ export function stridePose(a,r,t){
  const at=i=>{
   if(i<0)return 0;
   const b=i<r.n?r.prev:i>=r.n+r.count?r.next:r;
-  return b?b.start+(i-b.n+.5)*b.D/b.count:total;
+  return b?(!b.next&&i===b.n+b.count-1?total:b.start+(i-b.n+.5)*b.D/b.count):total;
  };
  const fade=ease(min(d,total-d)/min(.48,total*.5));
  let run=r.run;
@@ -77,7 +77,7 @@ export function stridePose(a,r,t){
   const planted=i===k%2,world=planted?at(k):mix(at(k-1),at(k+1),ease(u));
   const h=planted?0:fade*(.122+.114*run)*sin(PI*u)**2;
   const contact=l=>{const p=sample(l);return {x:p.x+s*.19*scale*cos(p.yaw),z:p.z-s*.19*scale*sin(p.yaw),yaw:p.yaw}};
-  const A=contact(planted?at(k):at(k-1)),B=contact(planted?at(k):at(k+1)),q=planted?0:ease(u);
+  const A=contact(d>=total-1e-9?total:planted?at(k):at(k-1)),B=contact(d>=total-1e-9?total:planted?at(k):at(k+1)),q=planted?0:ease(u);
   const wx=mix(A.x,B.x,q),wz=mix(A.z,B.z,q),heading=A.yaw+atan2(sin(B.yaw-A.yaw),cos(B.yaw-A.yaw))*q;
   const dx=(wx-center.x)/scale,dz=(wz-center.z)/scale;
   const fx=dx*x-dz*z-sway,fz=dx*z+dz*x;
