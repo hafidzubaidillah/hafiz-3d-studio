@@ -14,7 +14,7 @@ export function validatePerformance(p){
   const ids=new Set(['hafiz',...(p.cast??[]).map(c=>c.id)]), clips=p.performance??[], cues=p.dialogue??[];
   if(!Array.isArray(clips)||clips.length>500||!Array.isArray(cues)||cues.length>500)throw Error('Invalid performance timeline');
   if(clips.length&&p.motionRig!=='articulated')throw Error('Performance requires articulated motionRig');
-  for(const c of clips)if(!validWindow(c,p.duration)||!ids.has(c.actor)||!actions.includes(c.action)||!vec(c.position)||(c.to!==undefined&&!vec(c.to))||(c.yaw!==undefined&&!Number.isFinite(c.yaw))||(c.yawEnd!==undefined&&!Number.isFinite(c.yawEnd))||(c.expression!==undefined&&!expressions.includes(c.expression)))throw Error('Invalid performance clip');
+  for(const c of clips)if(!validWindow(c,p.duration)||!ids.has(c.actor)||!actions.includes(c.action)||!vec(c.position)||(c.to!==undefined&&!vec(c.to))||(c.yaw!==undefined&&!Number.isFinite(c.yaw))||(c.yawEnd!==undefined&&!Number.isFinite(c.yawEnd))||(c.expression!==undefined&&!expressions.includes(c.expression))||(c.reachTarget!==undefined&&(!vec(c.reachTarget)||!['reach','pickUp'].includes(c.action))))throw Error('Invalid performance clip');
   for(const c of cues)if(!validWindow(c,p.duration)||!ids.has(c.actor)||typeof c.text!=='string'||c.text.length<1||c.text.length>120)throw Error('Invalid dialogue cue');
   noOverlap(clips,c=>c.actor);noOverlap(cues,()=>0);return p;
 }
@@ -56,6 +56,24 @@ export function blendedPose(c,clips,t){
  v.head=mix(a.head,v.head,w);
  return v;
 }
+// Two-link arm IK in actor-local coordinates. Clamp unreachable targets.
+export function solveArmIK(x,y,z,l1,l2){
+ const distance=Math.hypot(x,y,z),d=Math.max(Math.abs(l1-l2)+1e-5,Math.min(l1+l2-1e-5,distance));
+ const bend=Math.acos(Math.max(-1,Math.min(1,(d*d-l1*l1-l2*l2)/(2*l1*l2))));
+ const offset=Math.atan2(l2*Math.sin(bend),l1+l2*Math.cos(bend));
+ return {pitch:-Math.atan2(Math.hypot(x,z),-y)+offset, yaw:Math.atan2(x,z), elbow:-bend};
+}
+function reachIK(a,c,t){
+ if(!c.reachTarget||a.root.userData.identity===undefined)return;
+ const j=a.joints,arm=j.rightArm,elbow=j.rightElbow,hand=j.rightHand;
+ const [x,y,z]=c.reachTarget.map((v,i)=>v-[arm.position.x,arm.position.y,arm.position.z][i]);
+ const v=solveArmIK(x,y,z,Math.abs(elbow.position.y),Math.abs(hand.position.y));
+ const w=Math.sin(Math.PI*Math.max(0,Math.min(1,(t-c.start)/(c.end-c.start))))**2;
+ // YXZ keeps the reach plane aligned with the horizontal target direction.
+ arm.rotation.order='YXZ';
+ arm.rotation.set(mix(arm.rotation.x,v.pitch,w),v.yaw*w,arm.rotation.z*(1-w));
+ elbow.rotation.x=mix(elbow.rotation.x,v.elbow,w);
+}
 export function applyPerformance(actors,clips,t,duration){
   for(const c of performanceAt(clips,t,duration)){
     const a=actors.get(c.actor),j=a.joints,v=blendedPose(c,clips,t);
@@ -64,6 +82,7 @@ export function applyPerformance(actors,clips,t,duration){
       j[side+'Leg'].rotation.set(v.legs[i],0,0);j[side+'Knee'].rotation.set(v.knees[i],0,0);
       j[side+'Arm'].rotation.set(v.arms[i],0,v.armZ[i]);j[side+'Elbow'].rotation.set(v.elbows[i],0,0);
     }
+    reachIK(a,c,t);
     a.face(v.expression,0,t);
   }
 }
