@@ -47,7 +47,7 @@ export function compileStory(input){
     offset+=d;
     if(offset>600)throw Error('Story duration exceeds 600 seconds');
   }
-  return {version:1,character:'HAFIZ_001',title:input.title,aspect:input.aspect??'landscape',motionRig:input.motionRig??'articulated',cast:input.cast??[],duration:offset,objects,storyLocations,shots,performance,dialogue,attachments,tracks};
+  return {version:1,character:'HAFIZ_001',title:input.title,universe:input.universe,outfit:input.outfit,aspect:input.aspect??'landscape',motionRig:input.motionRig??'articulated',cast:input.cast??[],duration:offset,objects,storyLocations,shots,performance,dialogue,attachments,tracks};
 }
 export function compileLocations(project,root){
   if(!project.storyLocations)return {select(){}};
