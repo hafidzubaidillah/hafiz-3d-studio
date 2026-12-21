@@ -25,7 +25,7 @@ export function poseAt(c,t){
   const d=c.end-c.start,u=Math.max(0,Math.min(d,t-c.start)),q=smooth(u/d),v=c.to??c.position;
   const p=c.position.map((x,i)=>mix(x,v[i],q));
   const dx=v[0]-c.position[0],dz=v[2]-c.position[2];
-  const yawStart=c.yaw??(Math.hypot(dx,dz)>.001?Math.atan2(dx,dz):0);const yaw=mix(yawStart,c.yawEnd??yawStart,q);
+  const yawStart=c.yaw??(Math.hypot(dx,dz)>.001?Math.atan2(dx,dz):0);const delta=(c.yawEnd??yawStart)-yawStart;const yaw=yawStart+Math.atan2(Math.sin(delta),Math.cos(delta))*q;
   let hip=0,knees=[0,0],legs=[0,0],arms=[0,0],elbows=[0,0],armZ=[-.08,.08],head=0;
   const envelope=smooth(u/.25)*smooth((d-u)/.25);
   if(c.action==='walk'||c.action==='run'){
@@ -41,12 +41,24 @@ export function poseAt(c,t){
   }else if(c.action==='wave'){
     armZ[1]=.08+(1.85+.25*Math.sin(u*7))*envelope;elbows[1]=-.35*envelope;
   }else if(c.action==='talk'){arms[1]=-.25*envelope*(.5+.5*Math.sin(u*5));elbows[1]=-.38*envelope;}
+  if(c.action==='idle'||c.action==='talk'){hip+=.009*Math.sin(u*2.1);head+=.025*Math.sin(u*2.7);arms[0]+=.045*Math.sin(u*2.3);elbows[0]-=.06;}
   p[1]+=hip;
   return {position:p,yaw,legs,knees,arms,elbows,armZ,head,expression:c.expression??'neutral'};
 }
+// Blend joint angles across adjacent clips, without changing authored position.
+export function blendedPose(c,clips,t){
+ const v=poseAt(c,t),prev=clips.find(x=>x.actor===c.actor&&Math.abs(x.end-c.start)<1e-7);
+ if(!prev)return v;
+ const span=Math.min(.28,(c.end-c.start)*.35),w=smooth((t-c.start)/span);
+ if(w>=1)return v;
+ const a=poseAt(prev,prev.end);
+ for(const k of ['legs','knees','arms','elbows','armZ'])v[k]=v[k].map((x,i)=>mix(a[k][i],x,w));
+ v.head=mix(a.head,v.head,w);
+ return v;
+}
 export function applyPerformance(actors,clips,t,duration){
   for(const c of performanceAt(clips,t,duration)){
-    const a=actors.get(c.actor),j=a.joints,v=poseAt(c,t);
+    const a=actors.get(c.actor),j=a.joints,v=blendedPose(c,clips,t);
     j.root.position.set(...v.position);j.root.rotation.set(0,v.yaw,0);j.head.rotation.set(v.head,0,0);
     for(const [i,side] of ['left','right'].entries()){
       j[side+'Leg'].rotation.set(v.legs[i],0,0);j[side+'Knee'].rotation.set(v.knees[i],0,0);
