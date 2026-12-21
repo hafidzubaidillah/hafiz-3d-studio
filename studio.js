@@ -38,7 +38,7 @@ for(const word of cue.text.split(/\s+/)){if(line&&subtitleCtx.measureText(line+'
 const rows=lines.length<=2?lines:[lines[0],lines.slice(1).join(' ')];rows.forEach((l,i)=>subtitleCtx.fillText(l,512,103+i*48,920));
 subtitleTex.needsUpdate=true;lastSubtitle=key;
 }
-const portrait=camera.aspect<1;const w=portrait?1.48:1.85,h=w*192/1024*camera.aspect;subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.29+h/2:-1+h/2+.045,0);
+const portrait=camera.aspect<1;const w=portrait?1.48:1.85,h=w*192/1024*camera.aspect;subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
 const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
 $('engineVersion').textContent='Motion 5.2.5 · Safe Zone preview';
