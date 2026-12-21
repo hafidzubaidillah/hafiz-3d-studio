@@ -107,6 +107,22 @@ function plantedGait(a,c,t,v){
    knee.rotation.x=mix(knee.rotation.x,ik.knee,weight);
  }
 }
+// Stable personality profiles; no geometry or identity changes.
+const personality=Object.freeze({
+ HAFIZ_001:[1.12,1.0],MAMA_002:[.72,.8],PAPA_003:[.65,.72],
+ HANA_004:[1.35,1.25],ATQO_005:[.88,.9],RAKA_006:[1.4,1.1],
+ NAUFAL_007:[.76,.85],BU_RATNA_008:[.95,.85],PAK_BAYU_009:[.72,.8],
+ BU_SARI_010:[1.05,.95],NISA_011:[1.08,1.05],BIMO_012:[1.25,1.15]
+});
+export function personalityMotion(identity,action,u){
+ const [energy,tempo]=personality[identity]??[1,1];
+ const talking=action==='talk',idle=action==='idle',moving=['walk','run'].includes(action);
+ const phase=u*2.4*tempo;
+ return {headYaw:(talking?.075:idle?.035:.015)*energy*Math.sin(phase),
+ headRoll:(talking?.045:.018)*energy*Math.sin(phase*.73),
+ lean:moving?(action==='run'?.075:.025):0,
+ gesture:talking?.09*energy*Math.sin(phase*1.8):0};
+}
 export function applyPerformance(actors,clips,t,duration){
   for(const c of performanceAt(clips,t,duration)){
     const a=actors.get(c.actor),j=a.joints,v=blendedPose(c,clips,t);
@@ -117,6 +133,13 @@ export function applyPerformance(actors,clips,t,duration){
     }
     plantedGait(a,c,t,v);
     reachIK(a,c,t);
+    if(a.root.userData.identity){
+      const m=personalityMotion(a.root.userData.identity,c.action,t-c.start);
+      j.head.rotation.y+=m.headYaw;j.head.rotation.z+=m.headRoll;
+      j.leftArm.rotation.x+=m.gesture;j.leftElbow.rotation.x-=Math.abs(m.gesture);
+      // Head counter-tilt suggests forward momentum without moving planted feet.
+      j.head.rotation.x-=m.lean;
+    }
     a.face(v.expression,0,t);
   }
 }
