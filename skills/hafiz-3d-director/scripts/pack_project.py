@@ -14,7 +14,7 @@ from pathlib import Path, PurePosixPath
 MIB = 1024 * 1024
 CAST = set("HAFIZ_001 MAMA_002 PAPA_003 HANA_004 ATQO_005 RAKA_006 NAUFAL_007 BU_RATNA_008 PAK_BAYU_009 BU_SARI_010 NISA_011 BIMO_012".split())
 MOTIONS = {"idle", "walk", "talk", "wave"}
-ACTIONS = MOTIONS | {"run", "sitDown", "sit", "standUp", "reach", "pickUp"}
+ACTIONS = MOTIONS | {"dance", "run", "sitDown", "sit", "standUp", "reach", "pickUp"}
 AUDIO = ("audio/narration.mp3", "audio/narration.wav", "audio/soundtrack.mp3", "audio/soundtrack.wav")
 def require(ok, msg):
     if not ok:
@@ -76,7 +76,22 @@ def timeline(p,d,actors,ids,seen):
     require(abs(last-d)<=1e-6,"Shots must cover duration")
     for a in p.get("performance",[]):
         require(window(a,d) and a.get("actor") in actors and a.get("action") in ACTIONS and vector(a.get("position")),"Invalid performance")
+        if a["action"]=="dance":
+            bpm=a.get("bpm",120);offset=a.get("offset",0)
+            require(number(bpm) and 60<=bpm<=200 and number(offset) and abs(offset)<=10,"Invalid BPM or offset")
+            require(a.get("style","mix") in ["mix","step","groove","kick","point"] and type(a.get("mirror",False)) is bool,"Invalid dance style or mirror")
+            require(not set(a).intersection({"to","yawEnd","lookAt","reachTarget"}),"Use a stationary dance clip")
         if "to" in a: require(vector(a["to"]),"Invalid movement target")
+        if a.get("locomotion")=="pivot":
+            require(a["action"]=="idle" and number(a.get("yaw")) and number(a.get("yawEnd")),"Pivot needs idle with yaw and yawEnd")
+            delta=abs(a["yawEnd"]-a["yaw"])
+            require(.01<=delta<=math.pi+1e-6 and not set(a).intersection({"curve","to","gesture","lookAt"}),"Invalid pivot")
+            require(a["end"]-a["start"] >= .2*(1+math.ceil(delta/(math.pi/4)-1e-9)),"Pivot too short")
+        elif "locomotion" in a or "gesture" in a:
+            require(a.get("locomotion")=="grounded" and a["action"] in ("walk","run") and "to" in a and a.get("gesture","wave")=="wave","Invalid locomotion or gesture")
+            start,end=a["position"],a["to"]
+            dt=a["end"]-a["start"]
+            require(dt>=.25 and start[1]==end[1] and 0<math.dist(start,end)<=6*dt and "yaw" not in a and "yawEnd" not in a,"Use a level path with automatic yaw and reasonable speed")
         if "lookAt" in a: require(a["lookAt"] in actors and a["lookAt"]!=a["actor"],"Invalid gaze target")
     no_overlap(p.get("performance",[]),lambda r:r["actor"])
     for a in p.get("dialogue",[]):
@@ -107,6 +122,21 @@ def safe_asset(root,name):
 def validate(p,root):
     ids=set(); seen=set(); models=[]
     require(p.get("aspect","landscape") in {"landscape","portrait"},"Invalid aspect")
+    if p.get("environment")=="classroom":
+        d=duration(p.get("duration",9))
+        require(d>=1 and p.get("teacher","BU_RATNA_008")=="BU_RATNA_008","Classroom requires Bu Ratna and at least one second")
+        c=p.get("crowd")
+        require(isinstance(c,dict),"Missing crowd")
+        n=c.get("count");seed=c.get("seed",12345)
+        require(type(n) is int and 1<=n<=100 and type(seed) is int and 0<=seed<=4294967295,"Invalid class size or seed")
+        for key,value in dict(type="students",style="anime-chibi-c",uniform="school",layout="classroom_seating",variation="automatic",animation="automatic").items():
+            require(c.get(key,value)==value,"Unsupported crowd "+key)
+        allowed=["HAFIZ_001","RAKA_006","NAUFAL_007","NISA_011","BIMO_012","ATQO_005","HANA_004"]
+        a=c.get("students",allowed[:min(n,4)])
+        require(isinstance(a,list) and "HAFIZ_001" in a and len(a)<=n and all(i in allowed for i in a) and len(set(a))==len(a),"Invalid student list")
+        v=p.get("views",["wide","students","teacher"])
+        require(isinstance(v,list) and 1<=len(v)<=30 and all(x in ["wide","students","teacher","hafiz"] for x in v),"Invalid views")
+        return d,models
     if p.get("format")=="hafiz-custom-v1":
         d=duration(p.get("duration"));require(isinstance(p.get("title"),str) and p.get("aspect") in {"landscape","portrait"},"Custom title/aspect required")
         objects(p.get("objects",[]),ids)

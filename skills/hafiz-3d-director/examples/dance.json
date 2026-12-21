@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "character": "HAFIZ_001",
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "title": "Senja • 120 BPM",
+  "duration": 8,
+  "aspect": "landscape",
+  "stage": "sunset",
+  "cast": [
+    {
+      "id": "raka",
+      "identity": "RAKA_006"
+    },
+    {
+      "id": "naufal",
+      "identity": "NAUFAL_007"
+    }
+  ],
+  "performance": [
+    {
+      "actor": "hafiz",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "action": "dance",
+      "start": 0,
+      "end": 8,
+      "bpm": 120,
+      "offset": 0,
+      "style": "mix",
+      "yaw": 0,
+      "mirror": false,
+      "expression": "happy"
+    },
+    {
+      "actor": "raka",
+      "position": [
+        -2.57,
+        0,
+        -0.79
+      ],
+      "action": "dance",
+      "start": 0,
+      "end": 8,
+      "bpm": 120,
+      "offset": 0,
+      "style": "mix",
+      "yaw": 0.12593,
+      "mirror": true,
+      "expression": "happy"
+    },
+    {
+      "actor": "naufal",
+      "position": [
+        2.57,
+        0,
+        -0.79
+      ],
+      "action": "dance",
+      "start": 0,
+      "end": 8,
+      "bpm": 120,
+      "offset": 0,
+      "style": "mix",
+      "yaw": -0.12593,
+      "mirror": false,
+      "expression": "happy"
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 8,
+      "hideCharacter": false,
+      "cast": {
+        "raka": {
+          "position": [
+            -2.57,
+            0,
+            -0.79
+          ]
+        },
+        "naufal": {
+          "position": [
+            2.57,
+            0,
+            -0.79
+          ]
+        }
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "camera": "wide",
+      "environment": "custom",
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -1.119833495019998,
+              1.65,
+              7.946483369606414
+            ],
+            "target": [
+              0,
+              1.51,
+              -0.25
+            ],
+            "fov": 38
+          },
+          {
+            "time": 2,
+            "eye": [
+              0.9722560696477114,
+              1.36,
+              7.436714202860911
+            ],
+            "target": [
+              0,
+              1.51,
+              -0.25
+            ],
+            "fov": 38
+          },
+          {
+            "time": 4,
+            "eye": [
+              0.11699561254935911,
+              2.26,
+              7.799122516453002
+            ],
+            "target": [
+              0,
+              1.51,
+              -0.25
+            ],
+            "fov": 38
+          },
+          {
+            "time": 6,
+            "eye": [
+              -1.281556294182495,
+              1.4,
+              7.465804609339923
+            ],
+            "target": [
+              0,
+              1.51,
+              -0.25
+            ],
+            "fov": 38
+          },
+          {
+            "time": 8,
+            "eye": [
+              -0.40108283339719364,
+              1.8,
+              8.014970839669605
+            ],
+            "target": [
+              0,
+              1.51,
+              -0.25
+            ],
+            "fov": 38
+          }
+        ],
+        "easing": "smooth"
+      }
+    }
+  ]
+}
