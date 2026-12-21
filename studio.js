@@ -35,13 +35,13 @@ subtitleCtx.clearRect(0,0,1024,192);subtitleCtx.fillStyle='rgba(10,15,24,0.83)';
 subtitleCtx.font='bold 28px sans-serif';subtitleCtx.fillStyle='#f4c979';subtitleCtx.textAlign='center';subtitleCtx.fillText(cue.actor.toUpperCase(),512,49);
 subtitleCtx.font='40px sans-serif';subtitleCtx.fillStyle='#ffffff';const lines=[];let line='';
 for(const word of cue.text.split(/\s+/)){if(line&&subtitleCtx.measureText(line+' '+word).width>920){lines.push(line);line=word}else line+=(line?' ':'')+word}if(line)lines.push(line);
-lines.slice(0,2).forEach((l,i)=>subtitleCtx.fillText(i===1&&lines.length>2?l+'…':l,512,103+i*48,920));
+const rows=lines.length<=2?lines:[lines[0],lines.slice(1).join(' ')];rows.forEach((l,i)=>subtitleCtx.fillText(l,512,103+i*48,920));
 subtitleTex.needsUpdate=true;lastSubtitle=key;
 }
-const w=1.85,h=w*192/1024*camera.aspect;subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(0,-1+h/2+.045,0);
+const portrait=camera.aspect<1;const w=portrait?1.48:1.85,h=w*192/1024*camera.aspect;subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.26+h/2:-1+h/2+.045,0);
 const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='Motion 5.2.5 · 30 FPS';
+$('engineVersion').textContent='Motion 5.2.5 · Safe Zone preview';
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
