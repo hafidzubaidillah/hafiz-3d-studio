@@ -103,3 +103,6 @@ Use https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html. The format re
 
 ### Audio V5 recovery
 analysisVersion 5 adds `complete` and `processedUntil`. If `complete` is false or `transcription.status` is `partial`, treat the transcript as incomplete; never assume dialogue beyond processedUntil is absent. Request a complete analysis or use the original script and activity segments as approximate timing. Mobile mode uses short overlapping context windows and Tiny; word timing and text may be less accurate than Base/Small. A complete energy-only analysis can still have unavailable transcription.
+
+### Audio V6 resume and quality flags
+`analysisVersion:6` can resume incomplete transcription from an imported V5/V6 checkpoint. `resumedFrom` indicates the previous completed boundary; `transcription.models` lists models used if mixed. `transcription.suspiciousRepetitions` lists repeated tokens to review, not proof of hallucinations. Use original script or reviewed wording for these passages; retain approximate timestamps and do not invent missing words.
