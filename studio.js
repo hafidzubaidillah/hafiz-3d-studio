@@ -76,7 +76,7 @@ $('project').onchange=async()=>{
 if(/\.zip$/i.test(f.name)){
  z=await JSZip.loadAsync(f);
  if(Object.values(z.files).reduce((n,e)=>n+(e.dir?0:e._data.uncompressedSize),0)>150*1024*1024)throw Error('Expanded ZIP exceeds 150 MiB');const entry=z.file('project.json');if(!entry)throw Error('ZIP needs project.json');q=JSON.parse(await entry.async('string'));let a=z.file('audio/narration.mp3')||z.file('audio/narration.wav');if(!a){a=z.file('audio/soundtrack.mp3')||z.file('audio/soundtrack.wav');role='soundtrack'}if(a)b=await decode(await a.async('blob'))}else q=JSON.parse(await f.text());if(q.format==='hafiz-custom-v1'){
- const {customScene}=await import('./engine/custom.js?v=4.7.2');
+ const {customScene}=await import('./engine/custom.js?v=4.7.3');
  const candidate=await customScene(q,z);
  independent?.dispose();independent=candidate;p=q;tracks=candidate.tracks;
  $('ratio').value=p.aspect==='portrait'?'tall':'wide';size();
