@@ -75,3 +75,6 @@ In hafiz-custom-v1 use optional visual: {"exposure":1,"shadowSize":2048,"lights"
 
 ## Animated lights and environment reflections (4.7.2)
 Optional visual.environment: {"intensity":1} enables procedural studio environment reflections for PBR materials; it is not a reflection of the actual scene. Each visual.lights entry may include keys: [{"time":0,"intensity":1,"position":[4,7,4],"color":"#ffffff"},{"time":4,"intensity":3,"position":[-4,7,4],"color":"#ffbb77"}]. Times are global seconds, strictly increasing, at most 300 keys per light. Omitted key fields use the light's base values. Smooth interpolation and endpoint hold. Browser rendering not yet verified for this patch.
+
+## Bloom post-processing (4.7.3)
+Optional visual.bloom: {"strength":0.35,"radius":0.4,"threshold":0.85}. Strength 0–2, radius 0–1, threshold 0–2. Use sparingly for emissive GLB materials and bright highlights. Omit for low-powered devices. Applies to custom projects only; actual browser preview and export require verification.
