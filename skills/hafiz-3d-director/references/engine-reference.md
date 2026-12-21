@@ -1,3 +1,9 @@
+## Classroom 360
+
+For the Studio build with the Kelas button. Use environment "classroom", teacher "BU_RATNA_008", duration 1–600 seconds, a title and an ordered views array of 1–30 strings. The views "wide", "students", "hafiz", "teacher" take equal time. "wide" shows the class, "students" frames the front row, "hafiz" follows the lead, "teacher" frames Bu Ratna. Use landscape for the group. The board is a fixed arithmetic example. There is no built-in narration. The teacher mouth animation is illustrative.
+ 
+Set crowd.type to "students" and crowd.count to the total number of pupils (1–100), including named pupils and excluding the teacher. Use a fixed integer crowd.seed (0–4294967295). Preserve the same count, seed and ordered list across related views. The optional crowd.students list must contain HAFIZ_001, with optional RAKA_006, NAUFAL_007, NISA_011, BIMO_012, ATQO_005 or HANA_004. No duplicate IDs. Do not exceed count. By default the first four are included up to count. Place important actors first for the central seats. The engine generates the rest as background extras. They cannot be addressed by dialogue or tracks. Keep 30 as the usual class size. Larger sizes are intended for testing. No GLB or room assets are required.
+
 
 # HAFIZ Studio 4.7
 
