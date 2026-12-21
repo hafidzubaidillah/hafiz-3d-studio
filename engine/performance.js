@@ -138,6 +138,7 @@ function applyGaze(actors,clips,t,duration){
    const v=gazeAngles(target.x,target.y,target.z);
    const w=smooth((t-c.start)/.3)*smooth((c.end-t)/.3);
    h.rotation.y=mix(h.rotation.y,v.yaw,w);h.rotation.x=mix(h.rotation.x,v.pitch,w);
+   a.gaze?.((v.yaw-h.rotation.y)*w,(v.pitch-h.rotation.x)*w);
  }
 }
 export function applyPerformance(actors,clips,t,duration){
