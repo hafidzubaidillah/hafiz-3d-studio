@@ -58,14 +58,17 @@ export async function customScene(q,zip){
     const color=(v,d)=>{v=v??d;if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw Error('Invalid light color');return v};
     const exposure=number(visual.exposure,1,.1,4);
     let composer=null,passes=[],postSize=new T.Vector2();
-    const bloom=visual.bloom;
+    const bloom=visual.bloom,ao=visual.ao;
     let postModules=null;
-    if(bloom!==undefined){
-      const strength=number(bloom.strength,.35,0,2),radius=number(bloom.radius,.4,0,1),threshold=number(bloom.threshold,.85,0,2);
+    if(bloom!==undefined||ao!==undefined){
+      const strength=number(bloom?.strength,.35,0,2),radius=number(bloom?.radius,.4,0,1),threshold=number(bloom?.threshold,.85,0,2);
       const base='https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/';
       const [{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass}]=await Promise.all([
         import(base+'EffectComposer.js'),import(base+'RenderPass.js'),import(base+'UnrealBloomPass.js'),import(base+'OutputPass.js')]);
-      postModules={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,strength,radius,threshold};
+      const SSAOPass=ao===undefined?null:(await import(base+'SSAOPass.js')).SSAOPass;
+      const aoRadius=number(ao?.radius,8,1,32),aoMin=number(ao?.minDistance,.005,0,.1),aoMax=number(ao?.maxDistance,.1,.001,1);
+      if(aoMax<=aoMin)throw Error('Invalid AO distance');
+      postModules={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,strength,radius,threshold,SSAOPass,aoRadius,aoMin,aoMax};
     }
     const environment=visual.environment;
     let envTarget=null;
@@ -171,7 +174,14 @@ export async function customScene(q,zip){
           if(!composer){
             const {EffectComposer,RenderPass,UnrealBloomPass,OutputPass,strength,radius,threshold}=postModules;
             composer=new EffectComposer(r);
-            passes=[new RenderPass(scene,cam),new UnrealBloomPass(new T.Vector2(1,1),strength,radius,threshold),new OutputPass()];
+            passes=[new RenderPass(scene,cam)];
+            if(postModules.SSAOPass){
+              const aoPass=new postModules.SSAOPass(scene,cam,1,1,32);
+              aoPass.kernelRadius=postModules.aoRadius;aoPass.minDistance=postModules.aoMin;aoPass.maxDistance=postModules.aoMax;
+              passes.push(aoPass);
+            }
+            if(bloom!==undefined)passes.push(new UnrealBloomPass(new T.Vector2(1,1),strength,radius,threshold));
+            passes.push(new OutputPass());
             for(const pass of passes)composer.addPass(pass);
           }
           const size=r.getSize(new T.Vector2());
