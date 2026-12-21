@@ -74,6 +74,39 @@ function reachIK(a,c,t){
  arm.rotation.set(mix(arm.rotation.x,v.pitch,w),v.yaw*w,arm.rotation.z*(1-w));
  elbow.rotation.x=mix(elbow.rotation.x,v.elbow,w);
 }
+// Distance-driven stance/swing targets in the sagittal plane.
+// During stance the target moves backwards by the travelled distance.
+export function gaitTarget(distance,stride,side,lift){
+ const phase=((distance/stride+side*.5)%1+1)%1;
+ const stance=.62,span=stride*stance;
+ if(phase<stance)return {z:span/2-phase*stride,y:0};
+ const u=(phase-stance)/(1-stance);
+ return {z:-span/2+span*smooth(u),y:lift*Math.sin(Math.PI*u)};
+}
+export function solveLegIK(z,down,l1,l2){
+ const d=Math.max(Math.abs(l1-l2)+1e-6,Math.min(l1+l2-1e-6,Math.hypot(z,down)));
+ const knee=Math.acos(Math.max(-1,Math.min(1,(d*d-l1*l1-l2*l2)/(2*l1*l2))));
+ return {hip:-Math.atan2(z,down)-Math.atan2(l2*Math.sin(knee),l1+l2*Math.cos(knee)),knee};
+}
+function plantedGait(a,c,t,v){
+ if(!a.root.userData.identity||!['walk','run'].includes(c.action)||!c.to)return;
+ const dx=c.to[0]-c.position[0],dz=c.to[2]-c.position[2],dist=Math.hypot(dx,dz);
+ if(dist<.01||Math.abs(c.to[1]-c.position[1])>.001)return;
+ const direction=Math.atan2(dx,dz);
+ if(Math.abs(Math.atan2(Math.sin(v.yaw-direction),Math.cos(v.yaw-direction)))>.03)return;
+ const u=Math.max(0,Math.min(1,(t-c.start)/(c.end-c.start))),q=smooth(u),scale=a.root.scale.y;
+ const run=c.action==='run',stride=run?.88:.65,travel=dist*q/scale;
+ const weight=smooth(u/.12)*smooth((1-u)/.12);
+ const j=a.joints;
+ for(const [i,side] of ['left','right'].entries()){
+   const leg=j[side+'Leg'],knee=j[side+'Knee'],l1=Math.abs(knee.position.y),l2=.403;
+   const target=gaitTarget(travel,stride,i,run?.18:.11);
+   const down=l1+l2-.065+(v.position[1]-c.position[1])/scale-target.y;
+   const ik=solveLegIK(target.z,down,l1,l2);
+   leg.rotation.x=mix(leg.rotation.x,ik.hip,weight);
+   knee.rotation.x=mix(knee.rotation.x,ik.knee,weight);
+ }
+}
 export function applyPerformance(actors,clips,t,duration){
   for(const c of performanceAt(clips,t,duration)){
     const a=actors.get(c.actor),j=a.joints,v=blendedPose(c,clips,t);
@@ -82,6 +115,7 @@ export function applyPerformance(actors,clips,t,duration){
       j[side+'Leg'].rotation.set(v.legs[i],0,0);j[side+'Knee'].rotation.set(v.knees[i],0,0);
       j[side+'Arm'].rotation.set(v.arms[i],0,v.armZ[i]);j[side+'Elbow'].rotation.set(v.elbows[i],0,0);
     }
+    plantedGait(a,c,t,v);
     reachIK(a,c,t);
     a.face(v.expression,0,t);
   }
