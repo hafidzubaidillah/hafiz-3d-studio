@@ -1,0 +1,11 @@
+{
+  "format":"hafiz-story-v1","title":"Dari kamar ke taman","universe":"hafiz-v1","motionRig":"articulated","aspect":"portrait","look":"daylight",
+  "locations":[
+    {"id":"room","objects":[{"id":"room_floor","type":"box","size":[8,0.2,8],"position":[0,-0.1,0],"color":"#c0a58b"},{"id":"room_wall","type":"box","size":[8,3,0.2],"position":[0,1.5,-3],"color":"#d7deec"}]},
+    {"id":"garden","objects":[{"id":"garden_ground","type":"box","size":[12,0.2,12],"position":[0,-0.1,0],"color":"#8fae80"},{"id":"garden_tree","type":"group","position":[2,0,-2],"children":[{"type":"cylinder","size":[0.4,2,0.4],"position":[0,1,0],"color":"#846b4d"},{"type":"sphere","size":[2,2,2],"position":[0,2.5,0],"color":"#507c51"}]}]}
+  ],
+  "scenes":[
+    {"id":"wake","title":"Bersiap","location":"room","duration":3,"shots":[{"start":0,"end":3,"motion":"idle","camera":"wide","look":"daylight","position":[0,0,0],"cinematic":{"camera":[{"time":0,"eye":[0,2.3,6],"target":[0,1.4,0],"fov":40}]}}]},
+    {"id":"outside","title":"Tiba di taman","location":"garden","duration":3,"shots":[{"start":0,"end":3,"motion":"wave","camera":"wide","look":"daylight","position":[0,0,0],"cinematic":{"camera":[{"time":0,"eye":[0,2.3,6],"target":[0,1.4,0],"fov":40}]}}]}
+  ]
+}
