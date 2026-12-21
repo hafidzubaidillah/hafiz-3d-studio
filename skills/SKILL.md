@@ -81,3 +81,19 @@ Optional visual.bloom: {"strength":0.35,"radius":0.4,"threshold":0.85}. Strength
 
 ## Ambient occlusion (4.7.4)
 Optional visual.ao: {"radius":8,"minDistance":0.005,"maxDistance":0.1}. Radius 1–32; minDistance 0–0.1; maxDistance 0.001–1 and greater than minDistance. Screen-space approximation, not global illumination. Can combine with visual.bloom or use independently. Omit on slower devices. Browser preview/export verification pending.
+
+## Warna dan cahaya (Studio 4.7.6)
+
+Untuk hafiz-story-v1, proyek version 1 dan hafiz-custom-v1, tambahkan "look" di tingkat teratas project.json. Pada dua format dengan shots, setiap shot juga boleh memiliki "look" sendiri. Shot mengalahkan pilihan proyek. Pilih Ikuti proyek di studio agar pergantian otomatis berjalan.
+
+- "candle" untuk adegan dengan sumber cahaya jingga dekat wajah, bayangan ungu kecokelatan dan kedipan halus. Letakkan mesh kecil berbentuk sphere ber-ID "candle_flame" pada sumbu lilin. Mesh akan berpijar dan lampu mengikutinya jika lightOrigin tidak ditentukan. Gunakan hanya satu mesh aktif dengan nama tersebut.
+- "moon" untuk malam biru keabu-abuan dan cahaya tepi dingin.
+- "daylight" untuk siang dengan saturasi rendah dan bayangan lembut.
+- "original" untuk memakai lampu asli proyek. Proyek lama tanpa look tetap memakai pencahayaan aslinya.
+
+Contoh pengaturan dalam shot atau proyek
+```json
+{"look":"candle","lightOrigin":[-0.315,1.54,1.22]}
+```
+
+lightOrigin opsional, koordinat dunia [x,y,z] sumber cahaya lokal untuk candle atau moon. Jika tidak ada titik atau api, posisi bawaan [-0.8,1.45,1.15]. Sesuaikan dengan lokasi karakter. Preset menggantikan lampu, warna latar dan environment map selama frame itu dirender. Untuk mempertahankan keyframe lampu buatan sendiri gunakan original. Bloom dan AO proyek GLB tetap berlaku. Teks dialog ditampilkan setelah koreksi warna. Menu warna di studio mengubah pratinjau dan ekspor selama dipilih, tanpa menulis ulang ZIP.
