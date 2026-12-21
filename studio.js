@@ -41,12 +41,12 @@ const c=cinematicAt(shotAt(p,t),t);
 if(c.camera){camera.position.set(...c.camera.eye);camera.lookAt(...c.camera.target);camera.fov=c.camera.fov;camera.updateProjectionMatrix()}
 if(c.lighting){const l=c.lighting;sun.intensity=l.sun;ambient.intensity=l.ambient;sun.position.set(...l.sunPosition);sun.color.setRGB(...l.sunColor,T.SRGBColorSpace);scene.background.setRGB(...l.background,T.SRGBColorSpace);scene.fog.color.copy(scene.background)}
 $('trackInfo').textContent=(shot.sceneTitle?shot.sceneTitle+' · ':'')+describeTracks(tracks,t)+' · '+(1+supporting.size)+' cast · '+activeAttachments+' attached'+(c.camera?' · Camera keys':'')+(c.lighting?' · Light keys':'')+(c.fade>0?' · Fade '+Math.round(c.fade*100)+'%':'');
-renderLook(r,scene,t,$('look').value||shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>r.render(scene,camera));if(cue)drawSubtitle(cue);
+renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>r.render(scene,camera));if(cue)drawSubtitle(cue);
 if(c.fade>0){fadeMaterial.opacity=c.fade;const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(fadeScene,fadeCamera)}finally{r.autoClear=auto}}}
 let independent=null;
 function draw(t){
 if(independent){
- independent.draw(t,r,camera,(sc,paint)=>renderLook(r,sc,t,$('look').value||p.look,p.lightOrigin,paint));
+ independent.draw(t,r,camera,(sc,paint)=>renderLook(r,sc,t,p.look,p.lightOrigin,paint));
  $('trackInfo').textContent='Custom 3D · '+(p.models?.length??0)+' GLB · '+describeTracks(tracks,t);
  return
 }
@@ -73,7 +73,7 @@ function clearOutput(){
  a.removeAttribute('href');a.textContent='';$('progress').value=0;
 }
 $('project').onchange=async()=>{
- const controls=['project','demo','play','audio','look','ratio','seek'];
+ const controls=['project','demo','play','audio','ratio','seek'];
  try{const f=$('project').files[0];if(!f||busy)return;controls.forEach(id=>$(id).disabled=true);clearOutput();status('Loading project…');projectValid=false;stop();$('render').disabled=true;if(f.size>100*1024*1024)throw Error('File too large');let q,b=null,role="narration";let z;
 if(/\.zip$/i.test(f.name)){
  z=await JSZip.loadAsync(f);
@@ -87,10 +87,9 @@ if(/\.zip$/i.test(f.name)){
 }else load(q);
 buffer=b;audioRole=role;draw(0)}catch(e){projectValid=false;$('render').disabled=true;status('Project error: '+e.message)}finally{controls.forEach(id=>$(id).disabled=false);$('project').value=''}};
 $('audio').onchange=async()=>{try{stop();const f=$('audio').files[0];buffer=f?await decode(f):null;audioRole="narration";status(buffer?'Audio '+buffer.duration.toFixed(2)+' s':'Audio cleared')}catch(e){status(e.message)}};
-$('look').onchange=()=>{stop();clearOutput();if(projectValid)draw(+$('seek').value)};
 $('demo').onclick=()=>{clearOutput();$('projectName').textContent='Sample project';buffer=null;load({...demo,universe:'hafiz-v1',motionRig:'articulated'})};$('ratio').onchange=()=>{stop();size();draw(0)};$('seek').oninput=()=>{stop();draw(+$('seek').value)};
 $('play').onclick=async()=>{if(busy)return;if(playing){stop();return}playing=true;if(buffer){await ctx.resume();preview=ctx.createBufferSource();preview.buffer=buffer;preview.connect(ctx.destination);preview.start()}const start=performance.now();function tick(){if(!playing)return;const t=(performance.now()-start)/1000;if(t>=p.duration){stop();return}draw(t);$('seek').value=t;requestAnimationFrame(tick)}tick()};
-$('render').onclick=async()=>{if(busy||!projectValid)return;busy=true;stop();let enc,ae;const ids=['project','audio','look','ratio','demo','play','render','seek'];ids.forEach(id=>$(id).disabled=true);try{if(!window.VideoEncoder)throw Error('Use Chrome with WebCodecs over HTTPS');const fps=30,n=Math.ceil(p.duration*fps),width=canvas.width,height=canvas.height,ab=buffer;const config={codec:'avc1.420034',width,height,bitrate:6000000,framerate:fps};if(!(await VideoEncoder.isConfigSupported(config)).supported)throw Error('H.264 unsupported');if(ab&&Math.abs(ab.duration-p.duration)>.15)throw Error('Audio duration must match timeline');
+$('render').onclick=async()=>{if(busy||!projectValid)return;busy=true;stop();let enc,ae;const ids=['project','audio','ratio','demo','play','render','seek'];ids.forEach(id=>$(id).disabled=true);try{if(!window.VideoEncoder)throw Error('Use Chrome with WebCodecs over HTTPS');const fps=30,n=Math.ceil(p.duration*fps),width=canvas.width,height=canvas.height,ab=buffer;const config={codec:'avc1.420034',width,height,bitrate:6000000,framerate:fps};if(!(await VideoEncoder.isConfigSupported(config)).supported)throw Error('H.264 unsupported');if(ab&&Math.abs(ab.duration-p.duration)>.15)throw Error('Audio duration must match timeline');
 let audioCodec='aac';
 if(ab){
   if(!window.AudioEncoder)throw Error('AudioEncoder unavailable');
