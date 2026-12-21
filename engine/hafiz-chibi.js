@@ -258,8 +258,8 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
   oval(head,h,0,.421,0,.738,.361,.627);
   const long=['twins','bob','bun'].includes(cut);
   for(const s of pair){
-   oval(head,h,s*.661,.213,.062,.137,.342,.361,-s*.21);
-   lockStrand([[s*.41,.55,.22],[s*.71,.465,.417],[s*.762,.126,.31],[s*.68,long?-.35:-.112,.29]],.137,.102,1);
+   if(cut==='spike')oval(head,h,s*.659,.125,.056,.112,.223,.257);else oval(head,h,s*.661,.213,.062,.137,.342,.361,-s*.21);
+   if(cut!=='spike')lockStrand([[s*.41,.55,.22],[s*.71,.465,.417],[s*.762,.126,.31],[s*.68,long?-.35:-.112,.29]],.137,.102,1);
    if(cut==='bob'){
     oval(head,h,s*.707,-.103,-.092,.191,.556,.451,s*.095);
     lockStrand([[s*.655,.31,.25],[s*.795,-.033,.277],[s*.632,-.4,.366],[s*.861,-.583,.282]],.162,.094,2,[0,0,1],.84);
@@ -278,12 +278,15 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
    for(let i=-3;i<=3;i++)oval(head,i%2?h:'#773e27',i*.204,.491-.019*i*i,.469-.02*i*i,.195,.19+.025*cos(i*3),.19);
    for(let i=-2;i<=2;i++)oval(head,h,i*.25,.702-.034*i*i,.155,.24,.189,.258);
   }else if(cut==='spike'){
-   for(let i=-3;i<=3;i++)lockStrand([[i*.177,.35,.371],[i*.21,.55,.461],[i*.236,.655,.431],[i*.239+.123,.97-.035*i*i,.182]],.215,.183,i+3,[0,0,1],.48);
-   line(head,cream,[[-.796,.244,.233],[-.434,.344,.552],[0,.363,.602],[.434,.344,.552],[.796,.244,.233]],.069);
-  }else if(cut==='cap'){
-   oval(head,shirt,0,.519,-.043,.824,.391,.746);
-   oval(head,dark,0,.31,.406,.825,.086,.55);
-   star(head,0,.523,.72,.121,gold);
+   // One continuous rounded crown, trimmed at the white sports band.
+   const cap=mesh(head,new T.SphereGeometry(1,48,26,0,2*pi,0,1.63),h,0,.242,-.071);
+   cap.scale.set(.801,.566,.736);
+   const band=[];
+   for(let i=0;i<=64;i++){
+    const u=i*pi/32;
+    band.push([.815*sin(u),.272+.054*cos(u),.759*cos(u)-.071]);
+   }
+   line(head,cream,band,.061);
   }else{
    const part=cut==='part'?-.235:cut==='twins'?0:.264;
    for(const s of pair)for(let i=0;i<3;i++){
@@ -319,21 +322,20 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
  }else{
   const bob=cut==='bob',bun=cut==='bun',twin=cut==='twins',cap=cut==='cap',spiky=cut==='spike';
   const count=bob?15:13;
-  for(let i=0;i<count;i++){
+  for(let i=0;!spiky&&i<count;i++){
    const u=(i/(count-1)-.5)*2.94,s=sin(u),z=-cos(u),rise=bun||twin;
-   const sweep=cut==='part'?.185:spiky?-.099:.045;
+   const sweep=cut==='part'?.185:.045;
    const end=bob?-.621+.063*sin(3*i):-.52+.157*Math.abs(s)+.038*cos(i*4);
    const p=[[.28*s+sweep,cap?.29:.69,.25*z-.18],[.824*s+sweep,.62,.643*z-.19],[.916*s,-.19,.764*z-.19],[.637*s,end,.462*z-.165]];
    if(bob){p[2]=[.86*s,-.25,.68*z-.23];p[3]=[.727*s,end,.59*z-.18]}
    if(cap){p[1][1]=.257;p[1][2]=.567*z-.19}
-   if(spiky){p[1][0]*=.89;p[2][0]*=.92;p[0]=[.34*s,.847+.107*cos(i*3),.39*z-.18];p[1][2]=.814*z-.19}
    if(rise)p.reverse();
    if(twin){
     const sign=i<count/2?-1:1;
     p[1][0]+=.169*sign;p[2]=[.771*sign,.312,-.42];p[3]=[.832*sign,.17,-.192];
    }
    if(bun)p[3]=[.128*s,.885,-.266];
-   lockStrand(p,bob?.185:.177,spiky?.153:.104,i,[s,0,z],bob?.66:0);
+   lockStrand(p,bob?.185:.177,.104,i,[s,0,z],bob?.66:0);
   }
   if(twin)for(const s of pair){
    for(let i=0;i<5;i++){
@@ -342,11 +344,6 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
    }
    for(const j of pair)oval(head,'#ec4a73',s*.8+.085*j,.338,-.343,.123,.099,.086,.49*j);
    oval(head,gold,s*.8,.338,-.409,.058,.064,.038);
-  }
-  if(spiky){
-   const pts=[];
-   for(let i=0;i<=24;i++){const u=-1.28+i*2.56/24;pts.push([.892*sin(u),.231+.044*cos(u),-.17-.85*cos(u)])}
-   line(head,cream,[[.796,.244,.233],[.863,.239,.022],...pts.reverse(),[-.863,.239,.022],[-.796,.244,.233]],.067);
   }
   if(cap){
    line(head,shirt,[[-.778,.341,-.083],[-.56,.323,-.545],[0,.306,-.816],[.56,.323,-.545],[.778,.341,-.083]],.064);
