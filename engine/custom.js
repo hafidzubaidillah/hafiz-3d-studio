@@ -53,10 +53,38 @@ export async function customScene(q,zip){
   const mixers=[];
   try{
     scene.background=new T.Color(background);
-    const key=new T.DirectionalLight(0xfff3df,2.5);
-    key.position.set(4,7,4); key.castShadow=true;
-    key.shadow.mapSize.set(1024,1024);
-    scene.add(key,new T.HemisphereLight(0xffffff,0x9caad5,1.9));
+    const visual=q.visual??{};
+    const number=(v,d,min,max)=>{v=v??d;if(!Number.isFinite(v)||v<min||v>max)throw Error('Invalid visual parameter');return v};
+    const color=(v,d)=>{v=v??d;if(typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))throw Error('Invalid light color');return v};
+    const exposure=number(visual.exposure,1,.1,4);
+    const shadowSize=number(visual.shadowSize,2048,512,2048);
+    if(![512,1024,2048].includes(shadowSize))throw Error('Invalid shadow size');
+    const lights=visual.lights??[
+      {type:'directional',color:'#fff3df',intensity:2.5,position:[4,7,4],shadow:true},
+      {type:'hemisphere',color:'#ffffff',ground:'#9caad5',intensity:1.9}
+    ];
+    if(!Array.isArray(lights)||lights.length>8)throw Error('Maximum eight lights');
+    let shadows=0;
+    for(const l of lights){
+      const c=color(l.color,'#ffffff'),i=number(l.intensity,1,0,100);
+      let light;
+      if(l.type==='hemisphere')light=new T.HemisphereLight(c,color(l.ground,'#808080'),i);
+      else if(l.type==='directional')light=new T.DirectionalLight(c,i);
+      else if(l.type==='point')light=new T.PointLight(c,i,number(l.distance,0,0,1000),2);
+      else if(l.type==='spot')light=new T.SpotLight(c,i,number(l.distance,0,0,1000),number(l.angle,.6,.05,1.5),number(l.penumbra,.5,0,1),2);
+      else throw Error('Unknown light type');
+      light.position.set(...vector(l.position,[4,7,4]));
+      if(light.target){light.target.position.set(...vector(l.target,[0,0,0]));scene.add(light.target)}
+      if(l.shadow&&light.shadow){
+        if(++shadows>2)throw Error('Maximum two shadow lights');
+        light.castShadow=true;light.shadow.mapSize.set(shadowSize,shadowSize);
+        light.shadow.normalBias=.025;light.shadow.bias=-.0001;light.shadow.radius=3;
+        if(light.isDirectionalLight){const b=number(l.shadowBounds,8,1,50);Object.assign(light.shadow.camera,{left:-b,right:b,top:b,bottom:-b,near:.1,far:100});light.shadow.camera.updateProjectionMatrix()}
+      }
+      scene.add(light);
+    }
+    if(visual.fog){const f=visual.fog,near=number(f.near,10,0,1000),far=number(f.far,40,near+.01,2000);scene.fog=new T.Fog(color(f.color,background),near,far);}
+    root.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});
     eye.name='camera';aim.name='target';
     eye.position.set(...vector(camera.eye,[0,2,6]));
     aim.position.set(...vector(camera.target,[0,1,0]));
@@ -96,7 +124,7 @@ export async function customScene(q,zip){
       applyTracks(tracks,t);
       for(const mixer of mixers)mixer.setTime(t);
       cam.position.copy(eye.position);cam.lookAt(aim.position);
-      cam.fov=fov;cam.updateProjectionMatrix();r.render(scene,cam);
+      cam.fov=fov;cam.updateProjectionMatrix();const previous=r.toneMappingExposure;r.toneMappingExposure=exposure;try{r.render(scene,cam)}finally{r.toneMappingExposure=previous}
     }};
   }catch(e){release(scene);throw e}
 }
