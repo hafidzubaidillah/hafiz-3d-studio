@@ -1,0 +1,8 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HAFIZ • Karakter 360°</title>
+<style>*{box-sizing:border-box}body{font:16px system-ui;background:#152038;color:#eff6ff;margin:0 auto;padding:16px;max-width:920px}header,nav,section{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}strong{letter-spacing:.12em;color:#93ebdf}button,select{font:inherit;font-size:14px;padding:10px 13px;border:1px solid #566584;border-radius:12px;background:#23324f;color:white;cursor:pointer}#run,button:hover{background:#a6ebdf;color:#142135}canvas{display:block;max-width:100%;max-height:73vh;width:auto;height:auto;margin:12px auto;touch-action:pan-y;cursor:grab}section{margin:12px auto}input{width:65%;accent-color:#93ebdf}output{width:45px}p{text-align:center;font-size:14px;color:#bed0ea}</style>
+<header><a href="render.html" style="color:inherit;text-decoration:none">‹ Studio</a><strong>HAFIZ / 360°</strong><select id="who" aria-label="Karakter"><option value="-1">Semua karakter</option></select></header>
+<canvas id="stage"></canvas>
+<nav><button id="run">▶ Putar</button><button data-angle="0">Depan</button><button data-angle="45">45°</button><button data-angle="90">Samping</button><button data-angle="180">Belakang</button></nav>
+<section><input id="deg" type="range" min="0" max="360" aria-label="Sudut"><output id="value"></output></section>
+<p>Pilih satu karakter untuk memperbesar. Geser ke kiri atau kanan untuk memutar.</p>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><script type="module" src="orbit.js"></script></html>
