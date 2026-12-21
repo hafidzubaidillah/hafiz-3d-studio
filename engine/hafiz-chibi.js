@@ -29,7 +29,7 @@ export function hafizChibi(outfit='default',c=null){
  function bone(parent,name,x=0,y=0,z=0){
   const b=new T.Bone();b.name=name;b.position.set(x,y,z);parent.add(b);bones.push(b);return b;
  }
- const root=group(),hips=bone(root,'pelvis'),body=bone(hips,'spine'),head=bone(body,'head',0,2.19,0),joints={root,head};
+ const root=group(),hips=bone(root,'pelvis'),body=bone(hips,'spine'),head=bone(body,'head',0,2.19,0),joints={root,head,spine:body,pelvis:hips};
  const phaseShift=c?Number(c.id.slice(-3))*.357:0;
  if(c)root.scale.setScalar(c.height);
  root.userData.identity=c?.id||'HAFIZ_001';root.name=root.userData.identity;root.userData.design='chibi-c';
@@ -264,11 +264,14 @@ export function hafizChibi(outfit='default',c=null){
    joints.rightArm.rotation.x-=(c?.12:.28)*w;
   }
   body.rotation.y=.052*stride;body.rotation.z=.008*sin(1.37*t);
-  const sway=.013*sin(2.36*t-.44)+.065*head.rotation.z+.024*stride;
-  tips.forEach(({g,spring},i)=>{g.rotation.z=spring*(sway+.008*sin(3*t+i));g.rotation.x=spring*(.011*cos(t*2.6)+.038*head.rotation.x);});
+  follow(t,stride);
   feet.forEach((f,i)=>{const k=i?'right':'left';f.rotation.x=moving?-.76*(joints[k+'Leg'].rotation.x+joints[k+'Knee'].rotation.x):0;});
  }
- return {root,joints,face,pose,speak,gaze,secondary,skeleton};
+ function follow(t,stride){
+  const sway=.013*sin(2.36*t-.44)+.065*head.rotation.z+.024*stride;
+  tips.forEach(({g,spring},i)=>{g.rotation.z=spring*(sway+.008*sin(3*t+i));g.rotation.x=spring*(.011*cos(t*2.6)+.038*head.rotation.x);});
+ }
+ return {root,joints,face,pose,speak,gaze,secondary,skeleton,follow};
 }
 
 // Supporting cast shares the lead's joints, expressions and costume slots.
