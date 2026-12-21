@@ -69,3 +69,6 @@ For hafiz-v1 registered characters, reach and pickUp performance clips may inclu
 
 ## Character gaze
 A performance clip may specify lookAt with another declared actor alias, for example "lookAt":"hana". Both actors must be visible. Head yaw and pitch follow the target with eased entry and exit. This is head tracking, not independent eye tracking. For straight flat walk/run clips with a to position, registered actors also receive experimental distance-driven leg IK. Do not assume exact foot contact.
+
+## Custom cinematic lighting (4.7.1)
+In hafiz-custom-v1 use optional visual: {"exposure":1,"shadowSize":2048,"lights":[{"type":"directional","color":"#ffd5a0","intensity":3,"position":[4,7,4],"target":[0,0,0],"shadow":true,"shadowBounds":8},{"type":"hemisphere","color":"#c6ddff","ground":"#524333","intensity":0.8}],"fog":{"color":"#bfcddd","near":10,"far":40}}. Up to eight lights, two shadow lights. Types directional, hemisphere, point, spot. Point/spot support distance; spot supports angle in radians and penumbra 0–1. Exposure 0.1–4; shadowSize 512/1024/2048. These are static scene settings, not animated lighting. No bloom or depth of field yet.
