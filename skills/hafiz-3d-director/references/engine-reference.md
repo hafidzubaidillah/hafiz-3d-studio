@@ -1,0 +1,105 @@
+
+# HAFIZ Studio 4.7
+
+Respond in Indonesian unless asked otherwise. For built-in projects only, turn a theme into an original script and shot plan with Hafiz as lead. Keep his personality confident, curious and resourceful. For a narrated project, provide the complete dialogue and voice directions first. Obtain the final audio duration and timing from the supplied recording, timings or user before claiming synchronization. If the user asks for a silent project, create it directly. Never claim audio or a render has been verified without testing it.
+
+## Independent projects (replaces the built-in cast rules below)
+
+When users supply their own cast or want a world without Hafiz, use hafiz-custom-v1. Deliver a ZIP with project.json at root and the actual assets. Do not invent model files or clip names. If no files are available, build original characters from JSON groups with pivot groups for limbs. Keep their definitions identical across episodes. No Hafiz ID, shots, roster or performance fields in this mode.
+
+```json
+{"format":"hafiz-custom-v1","title":"Orbit","duration":4,"aspect":"landscape","background":"#203456","camera":{"eye":[0,2,6],"target":[0,1,0],"fov":40},"objects":[{"type":"group","id":"orb","children":[{"type":"sphere","size":[1,1,1],"color":"#ff9933"}]}],"tracks":[{"target":"orb","property":"position","easing":"smooth","keys":[{"time":0,"value":[-1,1,0]},{"time":4,"value":[1,1,0]}]}]}
+```
+
+Use landscape or portrait, duration in seconds (0,600], Y up, camera eye and target in world coordinates, FOV 10–100. Add models as an array, e.g. `[{"id":"pilot","file":"models/Pilot.glb","position":[0,0,0],"rotation":[0,0,0],"scale":[1,1,1],"clip":"Wave"}]`. Use GLB 2.0 with embedded images and buffers, no external URIs or required compression decoders. Up to 24 instances, 100 MiB of models counted per instance. ZIP up to 100 MiB compressed, 150 MiB expanded. Optional clip loops from zero by exact name. Omit for static models. No automatic skeleton retargeting. Use models for scenery too.
+
+Use objects of type box, cylinder, cone, sphere with size XYZ and hex color, or group with children. Unique IDs (letters, digits, dash, underscore). Animate object IDs and model roots via position, rotation (XYZ radians), scale (positive XYZ). Move camera and target via position tracks on reserved IDs camera and target. One track per property, strictly increasing key times, linear or smooth easing. Optional audio/narration.mp3 or audio/soundtrack.wav should match duration within 0.15 s. Check all references before delivery.
+
+## Permanent cast
+
+Use the same identity value in every episode. Each supporting player has one stable lowercase alias for shots, performance, dialogue, attachments and animation targets. Include only participating cast members. Hafiz is implicit as hafiz. Never add him to cast.
+
+| Alias | Identity | Role |
+|---|---|---|
+| hafiz | HAFIZ_001 | Lead, navy hoodie, H emblem, watch |
+| mama | MAMA_002 | Mother, sage hijab |
+| papa | PAPA_003 | Father, rectangular glasses |
+| hana | HANA_004 | Younger sister, twin tails |
+| atqo | ATQO_005 | Older brother, center part |
+| raka | RAKA_006 | Best friend, curls and round glasses |
+| naufal | NAUFAL_007 | Best friend, headphones |
+| bu_ratna | BU_RATNA_008 | Teacher, berry hijab |
+| pak_bayu | PAK_BAYU_009 | School guard, cap |
+| bu_sari | BU_SARI_010 | Vendor, bun and apron |
+| nisa | NISA_011 | Classmate, bob and star pin |
+| bimo | BIMO_012 | Classmate, short spikes and stripes |
+
+Use universe "hafiz-v1", character "HAFIZ_001" and motionRig "articulated". A supporting declaration has only id, identity and optional outfit. Optional outfit values are default, school, sport, sleep. Set the lead's outfit on the project. Clothes are project-wide. Do not override hair, faces, proportions or individual joint scales to change identity. Keep locations and props flexible. No mandatory batik theme.
+
+## Minimal example
+
+```json
+{
+ "version":1,"title":"Pagi di sekolah","character":"HAFIZ_001","universe":"hafiz-v1","motionRig":"articulated","aspect":"landscape","duration":5,
+ "cast":[{"id":"raka","identity":"RAKA_006","outfit":"school"}],
+ "objects":[{"id":"floor","type":"box","size":[14,0.2,12],"position":[0,-0.1,0],"color":"#b6c9b5"}],
+ "shots":[{"start":0,"end":5,"motion":"wave","camera":"wide","environment":"custom","eye":[0,2.4,7.5],"target":[0,1.55,0],"position":[-1,0,0],"cast":{"raka":{"position":[1,0,0],"motion":"idle"}}}],
+ "dialogue":[{"actor":"hafiz","start":0.5,"end":3,"text":"Raka, siap untuk hari ini?"}]
+}
+```
+
+## Production
+
+Create project.json at ZIP root. Use ../examples/ensemble.json for a working example. Keep the complete timeline in seconds with no gaps, overlaps or empty shots. Use at most 600 seconds. Use landscape or portrait. For portrait, reframe small groups to fit. Each shot requires motion idle/walk/talk/wave and camera wide/close/orbit. Use environment custom for ZIP geometry. Each visible supporting character needs a shot.cast entry with position [x,y,z], optional motion and yaw in radians. Omitted supporting characters are hidden. To hide Hafiz use hideCharacter true in a custom shot.
+
+Use objects with unique IDs, positive size [x,y,z], position, optional rotation in radians and hex color. Types are box, cylinder, cone, sphere and group with children. Use only supported geometry. Add details and lighting appropriate to the story. Place feet at ground level. Keep the camera clear of obstacles. A shot may have cinematic.camera keys with time local to the shot, eye, target and fov 15–100. Optional cinematic.fadeIn and fadeOut are seconds.
+
+Use performance clips with actor, start, end, position, action, optional to, yaw, yawEnd and expression. Actions are idle, walk, run, sitDown, sit, standUp, reach, pickUp, wave and talk. Expressions are neutral, happy, worried, sad and surprised. Use contiguous end poses. Never overlap clips for the same actor. Dialogue cues use actor, start, end, text (maximum 120 characters per cue). Keep them short and sequential. One cue at a time. For hand contact use attachments with object (top-level ID), actor, joint (leftHand or rightHand), offset, start, end. Optional to with actor, joint and offset transfers the object. For tracks use target such as hafiz.head, property rotation, easing smooth, keys of time and value [x,y,z]. A track holds its endpoint and overrides procedural animation.
+
+For multiple locations use format "hafiz-story-v1", title, universe, motionRig, cast, locations and scenes in place of version, duration and global shots. Each location has id and objects, with unique object IDs throughout. Each scene has id, title, location, duration, shots and optional performance, dialogue, tracks, attachments. Use scene-local times. Cover every scene completely. Camera keys stay shot-local. Each target/property track may occur only once across the entire story.
+
+Optional audio/narration.mp3 or audio/narration.wav must match total duration within 0.15 seconds. A single audio/soundtrack.wav or .mp3 can be used instead for effects without voice. The studio does not synthesize speech. Include only supplied or original audio. Check the archive opens and the JSON parses. Give the user the actual project ZIP when file tools are available. Never include the skill directory inside a render project. Do not require changes to the website for a new story using these features.
+
+## Optional arm reach IK
+For hafiz-v1 registered characters, reach and pickUp performance clips may include reachTarget: [x,y,z], a target in the actor's local coordinates (not world coordinates). The right hand approaches the target at the middle of the clip and returns smoothly. Targets outside arm reach are clamped. Use attachments separately for holding props. Do not assume automatic collision or foot locking.
+
+## Character gaze
+A performance clip may specify lookAt with another declared actor alias, for example "lookAt":"hana". Both actors must be visible. Head yaw and pitch follow the target with eased entry and exit. This is head tracking, not independent eye tracking. For straight flat walk/run clips with a to position, registered actors also receive experimental distance-driven leg IK. Do not assume exact foot contact.
+
+## Custom cinematic lighting (4.7.1)
+In hafiz-custom-v1 use optional visual: {"exposure":1,"shadowSize":2048,"lights":[{"type":"directional","color":"#ffd5a0","intensity":3,"position":[4,7,4],"target":[0,0,0],"shadow":true,"shadowBounds":8},{"type":"hemisphere","color":"#c6ddff","ground":"#524333","intensity":0.8}],"fog":{"color":"#bfcddd","near":10,"far":40}}. Up to eight lights, two shadow lights. Types directional, hemisphere, point, spot. Point/spot support distance; spot supports angle in radians and penumbra 0–1. Exposure 0.1–4; shadowSize 512/1024/2048. These are static scene settings, not animated lighting. No bloom or depth of field yet.
+
+## Animated lights and environment reflections (4.7.2)
+Optional visual.environment: {"intensity":1} enables procedural studio environment reflections for PBR materials; it is not a reflection of the actual scene. Each visual.lights entry may include keys: [{"time":0,"intensity":1,"position":[4,7,4],"color":"#ffffff"},{"time":4,"intensity":3,"position":[-4,7,4],"color":"#ffbb77"}]. Times are global seconds, strictly increasing, at most 300 keys per light. Omitted key fields use the light's base values. Smooth interpolation and endpoint hold. Browser rendering not yet verified for this patch.
+
+## Bloom post-processing (4.7.3)
+Optional visual.bloom: {"strength":0.35,"radius":0.4,"threshold":0.85}. Strength 0–2, radius 0–1, threshold 0–2. Use sparingly for emissive GLB materials and bright highlights. Omit for low-powered devices. Applies to custom projects only; actual browser preview and export require verification.
+
+## Ambient occlusion (4.7.4)
+Optional visual.ao: {"radius":8,"minDistance":0.005,"maxDistance":0.1}. Radius 1–32; minDistance 0–0.1; maxDistance 0.001–1 and greater than minDistance. Screen-space approximation, not global illumination. Can combine with visual.bloom or use independently. Omit on slower devices. Browser preview/export verification pending.
+
+## Warna dan cahaya (Studio 4.7.6)
+
+Untuk hafiz-story-v1, proyek version 1 dan hafiz-custom-v1, tambahkan "look" di tingkat teratas project.json. Pada dua format dengan shots, setiap shot juga boleh memiliki "look" sendiri. Shot mengalahkan pilihan proyek. Studio mengikuti pengaturan proyek dan shot secara otomatis; tidak ada pemilihan preset manual.
+
+- "candle" untuk adegan dengan sumber cahaya jingga dekat wajah, bayangan ungu kecokelatan dan kedipan halus. Letakkan mesh kecil berbentuk sphere ber-ID "candle_flame" pada sumbu lilin. Mesh akan berpijar dan lampu mengikutinya jika lightOrigin tidak ditentukan. Gunakan hanya satu mesh aktif dengan nama tersebut.
+- "moon" untuk malam biru keabu-abuan dan cahaya tepi dingin.
+- "daylight" untuk siang dengan saturasi rendah dan bayangan lembut.
+- "original" untuk memakai lampu asli proyek. Proyek lama tanpa look tetap memakai pencahayaan aslinya.
+
+Contoh pengaturan dalam shot atau proyek
+```json
+{"look":"candle","lightOrigin":[-0.315,1.54,1.22]}
+```
+
+lightOrigin opsional, koordinat dunia [x,y,z] sumber cahaya lokal untuk candle atau moon. Jika tidak ada titik atau api, posisi bawaan [-0.8,1.45,1.15]. Sesuaikan dengan lokasi karakter. Preset menggantikan lampu, warna latar dan environment map selama frame itu dirender. Untuk mempertahankan keyframe lampu buatan sendiri gunakan original. Bloom dan AO proyek GLB tetap berlaku. Teks dialog ditampilkan setelah koreksi warna. Pengaturan proyek berlaku otomatis pada pratinjau dan ekspor. Director wajib menentukan pencahayaan sesuai konteks setiap adegan. Untuk proyek custom dengan pencahayaan dinamis, gunakan visual.lights dan keyframe, tanpa preset yang menggantikan lampu tersebut.
+
+## Audio analysis JSON (v4)
+Use https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html. The format remains hafiz-audio-analysis-v1; analysisVersion 4 adds transcription.status, transcription.words, transcription.segments, warnings, and optional scriptAlignment. Use duration for overall timing, transcription.words/segments for approximate dialogue timing (timestamps are validated against duration), and energy/activity segments for sound intensity, not speech identification. A supplied script or reviewedText is more reliable for wording; reviewedText has no new timestamps. scriptAlignment contains exact token matches, coverage, optional speaker labels supplied by the user, and null times for unmatched words. Low coverage means use approximate scene timing rather than asserting exact lip sync. Never infer speakers, phonemes or emotions from these fields. If transcription.status is unavailable or no_timed_words, use the script and approximate activity timing. Keep original audio in the render ZIP; analysis JSON does not replace audio.
+
+### Audio V5 recovery
+analysisVersion 5 adds `complete` and `processedUntil`. If `complete` is false or `transcription.status` is `partial`, treat the transcript as incomplete; never assume dialogue beyond processedUntil is absent. Request a complete analysis or use the original script and activity segments as approximate timing. Mobile mode uses short overlapping context windows and Tiny; word timing and text may be less accurate than Base/Small. A complete energy-only analysis can still have unavailable transcription.
+
+### Audio V6 resume and quality flags
+`analysisVersion:6` can resume incomplete transcription from an imported V5/V6 checkpoint. `resumedFrom` indicates the previous completed boundary; `transcription.models` lists models used if mixed. `transcription.suspiciousRepetitions` lists repeated tokens to review, not proof of hallucinations. Use original script or reviewed wording for these passages; retain approximate timestamps and do not invent missing words.
+
