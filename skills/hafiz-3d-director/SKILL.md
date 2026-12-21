@@ -3,12 +3,13 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects.
 ---
 
-# HAFIZ 3D Director — v1.3
+# HAFIZ 3D Director — v1.4
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
 
 ## Choose the project route
 
+- **In-place turns require Motion 5.2.4**. Use [pivot.json](examples/pivot.json) for a signed turn with weight transfer and alternating feet. Each performance clip needs action `idle`, locomotion `pivot`, a stationary position, yaw and yawEnd in radians. Use a signed difference up to π (45° ≈ 0.785398, 90° ≈ 1.570796, 180° ≈ 3.141593). Allow about 0.45 s per step for 1 + ceil(abs(difference) / (π/4)) steps, at least 0.2 s per step. Match the adjoining walk endpoint and heading. Omit to, gesture, lookAt, curve and overlapping joint tracks. For a 180° return use yaw 3.141592653589793 and yawEnd 0. Use full precision. On older studios request the 5.2.4 renderer for native pivot clips.
 - **Advanced Motion 5.2.1**. Use the grounded path in [stride.json](examples/stride.json) for straight walks, runs and seamless changes of pace. Optional gesture "wave" layers a greeting on movement. See the limitations in engine-reference.md.
 
 - **Dance 5.2**. For original dance choreography use the registered rig and the dance action under performance. See [dance.json](examples/dance.json) for a trio. Use a single clip per dancer for a repeated 16-beat mix. No joint-by-joint keys are needed. Set the BPM and first beat in seconds from user-provided timing. Without audio, give a silent project and state the chosen tempo. Never claim to have analyzed an unavailable recording. When music is provided, include the matching original audio/soundtrack.wav or audio/soundtrack.mp3. No narration is needed. Use the dance parameters in references/engine-reference.md.
