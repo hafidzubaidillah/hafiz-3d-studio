@@ -1,13 +1,15 @@
 ---
 name: hafiz-3d-director
-description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio engine 4.7.7 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects.
+description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects.
 ---
 
-# HAFIZ 3D Director — v1.0
+# HAFIZ 3D Director — v1.1
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
 
 ## Choose the project route
+
+- **Classroom 360**. For a registered Hafiz classroom crowd, use [classroom.json](examples/classroom.json) directly as project.json. Default to landscape. The renderer creates the room, seating, student movement and teacher. Follow the Classroom section in [engine-reference.md](references/engine-reference.md). Classroom is one complete project. Skip the regular shot, cast, performance, object and dialogue schemas for this route. For a detailed multi-scene story use the normal format and explain that automatic classroom crowds are exclusive to Classroom 360. Confirm the user has a build with the Kelas button before claiming compatibility.
 
 - **Hafiz universe (default):** Use the permanent registered cast. Hafiz is the curious, confident, resourceful lead. Keep each character's identity and signature design consistent, changing only the supported outfit. Use version 1 for a single location; use `hafiz-story-v1` for multiple locations.
 - **Independent universe:** If the user requests their own characters/world, use `hafiz-custom-v1` with supplied original GLB files or original primitive groups. Do not inject Hafiz, force the built-in cast, fabricate models, or recreate an existing game/character exactly.
