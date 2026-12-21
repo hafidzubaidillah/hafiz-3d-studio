@@ -24,10 +24,15 @@ function lock(points,w,d,normal){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();return geo;
 }
 export function hafizChibi(outfit='default',c=null){
- const root=group(),body=group(root),head=group(body,0,2.19,0),joints={root,head};
+ // Joint nodes stay addressable by the original project track names.
+ const bones=[],garments=[];
+ function bone(parent,name,x=0,y=0,z=0){
+  const b=new T.Bone();b.name=name;b.position.set(x,y,z);parent.add(b);bones.push(b);return b;
+ }
+ const root=group(),hips=bone(root,'pelvis'),body=bone(hips,'spine'),head=bone(body,'head',0,2.19,0),joints={root,head};
  const phaseShift=c?Number(c.id.slice(-3))*.357:0;
  if(c)root.scale.setScalar(c.height);
- root.userData.identity=c?.id||'HAFIZ_001';root.userData.design='chibi-c';
+ root.userData.identity=c?.id||'HAFIZ_001';root.name=root.userData.identity;root.userData.design='chibi-c';
  const skin=c?.skin||'#eea16c',navy=({school:'#f7f2e6',sleep:'#7796d0',sport:'#235386'})[outfit]||c?.shirt||'#202c56',
  trim=({school:'#d9dfee',sleep:'#536eaa',sport:'#193a62'})[outfit]||c?.accent||'#171f41',
  pants=outfit==='sleep'?'#435783':'#38323e',mint=c?.accent||'#37dfde',cream='#fffbeb',ink='#25151d';
@@ -50,8 +55,28 @@ export function hafizChibi(outfit='default',c=null){
   const geo=new T.LatheGeometry(shape.getPoints(profile.length*3).map(a=>new T.Vector2(Math.max(0,a.x),a.y)),32);
   const node=mesh(p,geo,c,0,0,z);node.scale.z=depth;return node;
  }
+ // Build fabric in the rest pose. Each section is one continuous surface.
+ function garment(upper,lower,col,profile,depth,center,span,name){
+  const curve=new T.CatmullRomCurve3(profile.map(([y,r])=>V(r,y,0)));
+  const path=curve.getPoints(profile.length*3).map(v=>new T.Vector2(Math.max(.0001,v.x),v.y));
+  const g=new T.LatheGeometry(path,24),pos=g.attributes.position;
+  const indices=[],weights=[],a=bones.indexOf(upper),b=bones.indexOf(lower);
+  for(let i=0;i<pos.count;i++){
+   const u=clamp(.5+(center-pos.getY(i))/(2*span)),w=u*u*(3-2*u);
+   indices.push(a,b,0,0);weights.push(1-w,w,0,0);
+  }
+  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4));
+  g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+  g.scale(1,1,depth);
+  const shell=new T.SkinnedMesh(g,palette.get(col));
+  shell.name=name;shell.castShadow=shell.receiveShadow=true;
+  // Dynamic vertices have no fixed rest-pose bounding sphere.
+  shell.frustumCulled=false;root.add(shell);garments.push({shell,upper});
+ }
  const jacket=outfit==='default';
- form(body,navy,[[.84,0],[.88,.32],[.97,.385],[1.07,.417],[1.33,.386],[1.49,.399],[1.61,.32],[1.65,.15],[1.65,0]],.79);
+ palette.set(navy,new T.MeshStandardMaterial({color:navy,roughness:.72}));
+ palette.set(pants,new T.MeshStandardMaterial({color:pants,roughness:.72}));
+ garment(body,hips,navy,[[.84,0],[.88,.32],[.97,.385],[1.07,.417],[1.33,.386],[1.49,.399],[1.61,.32],[1.65,.15],[1.65,0]],.79,1.01,.16,'shirt');
  form(body,trim,[[.855,0],[.86,.355],[.886,.38],[.95,.38],[.96,.36],[.96,0]],.81);
  oval(body,skin,0,1.65,0,.18,.2,.17);
  if(jacket&&!c){
@@ -75,11 +100,10 @@ export function hafizChibi(outfit='default',c=null){
  }
  const eyes=[],brows=[],pupils=[],feet=[];
  for(const s of [-1,1]){
-  const k=s<0?'left':'right',arm=group(body,s*.424,1.489,0),elbow=group(arm,0,-.308,0),hand=group(elbow,0,-.31,0);
-  const leg=group(root,s*.19,.925,0),knee=group(leg,0,-.403,0),foot=group(knee,0,-.383,0);
-  feet.push(foot);Object.assign(joints,{[k+'Arm']:arm,[k+'Elbow']:elbow,[k+'Hand']:hand,[k+'Leg']:leg,[k+'Knee']:knee});
-  form(arm,navy,[[-.383,0],[-.32,.15],[-.26,.164],[-.21,.15],[-.165,.156],[-.05,.158],[.046,.139],[.123,.065],[.125,0]],1.12);
-  form(elbow,navy,[[-.12,0],[-.09,.12],[-.026,.143],[.038,.13],[.07,0]],1.1);
+  const k=s<0?'left':'right',arm=bone(body,k+'Arm',s*.424,1.489,0),elbow=bone(arm,k+'Elbow',0,-.308,0),hand=bone(elbow,k+'Hand',0,-.31,0);
+  const leg=bone(hips,k+'Leg',s*.19,.925,0),knee=bone(leg,k+'Knee',0,-.403,0),foot=bone(knee,k+'Foot',0,-.383,0);
+  feet.push(foot);joints[k+'Foot']=foot;Object.assign(joints,{[k+'Arm']:arm,[k+'Elbow']:elbow,[k+'Hand']:hand,[k+'Leg']:leg,[k+'Knee']:knee});
+  garment(arm,elbow,navy,[[-.43,0],[-.412,.117],[-.38,.13],[-.333,.143],[-.295,.149],[-.256,.159],[-.208,.15],[-.165,.156],[-.05,.158],[.046,.139],[.123,.065],[.125,0]],1.11,-.308,.119,k+'Sleeve');
   form(elbow,trim,[[-.14,0],[-.132,.127],[-.07,.134],[-.061,0]],1.08);
   oval(elbow,skin,0,-.207,0,.095,.174,.098);
   oval(hand,skin,0,-.037,.008,.104,.119,.109);
@@ -92,8 +116,7 @@ export function hafizChibi(outfit='default',c=null){
    mesh(watch,new T.BoxGeometry(.099,.081,.013),'#425368',0,0,.029);
    line(watch,mint,[[-.025,-.009,.038],[.006,0,.038],[.011,.025,.038]],.005);
   }
-  form(leg,pants,[[-.46,0],[-.41,.154],[-.35,.165],[-.28,.175],[-.12,.19],[.011,.184],[.052,0]],1.22);
-  form(knee,pants,[[-.329,0],[-.293,.142],[-.245,.164],[-.19,.15],[-.14,.168],[-.032,.167],[.055,.153],[.102,0]],1.2);
+  garment(leg,knee,pants,[[-.732,0],[-.696,.142],[-.648,.164],[-.593,.15],[-.543,.165],[-.469,.16],[-.405,.162],[-.35,.164],[-.28,.175],[-.12,.19],[.011,.184],[.052,0]],1.20,-.403,.194,k+'Trouser');
   form(knee,trim,[[-.35,0],[-.34,.139],[-.281,.145],[-.27,0]],1.15);
   oval(foot,cream,0,-.079,.072,.187,.066,.302);
   oval(foot,c?.shirt||'#273459',0,-.005,.057,.181,.113,.279);
@@ -101,6 +124,15 @@ export function hafizChibi(outfit='default',c=null){
   line(foot,mint,[[s*.161,.023,.044],[s*.151,.039,-.071],[s*.082,.055,-.163],[0,.06,-.18]],.018);
   for(let j=0;j<3;j++)line(foot,cream,[[-.085,.068-.013*j,.109+j*.041],[0,.093-.014*j,.111+j*.041],[.085,.068-.013*j,.109+j*.041]],.012);
  }
+ root.updateMatrixWorld(true);
+ const skeleton=new T.Skeleton(bones);
+ const toRoot=root.matrixWorld.clone().invert();
+ for(const {shell,upper} of garments){
+  shell.geometry.applyMatrix4(toRoot.clone().multiply(upper.matrixWorld));
+  shell.bind(skeleton,root.matrixWorld);
+ }
+ // Dispose the shared bone texture when the owning model leaves the studio.
+ garments[0].shell.geometry.addEventListener('dispose',()=>skeleton.dispose());
  // Broad cheeks and a soft taper towards the chin.
  const faceGeo=new T.SphereGeometry(1,64,40),pos=faceGeo.attributes.position;
  for(let i=0;i<pos.count;i++){
@@ -112,7 +144,7 @@ export function hafizChibi(outfit='default',c=null){
   oval(head,skin,s*.713,-.163,.004,.113,.153,.11);
   oval(head,'#d77e54',s*.745,-.154,.081,.054,.086,.031);
   const eye=group(head,s*.263,-.082,.565);eye.rotation.y=s*.344;eye.rotation.x=.186;
-  eyes.push(eye);
+  eye.name=s<0?'leftEye':'rightEye';eyes.push(eye);
   oval(eye,'#fffaee',0,0,0,.167,.18,.049);
   const pupil=group(eye,-s*.012,-.005,.039);pupils.push(pupil);
   oval(pupil,'#351e29',0,0,0,.111,.157,.022);
@@ -130,6 +162,18 @@ export function hafizChibi(outfit='default',c=null){
  oval(head,c?.skin||'#efa06d',0,-.222,.616,.046,.035,.03);
  const mouth=oval(head,'#642434',0,-.344,.548,.086,.014,.027);joints.mouth=mouth;
  const grin=line(head,'#68252b',[[-.116,-.312,.55],[-.068,-.337,.553],[0,-.345,.553],[.068,-.337,.553],[.116,-.312,.55]],.011);
+ // Deform the smile along the cheek contour instead of flipping the whole mesh.
+ const lip=grin.geometry.attributes.position;
+ grin.name='expression';
+ grin.geometry.morphAttributes.position=[['frown',-.065],['smile',.024]].map(([name,delta])=>{
+  const target=lip.clone();target.name=name;
+  for(let i=0;i<lip.count;i++){
+   const x=lip.getX(i),dy=delta*((x/.119)**2-.48);
+   target.setXYZ(i,x,lip.getY(i)+dy,lip.getZ(i)+dy*.49);
+  }
+  return target;
+ });
+ grin.updateMorphTargets();
  const tongue=oval(head,'#f58479',0,-.378,.563,.068,.03,.012);
  const teeth=oval(head,cream,0,-.297,.576,.085,.019,.012);
  const hair=group(head),shades=c?[1,.77,1.26,1].map(v=>'#'+new T.Color(c.hair).multiplyScalar(v).getHexString()):['#261921','#35232a','#432b30','#302029'];
@@ -187,7 +231,8 @@ export function hafizChibi(outfit='default',c=null){
    pupils[i].position.set(-s*.012+.011*sin(t*1.8),.006+.006*cos(t*2.4),.039);
    pupils[i].scale.setScalar(shock?.83:1);
   });
-  grin.visible=!shock&&!happy;grin.rotation.z=sad?pi:0;grin.position.y=sad?-.663:0;
+  grin.visible=!shock&&!happy;grin.morphTargetInfluences[0]=sad?1:0;
+  grin.morphTargetInfluences[1]=expr==='neutral'?.1+.09*sin(t*1.7):0;
   mouth.visible=shock;mouth.scale.set(shock?.058:.123,shock?.065:.085,.035);
   tongue.visible=teeth.visible=false;happyMouth.forEach(m=>m.visible=happy);speak(level);
  }
@@ -223,7 +268,7 @@ export function hafizChibi(outfit='default',c=null){
   tips.forEach(({g,spring},i)=>{g.rotation.z=spring*(sway+.008*sin(3*t+i));g.rotation.x=spring*(.011*cos(t*2.6)+.038*head.rotation.x);});
   feet.forEach((f,i)=>{const k=i?'right':'left';f.rotation.x=moving?-.76*(joints[k+'Leg'].rotation.x+joints[k+'Knee'].rotation.x):0;});
  }
- return {root,joints,face,pose,speak,gaze,secondary};
+ return {root,joints,face,pose,speak,gaze,secondary,skeleton};
 }
 
 // Supporting cast shares the lead's joints, expressions and costume slots.
