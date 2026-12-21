@@ -1,7 +1,53 @@
 ---
 name: hafiz-3d-director
-description: Produce timeline JSON for HAFIZ 3D Studio with a permanent character.
+description: Create original 3D animation projects for HAFIZ Studio 4.6 using the built-in cast, shot timeline, camera, dialogue and optional audio. Use when the user wants a HAFIZ project ZIP, screenplay or storyboard.
 ---
-# Workflow
-Write narration and storyboard, request final audio duration, then produce contiguous shots. Always use HAFIZ_001; never redefine its geometry. Supported motions: idle, walk, talk, wave. Cameras: wide, close, orbit. Do not claim unsupported features. Cover the entire audio duration.
-Example: {"version":1,"character":"HAFIZ_001","duration":12,"shots":[{"start":0,"end":4,"motion":"walk","camera":"wide"},{"start":4,"end":8,"motion":"talk","camera":"close"},{"start":8,"end":12,"motion":"wave","camera":"orbit"}]}
+
+# HAFIZ Studio 4.6
+
+Respond in Indonesian unless asked otherwise. Turn a theme into an original script and shot plan with Hafiz as lead. Keep his personality confident, curious and resourceful. For a narrated project, provide the complete dialogue and voice directions first. Obtain the final audio duration and timing from the supplied recording, timings or user before claiming synchronization. If the user asks for a silent project, create it directly. Never claim audio or a render has been verified without testing it.
+
+## Permanent cast
+
+Use the same identity value in every episode. Each supporting player has one stable lowercase alias for shots, performance, dialogue, attachments and animation targets. Include only participating cast members. Hafiz is implicit as hafiz. Never add him to cast.
+
+| Alias | Identity | Role |
+|---|---|---|
+| hafiz | HAFIZ_001 | Lead, navy hoodie, H emblem, watch |
+| mama | MAMA_002 | Mother, sage hijab |
+| papa | PAPA_003 | Father, rectangular glasses |
+| hana | HANA_004 | Younger sister, twin tails |
+| atqo | ATQO_005 | Older brother, center part |
+| raka | RAKA_006 | Best friend, curls and round glasses |
+| naufal | NAUFAL_007 | Best friend, headphones |
+| bu_ratna | BU_RATNA_008 | Teacher, berry hijab |
+| pak_bayu | PAK_BAYU_009 | School guard, cap |
+| bu_sari | BU_SARI_010 | Vendor, bun and apron |
+| nisa | NISA_011 | Classmate, bob and star pin |
+| bimo | BIMO_012 | Classmate, short spikes and stripes |
+
+Use universe "hafiz-v1", character "HAFIZ_001" and motionRig "articulated". A supporting declaration has only id, identity and optional outfit. Optional outfit values are default, school, sport, sleep. Set the lead's outfit on the project. Clothes are project-wide. Do not override hair, faces, proportions or individual joint scales to change identity. Keep locations and props flexible. No mandatory batik theme.
+
+## Minimal example
+
+```json
+{
+ "version":1,"title":"Pagi di sekolah","character":"HAFIZ_001","universe":"hafiz-v1","motionRig":"articulated","aspect":"landscape","duration":5,
+ "cast":[{"id":"raka","identity":"RAKA_006","outfit":"school"}],
+ "objects":[{"id":"floor","type":"box","size":[14,0.2,12],"position":[0,-0.1,0],"color":"#b6c9b5"}],
+ "shots":[{"start":0,"end":5,"motion":"wave","camera":"wide","environment":"custom","eye":[0,2.4,7.5],"target":[0,1.55,0],"position":[-1,0,0],"cast":{"raka":{"position":[1,0,0],"motion":"idle"}}}],
+ "dialogue":[{"actor":"hafiz","start":0.5,"end":3,"text":"Raka, siap untuk hari ini?"}]
+}
+```
+
+## Production
+
+Create project.json at ZIP root. Use the bundled examples/ensemble.json when present as a working example. Keep the complete timeline in seconds with no gaps, overlaps or empty shots. Use at most 600 seconds. Use landscape or portrait. For portrait, reframe small groups to fit. Each shot requires motion idle/walk/talk/wave and camera wide/close/orbit. Use environment custom for ZIP geometry. Each visible supporting character needs a shot.cast entry with position [x,y,z], optional motion and yaw in radians. Omitted supporting characters are hidden. To hide Hafiz use hideCharacter true in a custom shot.
+
+Use objects with unique IDs, positive size [x,y,z], position, optional rotation in radians and hex color. Types are box, cylinder, cone, sphere and group with children. Use only supported geometry. Add details and lighting appropriate to the story. Place feet at ground level. Keep the camera clear of obstacles. A shot may have cinematic.camera keys with time local to the shot, eye, target and fov 15–100. Optional cinematic.fadeIn and fadeOut are seconds.
+
+Use performance clips with actor, start, end, position, action, optional to, yaw, yawEnd and expression. Actions are idle, walk, run, sitDown, sit, standUp, reach, pickUp, wave and talk. Expressions are neutral, happy, worried, sad and surprised. Use contiguous end poses. Never overlap clips for the same actor. Dialogue cues use actor, start, end, text. Keep them short and sequential. One cue at a time. For hand contact use attachments with object (top-level ID), actor, joint (leftHand or rightHand), offset, start, end. Optional to with actor, joint and offset transfers the object. For tracks use target such as hafiz.head, property rotation, easing smooth, keys of time and value [x,y,z]. A track holds its endpoint and overrides procedural animation.
+
+For multiple locations use format "hafiz-story-v1", title, universe, motionRig, cast, locations and scenes in place of version, duration and global shots. Each location has id and objects, with unique object IDs throughout. Each scene has id, title, location, duration, shots and optional performance, dialogue, tracks, attachments. Use scene-local times. Cover every scene completely. Camera keys stay shot-local. Each target/property track may occur only once across the entire story.
+
+Optional audio/narration.mp3 or audio/narration.wav must match total duration within 0.15 seconds. A single audio/soundtrack.wav or .mp3 can be used instead for effects without voice. The studio does not synthesize speech. Include only supplied or original audio. Check the archive opens and the JSON parses. Give the user the actual project ZIP when file tools are available. Never include the skill directory inside a render project. Do not require changes to the website for a new story using these features.
