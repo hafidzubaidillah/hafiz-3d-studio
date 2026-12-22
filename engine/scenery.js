@@ -279,6 +279,6 @@ export function livingSets(scene,project,objects,plan){
    (outside?scene:wall?.parent??scene).add(current.root);
    key=next;
   }
-  current.root.visible=true;current.update(t);
+  current.root.visible=true;current.update(t);return current.root;
  }};
 }
