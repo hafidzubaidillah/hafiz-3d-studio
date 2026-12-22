@@ -23,7 +23,7 @@ const glow=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
 glow.frustumCulled=false;
 const flameMat=new T.MeshBasicMaterial({color:0xfffbc4,toneMapped:false});
 const sky=new T.HemisphereLight(),key=new T.DirectionalLight(),lamp=new T.PointLight();
-key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.024;key.shadow.bias=-.0003;
+key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.014;key.shadow.bias=-.0003;
 const frame=new T.Scene(),ortho=new T.Camera(),size=new T.Vector2(),zero=new T.Vector2();
 const u={img:{value:null},px:{value:new T.Vector2()},mode:{value:0}};
 const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -47,7 +47,7 @@ const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
    }else if(mode==1){
      c=mix(vec3(l),c,.55)*vec3(.57,.65,.77)+vec3(.09,.12,.20)*(1.-l);
    }else{
-     c=mix(vec3(l),c,.78)*vec3(.88,.87,.85)+vec3(.135,.14,.17)*(1.-l);
+     c=mix(vec3(l),c,.93)*vec3(.99,.98,.97)+vec3(.055,.064,.086)*(1.-l);
    }
    gl_FragColor=vec4(c*(1.-edge*(mode==2?.09:.18)),1.);
  }`
