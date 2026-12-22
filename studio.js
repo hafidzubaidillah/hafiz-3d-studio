@@ -22,7 +22,7 @@ import {renderLook,validateLook} from './engine/looks.js?v=528';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {Muxer,ArrayBufferTarget} from 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm';
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
-import {buildObjects,disposeObjects} from './engine/geometry-builder.js?v=4.7.0';
+import {buildObjects,disposeObjects} from './engine/geometry-builder.js?v=5.3.11-world1';
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.6';
 import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=4.7.0';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
