@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {hafizChibi} from './hafiz-chibi.js?v=5.3.10-matte1';
 import {identity} from './registry.js?v=4.7.0';
 export const classroomDemo={title:'Pagi di Kelas',environment:'classroom',teacher:'BU_RATNA_008',duration:6,
  crowd:{type:'students',count:30,seed:12345,students:['HAFIZ_001','RAKA_006','NAUFAL_007','NISA_011']}};
@@ -227,75 +228,14 @@ export function makeClassroom(plan){
   for(const {o,color} of list){o.updateMatrix();put(b,o.matrix,color)}finish(b)
  }
  function pivot(node,x,y,z){const o=new T.Object3D();node?.add(o);o.position.set(x,y,z);return o}
+ // Every pupil uses the same articulated model and face renderer as Hafiz.
  for(const s of extras){
-  const {x,z,scale,style}=s,body=pivot(null,x,.55,z),head=pivot(body,0,1.43,0),eyes=[],arms=[];
-  const hair=[0x261d25,0x462824,0x1d202d,0x673d30,0x36212c][s.hair],skin=[0xb97049,0xe29d69,0xcd845c,0x985335,0xe7b384,0xd69a77][s.skin];
-  const ball=(p,...args)=>part(p,'ball',...args), red=0xa1313b;
-  body.scale.setScalar(scale);
-  ball(body,white,0,.443,0,.431,.544,.33);
-  part(body,'box',red,0,.584,.333,.089,.389,.033);
-  ball(body,red,0,.756,.337,.088,.075,.047);
-  for(const sign of [-1,1]){
-   ball(body,dark,sign*.2,.062,.227,.195,.149,.399);
-   ball(body,dark,sign*.2,-.132,.51,.156,.329,.152);
-   ball(body,0x313143,sign*.2,-.427,.59,.174,.12,.244);
-   const arm=pivot(body,sign*.439,.664,0);
-   ball(arm,white,0,-.165,0,.149,.239,.161);
-   ball(arm,skin,0,-.419,0,.102,.216,.108);
-   ball(arm,skin,0,-.621,0,.126,.125,.119);
-   if(sign===1&&s.job==='write')part(arm,'box',0x2952ba,0,-.642,.054,.039,.441,.04,0,0,-.45,1);
-   arms.push(arm)
-  }
-  ball(head,skin,0,0,0,.714,.622,.614);
-  if(style!==4){ball(head,hair,0,.118,-.197,.768,.62,.6);
-  ball(head,hair,0,.478,-.018,.744,.339,.598)}
-  const scarf=[0x385775,0x49756c,0x79546b][s.skin%3];
-  for(const sign of [-1,1]){
-   ball(head,skin,.686*sign,-.124,0,.111,.145,.122);
-   const eye=pivot(head,.266*sign,-.082,.56);eye.rotation.y=.36*sign;eyes.push(eye);
-   const iris=[0x71432e,0x805333,0x4b3930,0x694e39,0x59402d][s.hair];
-   ball(eye,0x392a2c,0,.008,0,.178,.159,.052,0,0,sign*.09);
-   ball(eye,white,0,-.008,.019,.156,.136,.049,0,0,sign*.09);
-   ball(eye,iris,-sign*.014,-.004,.058,.101,.125,.035);
-   ball(eye,0x211825,-sign*.014,.012,.083,.061,.087,.022);
-   ball(eye,0xffffff,-.045,.055,.105,.033,.033,.011);
-   ball(eye,0xffe5bd,.035,-.057,.091,.018,.018,.009,0,0,0,1);
-   const brow=ball(head,hair,.277*sign,.151,.553,.143,.027,.025,0,sign*.34,sign*(s.job==='write'?.19:.07));
-   ball(head,0xc47e69,.43*sign,-.245,.475,.088,.033,.018,0,sign*.48,0,1);
-   if(s.glasses){
-    for(const dy of [-.183,.183])ball(eye,dark,0,dy,.114,.211,.019,.022);
-    for(const dx of [-.199,.199])ball(eye,dark,dx,0,.114,.019,.189,.022)
-   }
-   if(style===4){
-    ball(head,scarf,.669*sign,-.097,.08,.201,.57,.279);
-    ball(head,scarf,sign*.281,.392,.458,.462,.146,.192,0,0,-sign*.276)
-   }else{
-    ball(head,hair,sign*.655,.209,.104,.137,.324,.304);
-    if(style===1)ball(head,hair,sign*.748,-.059,-.132,.21,.479,.28,0,0,sign*.24);
-    if(style===2)ball(head,hair,sign*.664,.444,-.216,.266,.287,.277);
-   }
-  }
-  if(s.glasses)ball(head,dark,0,-.053,.732,.084,.019,.018);
-  if(style===4){
-   ball(head,scarf,0,.081,-.193,.854,.793,.704);ball(head,scarf,0,.535,.144,.707,.31,.474);
-   ball(body,scarf,0,.804,0,.491,.208,.446);
-  }else if(style===3){
-   for(let k=-3;k<=3;k++)ball(head,hair,k*.185,.492-.018*k*k,.441-.021*k*k,.197,.199,.196);
-   for(let k=-2;k<=2;k++)ball(head,hair,k*.249,.671-.032*k*k,.097,.24,.227,.31)
-  }else{
-   const side=style===5?-1:1;
-   ball(head,hair,-side*.215,.446,.417,.517,.195,.23,0,0,side*.38);
-   ball(head,hair,side*.394,.413,.353,.327,.162,.259,0,0,-side*.39);
-  }
-  ball(head,skin,0,-.211,.59,.052,.041,.048,0,0,0,1);
-  const mouth=ball(head,0x692932,0,-.307,.54,.089,.024,.024);
-  const book=pivot(body,0,.66,.684);
-  if(s.job==='read'){
-   for(const sign of [-1,1])part(book,'box',teal,sign*.196,0,0,.396,.51,.051,-.29,-sign*.19,0)
-  }
-  pupils.push({s,body,head,eyes,arms,book,mouth,parts:parts.splice(0),sphere:new T.Sphere(new T.Vector3(x,1.44,z),1.81)});
+  const profile={id:'NPC_'+String(s.i+100).padStart(3,'0'),name:'Siswa '+(s.i+1),detail:s.glasses?'round':'student',shirt:'#f7f2e6',accent:'#a62a3c',hair:['#261d25','#462824','#1d202d','#673d30','#385775'][s.hair],skin:['#b97049','#e29d69','#cd845c','#985335','#e7b384','#d69a77'][s.skin],height:s.scale,cut:['sweep','bob','twins','curl','hijab','part'][s.style]};
+  const actor=hafizChibi('school',profile),{root:body,joints}=actor;
+  body.position.set(s.x,.43-.24*s.scale,s.z);root.add(body);
+  body.traverse(o=>{if(o.isMesh)o.castShadow=false});
+  pupils.push({s,actor,body,joints,sphere:new T.Sphere(new T.Vector3(s.x,1.44,s.z),1.81)});
  }
- const dynamic=['ball','box','fine','low'].map(kind=>batch(kind,geometries[kind],Math.max(1,pupils.length*(kind==='box'?6:96))));
  const frustum=new T.Frustum(),mat=new T.Matrix4();
  function draw(t,shot,cam){
   const u=(t-shot.start)/(shot.end-shot.start),q=u*u*(3-2*u),v=shot.view;
@@ -316,26 +256,26 @@ export function makeClassroom(plan){
   }
   board.visible=true;cam.updateProjectionMatrix();cam.updateMatrixWorld();
   frustum.setFromProjectionMatrix(mat.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-  for(const b of dynamic)b.count=0;
   let visible=0;
-  for(const {s,body,head,eyes,arms,book,mouth,parts,sphere} of pupils){
-   if(!frustum.intersectsSphere(sphere))continue;
+  for(const {s,actor,body,joints,sphere} of pupils){
+   body.visible=frustum.intersectsSphere(sphere);
+   if(!body.visible)continue;
    visible++;
-   const distance=sphere.center.distanceTo(cam.position),lod=distance<9?0:distance<19?1:2;
    const a=t+s.phase,reading=s.job==='read',writing=s.job==='write',talk=s.job==='whisper';
-   head.rotation.set((reading?.235:writing?.325:.045)+.043*sin(a*2.46),talk?(s.col%2?-1:1)*.69:-s.x*.024+.093*sin(a*1.31),.027*cos(a*1.7));
-   head.position.y=1.43+.014*cos(a*2);
-   for(const eye of eyes)eye.scale.y=1-.95*Math.exp(-(((a%3.7-1.8)/.075)**2));
-   for(let i=0;i<2;i++){
-    const up=i&&s.job==='raise',arm=arms[i];
-    arm.rotation.set(up?-.34:reading?-1.77:-1.52+(writing&&i?.056*sin(a*8):0),0,up?2.47+.15*sin(3*a):(i?-1:1)*(reading?.185:writing?.307+.115*sin(a*5):.042));
+   actor.pose(a,'idle',talk?'happy':'neutral',talk?.5:0);
+   for(const k of ['left','right']){
+    joints[k+'Leg'].rotation.x=-PI/2;
+    joints[k+'Knee'].rotation.x=PI/2;
+    joints[k+'Foot'].rotation.x=0;
+    joints[k+'Arm'].rotation.x=reading?-.85:writing?-.72:-.48;
+    joints[k+'Elbow'].rotation.x=-.65;
    }
-   mouth.scale.y=talk?.025+.035*Math.abs(sin(a*7)):.018+.007*sin(a*2);
-   book.position.y=.693+.016*cos(a*2);body.updateMatrixWorld(true);
-   for(const e of parts)if(lod<=e.lod)put(dynamic[e.type==='box'?1:lod===0?2:lod===2?3:0],e.o.matrixWorld,e.color);
+   joints.head.rotation.set(reading?.22:writing?.30:.04+.04*sin(a*2),talk?(s.col%2?-1:1)*.55:.08*sin(a),.025*cos(a));
+   if(s.job==='raise'){joints.rightArm.rotation.x=-2.5;joints.rightElbow.rotation.x=-.3;}
+   if(writing)joints.rightArm.rotation.x+=.06*sin(a*8);
+   actor.speak(talk?.4*Math.abs(sin(a*7)):0);
   }
-  for(const b of dynamic)finish(b);
   return visible
  }
- return {root,draw,dispose(){root.removeFromParent();for(const m of signs){m.material.map?.dispose();m.material.dispose();m.geometry.dispose()}texture.dispose();panel.geometry.dispose();panel.material.dispose();wallMesh.geometry.dispose();wallMesh.material.dispose();flag.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});for(const b of groups.values()){b.material.dispose();b.dispose()}for(const g of Object.values(geometries))g.dispose()}};
+ return {root,draw,dispose(){root.removeFromParent();for(const {body,actor} of pupils){const gs=new Set(),ms=new Set();body.traverse(o=>{if(o.isMesh){gs.add(o.geometry);ms.add(o.material)}});for(const g of gs)g.dispose();for(const m of ms)m.dispose();actor.skeleton.dispose()}for(const m of signs){m.material.map?.dispose();m.material.dispose();m.geometry.dispose()}texture.dispose();panel.geometry.dispose();panel.material.dispose();wallMesh.geometry.dispose();wallMesh.material.dispose();flag.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});for(const b of groups.values()){b.material.dispose();b.dispose()}for(const g of Object.values(geometries))g.dispose()}};
 }
