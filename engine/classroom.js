@@ -13,10 +13,10 @@ export function classroomPlan(q){
   if(c[key]!==undefined&&c[key]!==val)throw Error('Unsupported crowd '+key);
  const ids=c.students??students.slice(0,Math.min(4,n));
  if(!Array.isArray(ids)||!ids.includes('HAFIZ_001')||ids.length>n||new Set(ids).size!==ids.length||ids.some(id=>!students.includes(id))||!['BU_RATNA_008',undefined].includes(q.teacher))throw Error('Check student IDs, Hafiz and Bu Ratna');
- const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),width=cols*2.85+3,depth=rows*3.15,front=depth/2+3.35;
+ const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),width=cols*3.65+4,depth=rows*4.1,front=depth/2+3.35;
  const seats=Array.from({length:n},(_,i)=>{
   const row=Math.floor(i/cols),col=i%cols,size=Math.min(n-row*cols,cols),u=col-(size-1)/2;
-  return {i,x:u*2.8+Math.sign(u)*.33,z:(rows-1-2*row)*1.575,row,col};
+  return {i,x:u*3.55+Math.sign(u)*.48,z:(rows-1-2*row)*2.05,row,col};
  });
  const order=seats.slice().sort((a,b)=>a.row-b.row||Math.abs(a.x)-Math.abs(b.x));
  // Seat Hafiz in the back-left corner, as seen by students facing +Z.
@@ -71,9 +71,9 @@ export function makeClassroom(plan){
   b.setMatrixAt(b.count,m);b.setColorAt(b.count++,tint.set(color));
  }
  function finish(b){b.instanceMatrix.needsUpdate=true;if(b.instanceColor)b.instanceColor.needsUpdate=true}
- const wall=0xf5dfbc,green=0x86b3a6;
- box(0xdda974,0,-.097,0,w+3,.18,d+10);
- for(let i=rear;i<f;i+=1.2)box(0xbb8559,0,.001,i,w,.01,.014);
+ const wall=0xf5eddb,green=0xa4b8a0;
+ box(0xe4dfd2,0,-.097,0,w+3,.18,d+10);
+ for(let i=rear;i<f;i+=1.2)box(0xb9b5ab,0,.001,i,w,.01,.014);
  box(wall,0,3,rear,w,6,.15);box(green,0,.72,rear+.09,w,1.45,.09);
  for(const s of [-1,1]){
   const x=s*w/2;
@@ -101,7 +101,7 @@ export function makeClassroom(plan){
     box(0xe5d0ae,x-sign*.30,1.61,z,.54,.15,3.28);
    }
   }
-  for(let z=rear+.6,row=0;z<f;z+=1.2,row++)for(let x=-w/2+(row%2)*.9;x<w/2;x+=1.8)box(0xc79b70,x,.002,z,.012,.006,1.18);
+  for(let z=rear+.6,row=0;z<f;z+=1.2,row++)for(let x=-w/2+(row%2)*0;x<w/2;x+=1.2)box(0xb9b5ab,x,.002,z,.012,.006,1.18);
  }
  // Rear bulletin board, pinned notes and bookcase.
  box(0x83533d,0,3.38,rear+.14,5.64,2.28,.11);
@@ -146,6 +146,10 @@ export function makeClassroom(plan){
  pen.lineWidth=6;pen.strokeStyle='#ffcd73';pen.beginPath();pen.arc(794,197,104,0,PI*2);pen.moveTo(690,197);pen.lineTo(898,197);pen.lineTo(794,93);pen.closePath();pen.stroke();
  const texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;
  const panel=new T.Mesh(new T.PlaneGeometry(8.6,3.2),new T.MeshBasicMaterial({map:texture}));panel.position.set(0,3.13,f-.12);panel.rotation.y=PI;board.add(panel);
+ // Indonesian red-and-white flag beside the teaching board.
+ const flag=new T.Group();flag.position.set(5.1,4.65,f-.19);flag.rotation.y=PI;
+ for(const [y,color] of [[.18,0xce2028],[-.18,0xffffff]]){const m=new T.Mesh(new T.PlaneGeometry(1.08,.36),new T.MeshBasicMaterial({color}));m.position.y=y;flag.add(m)}
+ board.add(flag);
  const wallMesh=new T.Mesh(new T.PlaneGeometry(w+1,6),new T.MeshStandardMaterial({color:wall}));wallMesh.rotation.y=PI;wallMesh.position.set(0,3,f);board.add(wallMesh);
  for(const {x,z} of seats){
   soft(oak,x,1.04,z+.8,1.95,.124,1.03);soft(0x98603c,x,.812,z+1.19,1.79,.398,.076);
@@ -240,11 +244,11 @@ export function makeClassroom(plan){
    const dist=Math.max(d*.45,w*.48,7)*fit;
    cam.position.set((q-.5)*1.4,4.6,Math.min(f-.8,dist+2));cam.lookAt(0,1.55,-d*.18)
   }else if(v==='students'){
-   cam.position.set(focus.x-.9+q*.6,2.85,focus.z+3.8);cam.lookAt(focus.x,1.65,focus.z)
+   cam.position.set(focus.x-1.45+q*.18,2.35,focus.z+1.85);cam.lookAt(focus.x,1.65,focus.z)
   }else if(v==='hafiz'){
-   cam.position.set(focus.x-.73+q*.95,2.55,focus.z+3.36);cam.lookAt(focus.x,1.7,focus.z)
+   cam.position.set(focus.x-1.35+q*.2,2.25,focus.z+1.65);cam.lookAt(focus.x,1.75,focus.z)
   }else{
-   cam.position.set(-.55-q*.3,2.65,f-4.85);cam.lookAt(-1.65,1.85,f-1.55)
+   cam.position.set(-4.2+q*.3,2.45,f-3.8);cam.lookAt(-1.65,2.05,f-1.55)
   }
   board.visible=v==='teacher';cam.updateProjectionMatrix();cam.updateMatrixWorld();
   frustum.setFromProjectionMatrix(mat.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
@@ -268,5 +272,5 @@ export function makeClassroom(plan){
   for(const b of dynamic)finish(b);
   return visible
  }
- return {root,draw,dispose(){root.removeFromParent();texture.dispose();panel.geometry.dispose();panel.material.dispose();wallMesh.geometry.dispose();wallMesh.material.dispose();for(const b of groups.values()){b.material.dispose();b.dispose()}for(const g of Object.values(geometries))g.dispose()}};
+ return {root,draw,dispose(){root.removeFromParent();texture.dispose();panel.geometry.dispose();panel.material.dispose();wallMesh.geometry.dispose();wallMesh.material.dispose();flag.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});for(const b of groups.values()){b.material.dispose();b.dispose()}for(const g of Object.values(geometries))g.dispose()}};
 }
