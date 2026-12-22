@@ -110,6 +110,30 @@ export function makeClassroom(plan){
   box(0x986244,x,1.07,rear+.38,2.4,2.14,.66);
   for(let j=0;j<2;j++)for(let k=0;k<10;k++)box([teal,white,0xbe4f46,0xe5a431][k%4],x-1+k*.22,.5+j*.91,rear+.739,.186,.65+.13*cos(k),.16);
  }
+ // Static classroom decoration, sharing existing instance batches.
+ if(new URLSearchParams(location.search).get('decor')!=='off'){
+  for(const sign of [-1,1]){
+   const x=sign*(w/2-.65),z=rear+.65;
+   soft(0xc78a60,x,.27,z,.64,.52,.64);
+   part(null,'ball',0x76533c,x,.53,z,.28,.035,.28);
+   for(let i=0;i<7;i++){
+    const a=i*2.399;
+    part(null,'ball',[0x427b50,0x689b59,0x88ad62][i%3],x+.23*cos(a),.84+.13*(i%3),z+.23*sin(a),.13,.34,.085,.25*sin(a),a,.45*cos(a));
+   }
+   const px=sign*w*.34;
+   box(0x9b704e,px,4.64,rear+.15,1.32,1.04,.09);
+   box(0xfff0cf,px,4.64,rear+.21,1.19,.91,.045);
+   for(let i=0;i<3;i++)box([0x609b93,0xe5ac59,0xb66e62][i],px-.34+i*.34,4.48+.09*i,rear+.25,.22,.28+.18*i,.025);
+   for(let z=rear+2;z<f-1;z+=3.5){
+    const wx=sign*(w/2-.36);
+    box(0x9c765b,wx,5.13,z,.09,.08,3.24);
+    for(const edge of [-1,1])for(let k=0;k<4;k++){
+     const zz=z+edge*(1.12+k*.105);
+     part(null,'ball',k%2?0x91b6ae:0x7da69e,wx,3.47,zz,.095,1.55,.105);
+    }
+   }
+  }
+ }
  const board=new T.Group();root.add(board);
  const cv=document.createElement('canvas');cv.width=1024;cv.height=384;
  const pen=cv.getContext('2d');pen.fillStyle='#965f37';pen.fillRect(0,0,1024,384);pen.fillStyle='#174d49';pen.fillRect(13,13,998,358);
