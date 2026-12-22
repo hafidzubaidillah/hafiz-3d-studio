@@ -1,3 +1,5 @@
+import {livingSets} from './engine/scenery.js?v=531';
+let scenery;
 import {createVisual,polishObjects} from './engine/visual.js?v=528';
 import {prepareDirection,reviseCatch} from "./engine/direction.js?v=527";
 let direct;
@@ -30,6 +32,7 @@ import {demo,validate,shotAt} from './engine/project.js?v=4.7.0';
 const $=id=>document.getElementById(id),canvas=$('canvas'),status=s=>$('status').textContent=s;
 const r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;
 const scene=new T.Scene();scene.background=new T.Color(0xd6c9b8);scene.fog=new T.Fog(0xd6c9b8,15,40);const camera=new T.PerspectiveCamera(35,16/9,.1,100);const ambient=new T.HemisphereLight(0xfff4df,0x77849b,2);scene.add(ambient);const sun=new T.DirectionalLight(0xffe4bf,3);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);const town=new T.Group();scene.add(town);world(town);const room=bedroom(scene);let actor=character();scene.add(actor.root);let resetPose=snapshotPose(actor);const fadeScene=new T.Scene(),fadeCamera=new T.Camera();const fadeMaterial=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});const fadeQuad=new T.Mesh(new T.PlaneGeometry(2,2),fadeMaterial);fadeQuad.frustumCulled=false;fadeScene.add(fadeQuad);const subtitleScene=new T.Scene(),subtitleCanvas=document.createElement('canvas');subtitleCanvas.width=1024;subtitleCanvas.height=192;const subtitleCtx=subtitleCanvas.getContext('2d'),subtitleTex=new T.CanvasTexture(subtitleCanvas);subtitleTex.colorSpace=T.SRGBColorSpace;const subtitleMat=new T.MeshBasicMaterial({map:subtitleTex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});const subtitleQuad=new T.Mesh(new T.PlaneGeometry(1,1),subtitleMat);subtitleQuad.frustumCulled=false;subtitleScene.add(subtitleQuad);let lastSubtitle='';
+$('living').onchange=()=>{if(projectValid)draw(+$('seek').value)};
 const visual=createVisual(r,scene,camera,sun,$('visualMode'));
 $('visualMode').onchange=()=>{visual.release();if(projectValid)draw(+$('seek').value)};
 function drawSubtitle(cue){
@@ -65,7 +68,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='Visual 5.2.8';
+$('engineVersion').textContent='Lingkungan 5.3.1';
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
@@ -91,6 +94,7 @@ if(stage52){
 }
 $('trackInfo').textContent=(shot.sceneTitle?shot.sceneTitle+' · ':'')+describeTracks(tracks,t)+' · '+(classroom?classroom.count+1:stage52&&p.performance?new Set(p.performance.map(c=>c.actor)).size:1+supporting.size)+' cast · '+activeAttachments+' attached'+(c.camera?' · Camera keys':'')+(c.lighting?' · Light keys':'')+(c.fade>0?' · Fade '+Math.round(c.fade*100)+'%':'');
 direct?.(shot,t,camera,castActors,scene);
+scenery?.frame(shot,t,$('living').checked,!visual.useFilm());
 visual.light(c.camera?.target,shot.environment==='bedroom'||shot.light==='off');
 renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>visual.paint(c.camera?.target));if(cue)drawSubtitle(cue);
 if(c.fade>0){fadeMaterial.opacity=c.fade;const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(fadeScene,fadeCamera)}finally{r.autoClear=auto}}}
@@ -124,8 +128,8 @@ scene.fog.near=classroom?110:15;scene.fog.far=classroom?140:40;
 if(classroom){scene.add(classroom.root);classroom.count=plan.seats.length}
 disposeObjects(actor.root);actor=nextActor;resetPose=snapshotPose(actor);scene.add(actor.root);for(const e of supporting.values())disposeObjects(e.actor.root);
 supporting=candidate;for(const e of supporting.values())scene.add(e.actor.root);attachments=nextAttachments;locations=nextLocations;
-tracks=nextTracks;disposeObjects(dynamic);dynamic=objects;scene.add(dynamic);p=next;motionPlan=planned;
-direct=prepareDirection(p,dynamic);
+scenery?.dispose();tracks=nextTracks;disposeObjects(dynamic);dynamic=objects;scene.add(dynamic);p=next;motionPlan=planned;
+scenery=livingSets(scene,p,dynamic,plan);direct=prepareDirection(p,dynamic);
 if(p.aspect==='portrait'||p.aspect==='landscape'){$('ratio').value=p.aspect==='portrait'?'tall':'wide';size()}
 $('seek').max=p.duration;$('seek').value=0;draw(0);projectValid=true;$('render').disabled=false;status('Ready • '+p.duration+' seconds • '+tracks.length+' tracks • '+(classroom?classroom.count+' siswa + 1 guru':(stage52&&p.performance?new Set(p.performance.map(c=>c.actor)).size:supporting.size+1)+' cast'))}
 async function decode(blob){if(!ctx)ctx=new AudioContext({sampleRate:48000});return ctx.decodeAudioData(await blob.arrayBuffer())}
@@ -134,14 +138,14 @@ function clearOutput(){
  a.removeAttribute('href');a.textContent='';$('progress').value=0;
 }
 $('project').onchange=async()=>{
- const controls=['visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','demo','play','audio','ratio','seek'];
+ const controls=['living','visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','demo','play','audio','ratio','seek'];
  try{const f=$('project').files[0];if(!f||busy)return;controls.forEach(id=>$(id).disabled=true);clearOutput();status('Loading project…');projectValid=false;stop();$('render').disabled=true;if(f.size>100*1024*1024)throw Error('File too large');let q,b=null,role="narration";let z;
 if(/\.zip$/i.test(f.name)){
  z=await JSZip.loadAsync(f);
  if(Object.values(z.files).reduce((n,e)=>n+(e.dir?0:e._data.uncompressedSize),0)>150*1024*1024)throw Error('Expanded ZIP exceeds 150 MiB');const entry=z.file('project.json');if(!entry)throw Error('ZIP needs project.json');q=JSON.parse(await entry.async('string'));let a=z.file('audio/narration.mp3')||z.file('audio/narration.wav');if(!a){a=z.file('audio/soundtrack.mp3')||z.file('audio/soundtrack.wav');role='soundtrack'}if(a)b=await decode(await a.async('blob'))}else q=JSON.parse(await f.text());if(q.format==='hafiz-custom-v1'){
  const {customScene}=await import('./engine/custom.js?v=4.7.6');
  validateLook(q);const candidate=await customScene(q,z);
- stage52?.dispose();stage52=null;classroom?.dispose();classroom=null;independent?.dispose();independent=candidate;p=q;tracks=candidate.tracks;
+ stage52?.dispose();stage52=null;classroom?.dispose();classroom=null;independent?.dispose();scenery?.dispose();scenery=null;independent=candidate;p=q;tracks=candidate.tracks;
  $('ratio').value=p.aspect==='portrait'?'tall':'wide';size();
  $('seek').max=p.duration;$('seek').value=0;
  projectValid=true;$('render').disabled=false;status('Ready • Custom 3D • '+p.duration+' seconds');
@@ -250,7 +254,7 @@ if($('chibiDemo'))$('chibiDemo').onclick=()=>{if(busy)return;clearOutput();$('pr
 $('demo').onclick=()=>{clearOutput();$('projectName').textContent='Sample project';buffer=null;load({...demo,universe:'hafiz-v1',motionRig:'articulated'})};$('ratio').onchange=()=>{stop();size();draw(0)};$('seek').oninput=()=>{stop();draw(+$('seek').value)};
 $('play').onclick=async()=>{if(busy)return;if(playing){stop();return}playing=true;if(buffer){if(!ctx)ctx=new AudioContext({sampleRate:48000});await ctx.resume();if(!playing)return;preview=ctx.createBufferSource();preview.buffer=buffer;preview.connect(ctx.destination);preview.start()}const clock=buffer?()=>ctx.currentTime:()=>performance.now()/1000;
  const start=clock();function tick(){if(!playing)return;const t=clock()-start;if(t>=p.duration){stop();return}draw(t);$('seek').value=t;requestAnimationFrame(tick)}tick()};
-$('render').onclick=async()=>{if(busy||!projectValid)return;busy=true;stop();let enc,ae;const ids=['visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','audio','ratio','demo','play','render','seek'];ids.forEach(id=>$(id).disabled=true);try{if(!window.VideoEncoder)throw Error('Use Chrome with WebCodecs over HTTPS');const fps=30,n=Math.ceil(p.duration*fps),width=canvas.width,height=canvas.height,ab=buffer;const config={codec:'avc1.420034',width,height,bitrate:6000000,framerate:fps};if(!(await VideoEncoder.isConfigSupported(config)).supported)throw Error('H.264 unsupported');if(ab&&Math.abs(ab.duration-p.duration)>.15)throw Error('Audio duration must match timeline');
+$('render').onclick=async()=>{if(busy||!projectValid)return;busy=true;stop();let enc,ae;const ids=['living','visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','audio','ratio','demo','play','render','seek'];ids.forEach(id=>$(id).disabled=true);try{if(!window.VideoEncoder)throw Error('Use Chrome with WebCodecs over HTTPS');const fps=30,n=Math.ceil(p.duration*fps),width=canvas.width,height=canvas.height,ab=buffer;const config={codec:'avc1.420034',width,height,bitrate:6000000,framerate:fps};if(!(await VideoEncoder.isConfigSupported(config)).supported)throw Error('H.264 unsupported');if(ab&&Math.abs(ab.duration-p.duration)>.15)throw Error('Audio duration must match timeline');
 let audioCodec='aac';
 if(ab){
   if(!window.AudioEncoder)throw Error('AudioEncoder unavailable');
