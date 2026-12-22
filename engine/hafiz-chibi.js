@@ -147,9 +147,14 @@ export function hafizChibi(outfit='default',c=null){
  faceShell.material=faceShell.material.clone();faceShell.material.color.set('#ffffff');faceShell.material.map=texture;
  faceGeo.addEventListener('dispose',()=>texture.dispose());
  let faceState={expr:'neutral',level:0,blink:1,yaw:0,pitch:0},faceKey='';
+ const faceCache=new Map();
+ const faceCacheLimit=8;
+ faceGeo.addEventListener('dispose',()=>faceCache.clear());
  function paintFace(){
-  const {expr,level,blink,yaw,pitch}=faceState;
-  const key=[expr,Math.round(level*12),Math.round(blink*12),Math.round(yaw*8),Math.round(pitch*8)].join(':');if(key===faceKey)return;faceKey=key;
+  const {expr}=faceState;
+  const level=Math.round(faceState.level*4)/4,blink=Math.round(faceState.blink*4)/4,yaw=Math.round(faceState.yaw*4)/4,pitch=Math.round(faceState.pitch*4)/4;
+  const key=[expr,level,blink,yaw,pitch].join(':');if(key===faceKey)return;faceKey=key;
+  if(faceCache.has(key)){const cached=faceCache.get(key);faceCache.delete(key);faceCache.set(key,cached);ctx.putImageData(cached,0,0);texture.needsUpdate=true;return;}
   ctx.fillStyle=skin;ctx.fillRect(0,0,1024,512);
   const styles=["happy","neutral","sad","excited","laugh","smirk","angry","sleepy","dizzy","annoyed","pout","furious","surprised","blush","shy","worried","content","panic","giggle","scold","love","confused","awkward","blank"];
   const n=Math.max(0,styles.indexOf(expr)),closed=[4,7,14,16,18,19,22].includes(n),angry=[6,9,10,11,19].includes(n),sad=[2,15,17,22].includes(n),shock=[3,12,17,21].includes(n),smile=[0,4,5,13,16,18,20,22].includes(n);
@@ -181,7 +186,7 @@ export function hafizChibi(outfit='default',c=null){
   if(level>.06||[0,3,4,8,11,12,13,17,18,19,21,22].includes(n)){const h=shock?13:8+level*12;ellipse(256,344,shock?10:24,h,'#6a2936');if(!shock){ellipse(256,340,17,3,'#fff5e8');ellipse(256,349,12,4,'#ef8492')}}
   else if([6,15].includes(n)){ellipse(256,344,20,7,'#65303a');ellipse(256,344,17,4,'#fff4e9')}
   else stroke('#71323a',4,()=>{ctx.moveTo(239,343);ctx.quadraticCurveTo(256,sad||angry?332:smile?355:344,275,n===5?338:343)});
-  ctx.restore();texture.needsUpdate=true;
+  ctx.restore();if(faceCache.size>=faceCacheLimit)faceCache.delete(faceCache.keys().next().value);faceCache.set(key,ctx.getImageData(0,0,1024,512));texture.needsUpdate=true;
  }
  paintFace();
  for(const s of [-1,1]){
