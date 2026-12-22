@@ -264,8 +264,11 @@ export function makeClassroom(plan){
   cam.fov=cam.aspect<1?58:44;cam.far=180;
   const fit=Math.max(1,1.69/cam.aspect);
   if(v==='wide'){
-   const dist=Math.max(d*.45,w*.48,7)*fit;
-   cam.position.set((q-.5)*.6,4.8,f-0.65);cam.lookAt(0,1.75,-d*.13);cam.fov=cam.aspect<1?76:68
+   const x=-w/2+.65,z=f-.65,y=4.65;
+   const angle=PI*.5*q;
+   cam.position.set(x,y,z);
+   cam.lookAt(x+Math.sin(angle)*12,y-2.5,z-Math.cos(angle)*12);
+   cam.fov=cam.aspect<1?76:65;
   }else if(v==='students'){
    cam.position.set(focus.x-1.65+q*.18,2.35,focus.z+1.85);cam.lookAt(focus.x,1.9,focus.z);cam.fov=58
   }else if(v==='hafiz'){
