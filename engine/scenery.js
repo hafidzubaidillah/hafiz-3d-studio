@@ -331,12 +331,41 @@ function build(style,z,large,night,low,frontage){
   label(5,1.2,3,2.3,.65,'AREA PERSAWAHAN','Jaga kebersihan');
   box(0x805b3c,5,.55,3,.12,1.1,.12);
  }
+ // House-specific procedural surface maps, multiplied by the original object color.
+ const surfaceMaps=new Map();
+ function surfaceMap(kind){
+  if(surfaceMaps.has(kind))return surfaceMaps.get(kind);
+  const c=document.createElement('canvas');c.width=c.height=256;const p=c.getContext('2d');
+  let seed=137;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  p.fillStyle='#e9e9e9';p.fillRect(0,0,256,256);
+  if(kind==='wood'){
+   for(let i=0;i<170;i++){const y=rnd()*256;p.strokeStyle='rgba(65,45,30,'+(.025+rnd()*.12)+')';p.lineWidth=.5+rnd()*1.5;p.beginPath();p.moveTo(0,y);for(let x=0;x<=256;x+=8)p.lineTo(x,y+2.4*sin(x*.035+i)+sin(x*.11+i));p.stroke();}
+  }else if(kind==='fabric'){
+   for(let i=0;i<256;i+=4){p.fillStyle='rgba(40,40,40,.10)';p.fillRect(i,0,1,256);p.fillRect(0,i,256,1);p.fillStyle='rgba(255,255,255,.24)';p.fillRect(i+1,0,1,256);p.fillRect(0,i+1,256,1);}
+  }else if(kind==='tile'){
+   p.fillStyle='#a7a7a7';p.fillRect(0,0,256,256);p.fillStyle='#f2f2f2';p.fillRect(3,3,250,250);
+   for(let i=0;i<24;i++){p.strokeStyle='rgba(110,110,110,.045)';p.beginPath();p.moveTo(0,rnd()*256);p.bezierCurveTo(80,rnd()*256,160,rnd()*256,256,rnd()*256);p.stroke();}
+  }else if(kind==='roof'){
+   for(let y=0;y<256;y+=32){p.fillStyle='#b6b6b6';p.fillRect(0,y,256,3);for(let x=-32;x<256;x+=32){const xx=x+(y%64?16:0);p.fillStyle='#d0d0d0';p.fillRect(xx,y,2,32);}}
+  }
+  for(let i=0;i<6500;i++){const v=rnd()<.5?0:255;p.fillStyle='rgba('+v+','+v+','+v+','+(kind==='plaster'?.07:.035)+')';p.fillRect(rnd()*256,rnd()*256,1+rnd()*2,1+rnd()*2);}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;surfaceMaps.set(kind,t);return t;
+ }
+ function surfaceKind(a,type){
+  if(style!=='house'||type!=='box')return 'plain';
+  if([0xf2e5cf,0xe9dfca,0xd9c5a7].includes(a.color))return 'plaster';
+  if([0xa84b32,0xbd6345].includes(a.color))return 'roof';
+  if([0xd8d1bd,0xc8b7a0,0xc8c5b9].includes(a.color))return 'tile';
+  if([0x648c80,0x52766b,0x87a99b,0xf3e9d7,0x7095a3,0xfff5de,0xb68b62].includes(a.color))return 'fabric';
+  if([0xa97b50,0x80583b,0x8e633f,0x966b48,0x976e48,teak].includes(a.color))return 'wood';
+  return 'plain';
+ }
  // Batch by shape. Keep moving matrices separate from static props.
- for(const [type,all] of Object.entries(items))for(const active of [false,true]){
-  const rows=all.filter(v=>!!v.motion===active);if(!rows.length)continue;
+ for(const [type,all] of Object.entries(items))for(const active of [false,true])for(const surface of new Set(all.map(a=>surfaceKind(a,type)))){
+  const rows=all.filter(v=>!!v.motion===active&&surfaceKind(v,type)===surface);if(!rows.length)continue;
   const geo=type==='box'?new T.BoxGeometry():type==='ball'?new T.SphereGeometry(.5,low?8:14,low?6:9):
    new T.CylinderGeometry(.5,type==='pot'?.36:.5,1,type==='pot'?14:32);
-  const batch=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.85}),rows.length);
+  const batch=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:surface==='tile'?.68:surface==='fabric'?.98:.89,map:surface==='plain'?null:surfaceMap(surface),bumpMap:surface==='plain'||low?null:surfaceMap(surface),bumpScale:surface==='plaster'?.018:surface==='fabric'?.009:.012}),rows.length);
   batch.receiveShadow=true;batch.castShadow=!low&&!active;root.add(batch);
   rows.forEach((a,i)=>batch.setColorAt(i,new T.Color(a.color)));
   function update(t){
@@ -349,7 +378,7 @@ function build(style,z,large,night,low,frontage){
   else update(0);
  }
  return {root,update:t=>jobs.forEach(f=>f(t)),dispose(){
-  root.removeFromParent();for(const b of root.children){b.dispose?.();b.geometry.dispose();b.material.map?.dispose();b.material.dispose()}
+  root.removeFromParent();for(const b of root.children){b.dispose?.();b.geometry.dispose();if(![...surfaceMaps.values()].includes(b.material.map))b.material.map?.dispose();b.material.dispose()}for(const t of surfaceMaps.values())t.dispose()
  }};
 }
 
