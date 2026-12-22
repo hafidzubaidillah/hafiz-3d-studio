@@ -13,10 +13,10 @@ export function classroomPlan(q){
   if(c[key]!==undefined&&c[key]!==val)throw Error('Unsupported crowd '+key);
  const ids=c.students??students.slice(0,Math.min(4,n));
  if(!Array.isArray(ids)||!ids.includes('HAFIZ_001')||ids.length>n||new Set(ids).size!==ids.length||ids.some(id=>!students.includes(id))||!['BU_RATNA_008',undefined].includes(q.teacher))throw Error('Check student IDs, Hafiz and Bu Ratna');
- const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),width=cols*2.3+3,depth=rows*2.56,front=depth/2+3.35;
+ const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),width=cols*2.85+3,depth=rows*3.15,front=depth/2+3.35;
  const seats=Array.from({length:n},(_,i)=>{
   const row=Math.floor(i/cols),col=i%cols,size=Math.min(n-row*cols,cols),u=col-(size-1)/2;
-  return {i,x:u*2.25+Math.sign(u)*.33,z:(rows-1-2*row)*1.28,row,col};
+  return {i,x:u*2.8+Math.sign(u)*.33,z:(rows-1-2*row)*1.575,row,col};
  });
  const order=seats.slice().sort((a,b)=>a.row-b.row||Math.abs(a.x)-Math.abs(b.x));
  // Seat Hafiz in the back-left corner, as seen by students facing +Z.
