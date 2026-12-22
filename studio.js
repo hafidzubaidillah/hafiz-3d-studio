@@ -1,4 +1,4 @@
-import {prepareDirection} from "./engine/direction.js?v=526";
+import {prepareDirection,reviseCatch} from "./engine/direction.js?v=527";
 let direct;
 import {planMotion,stridePose} from './engine/locomotion.js?v=5.2.5';
 let motionPlan=new Map();
@@ -85,7 +85,7 @@ if(plan)q=plan.project;
 else if(q.crowd!==undefined)throw Error('Crowd requires classroom');
 
 validateLook(q);
-const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(compileStory(q))))));validateDance(next);const planned=planMotion(next);next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);
+const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(compileStory(reviseCatch(q)))))));validateDance(next);const planned=planMotion(next);next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);
 const candidate=new Map();let nextTracks,nextAttachments,nextLocations;const nextActor=next.universe?hafizChibi(next.outfit):character({articulated:next.motionRig==="articulated"});
 try{
   for(const style of next.cast??[]){const a=next.universe?hafizChibi(style.outfit,identity(style.identity)):character({...style,articulated:next.motionRig==="articulated"});candidate.set(style.id,{actor:a,reset:snapshotPose(a)})}
