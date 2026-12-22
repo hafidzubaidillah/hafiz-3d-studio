@@ -140,12 +140,19 @@ export function makeClassroom(plan){
  }
  const board=new T.Group();root.add(board);
  const cv=document.createElement('canvas');cv.width=1024;cv.height=384;
- const pen=cv.getContext('2d');pen.fillStyle='#965f37';pen.fillRect(0,0,1024,384);pen.fillStyle='#174d49';pen.fillRect(13,13,998,358);
+ const pen=cv.getContext('2d');pen.fillStyle='#174d49';pen.fillRect(0,0,1024,384);
  pen.fillStyle='#fff6c3';pen.font='bold 56px sans-serif';pen.fillText('MATEMATIKA',72,105);
  pen.font='54px sans-serif';pen.fillStyle='#f3fefa';pen.fillText('12  +  18  =  ?',74,209);pen.fillText('30  ÷  5   =  ?',74,308);
  pen.lineWidth=6;pen.strokeStyle='#ffcd73';pen.beginPath();pen.arc(794,197,104,0,PI*2);pen.moveTo(690,197);pen.lineTo(898,197);pen.lineTo(794,93);pen.closePath();pen.stroke();
+ // Physical board body, frame and chalk tray; writing is only the surface texture.
+ box(0x334a43,0,3.13,f-.17,8.82,3.42,.22);
+ for(const x of [-4.39,4.39])soft(0x9ba4a3,x,3.13,f-.32,.15,3.48,.18);
+ for(const y of [1.43,4.83])soft(0x9ba4a3,0,y,f-.32,8.9,.15,.18);
+ soft(0x8b9694,0,1.34,f-.48,8.8,.10,.42);
+ soft(0x6e4b34,-2.6,1.45,f-.51,.42,.12,.22);
+ for(let i=0;i<3;i++)soft(0xf7f0d9,1.4+i*.22,1.42,f-.51,.16,.055,.055);
  const texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;
- const panel=new T.Mesh(new T.PlaneGeometry(8.6,3.2),new T.MeshBasicMaterial({map:texture}));panel.position.set(0,3.13,f-.12);panel.rotation.y=PI;board.add(panel);
+ const panel=new T.Mesh(new T.PlaneGeometry(8.6,3.2),new T.MeshStandardMaterial({map:texture,roughness:.94,metalness:0}));panel.position.set(0,3.13,f-.295);panel.receiveShadow=true;panel.rotation.y=PI;board.add(panel);
  // Indonesian red-and-white flag beside the teaching board.
  const flag=new T.Group();flag.position.set(5.1,4.65,f-.19);flag.rotation.y=PI;
  for(const [y,color] of [[.18,0xce2028],[-.18,0xffffff]]){const m=new T.Mesh(new T.PlaneGeometry(1.08,.36),new T.MeshBasicMaterial({color}));m.position.y=y;flag.add(m)}
