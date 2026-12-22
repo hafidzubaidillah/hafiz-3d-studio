@@ -317,20 +317,23 @@ export function hafizChibi(outfit='default',c=null){
   const sway=.013*sin(2.36*t-.44)+.065*head.rotation.z+.024*stride;
   tips.forEach(({g,spring},i)=>{g.rotation.z=spring*(sway+.008*sin(3*t+i));g.rotation.x=spring*(.011*cos(t*2.6)+.038*head.rotation.x);});
  }
- // Optional silhouette hull: shared geometry, no extra textures or shadow passes.
+ // Full body outline, including skinned garments. Share geometry and skeleton.
  const outlineMaterial=new T.MeshBasicMaterial({color:0x30232b,side:T.BackSide});
  outlineMaterial.onBeforeCompile=shader=>{
   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed += normalize(normal) * 0.012;');
  };
- const outlineEnabled=new URLSearchParams(location.search).get('outline')!=='off';
- if(outlineEnabled){
+ if(new URLSearchParams(location.search).get('outline')!=='off'){
   const shells=[];
-  root.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry?.attributes?.normal&&!o.isSkinnedMesh){
-   let p=o;while(p&&p!==root){if(p===features||!p.visible)return;p=p.parent}
-   if(o===faceShell||o.parent===hair||o.parent===head)shells.push(o);
-  }});
+  root.traverse(o=>{
+   if(!o.isMesh||!o.geometry?.attributes?.normal)return;
+   for(let p=o;p&&p!==root;p=p.parent)if(p===features||!p.visible)return;
+   if(o.geometry===ball&&Math.min(o.scale.x,o.scale.y,o.scale.z)<.045)return;
+   shells.push(o);
+  });
   for(const o of shells){
-   const hull=new T.Mesh(o.geometry,outlineMaterial);hull.name='toon-outline';hull.castShadow=false;hull.receiveShadow=false;hull.renderOrder=0;o.add(hull);
+   const hull=o.isSkinnedMesh?new T.SkinnedMesh(o.geometry,outlineMaterial):new T.Mesh(o.geometry,outlineMaterial);
+   if(o.isSkinnedMesh){hull.bindMode=o.bindMode;hull.bind(o.skeleton,o.bindMatrix);hull.frustumCulled=false;}
+   hull.name='toon-outline';hull.castShadow=false;hull.receiveShadow=false;o.add(hull);
   }
  }
  return {root,joints,face,pose,speak,gaze,secondary,skeleton,follow};
