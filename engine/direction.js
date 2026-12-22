@@ -93,8 +93,69 @@ const plans={
  jalan_sadar:['pairClose','clock','face','carry'],
  kelas_twist:['teacher','pair','bread','grab','teacher','escape','laugh','friends']
 };
+export function reviseCatch(q){
+ if(q?.format!=='hafiz-story-v1'||!Array.isArray(q.scenes)||!q.scenes.some(s=>s?.location==='kelas_twist'))return q;
+ const s=q.scenes.find(s=>s?.location==='gerobak'&&s.duration===10);
+ if(!Array.isArray(s?.performance)||!Array.isArray(s.tracks)||!s.tracks.some(k=>k?.target==='ayamgerobak'))return q;
+ const idle=s.performance.find(k=>k?.actor==='hafiz'&&k.action==='idle'&&k.start===4&&k.end===10);
+ if(!idle)return q;
+ idle.end=6.52;
+ s.performance.push({...idle,start:6.52,end:8.74,yaw:undefined,action:'run',locomotion:'grounded',to:[1.91,0,1.14]},
+ {...idle,start:8.74,end:10,position:[1.91,0,1.14]});
+ return q;
+}
+function wristScreen(a){
+ const watch=a.joints.rightElbow.children.find(c=>c.isGroup&&Math.abs(c.position.y+.23)<.001);
+ if(!watch)return;
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=384;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#061d32';ctx.fillRect(0,0,512,384);
+ ctx.textAlign='center';ctx.fillStyle='#3ffbcb';ctx.font='bold 58px sans-serif';ctx.fillText('PAGI',256,108);
+ ctx.fillStyle='#ffffff';ctx.font='bold 156px monospace';ctx.fillText('08:00',256,267);
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
+ const display=new T.Mesh(new T.PlaneGeometry(.108,.086),new T.MeshBasicMaterial({map:tex}));
+ display.position.z=.045;watch.add(display);
+ return display;
+}
+function inspectTime(a,bird,u){
+ const k=smooth((u-.72)/1.06)*(1-smooth((u-4.06)/.82)),j=a.joints;
+ if(!k)return;
+ const bend=(joint,x,y,z)=>joint.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)),k);
+ bend(j.head,.29,.42,-.07);
+ bend(j.rightArm,-.99,0,.33);
+ bend(j.rightElbow,-.94,-.12,-.46);
+ bend(j.leftArm,-.64,0,.13);
+ bend(j.leftElbow,-1.32,0,.26);
+ bird.position.add(v(-.225*k,-.076*k,0));bird.rotation.y-=1.32*k;
+}
+function catchPose(a,bird,u,t){
+ const j=a.joints,approach=smooth((u-8.38)/.57),lift=smooth((u-9.04)/.85);
+ const crouch=approach*(1-lift),clasp=smooth((u-8.8)/.18),step=smooth((u-6.36)/1.14);
+ const exit=smooth((u-7.34)/1.59);
+ bird.position.set(1.5+.36*smooth((u-5)/1.36)+.3*step+.55*exit,
+  1.1-1.07*step+.39*sin(PI*step),-.6+1.74*step);
+ if(!approach)return;
+ const knee=1.09*crouch;
+ j.pelvis.position.y-=.786*(1-cos(knee));
+ j.spine.rotation.x+=.24*crouch;
+ j.head.rotation.x+=.09*crouch;
+ for(const [side,sign] of [['left',-1],['right',1]]){
+  j[side+'Leg'].rotation.x-=knee;
+  j[side+'Knee'].rotation.x+=2*knee;
+  j[side+'Foot'].rotation.x-=knee;
+  for(const [part,x,z] of [['Arm',-.68+.14*lift,-sign*(.08+.14*clasp)],['Elbow',-.17-1.21*lift,-sign*(.17+.14*clasp)]]){
+   j[side+part].quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(x,0,z)),approach);
+  }
+ }
+ const palms=j.leftHand.getWorldPosition(v()).lerp(j.rightHand.getWorldPosition(v()),.5);
+ palms.y-=.31;
+ palms.lerp(j.spine.localToWorld(v(0,.94+.014*sin(t*5),.51)),lift);
+ bird.position.lerp(palms,clasp);
+ bird.scale.setScalar(1-.21*clasp);
+ bird.quaternion.slerp(j.spine.getWorldQuaternion(new T.Quaternion()).multiply(new T.Quaternion().setFromAxisAngle(v(0,1,0),.82+.08*sin(t*3))),clasp);
+}
 export function prepareDirection(p,world){
- const sets=new Map();
+ const sets=new Map();let screen;
  if(!p.storyLocations?.some(l=>l.objects.includes('ayamkelas_twist'))||!world.getObjectByName('clock_face'))return;
  for(const loc of p.storyLocations){
   const name=loc.id,bird=world.getObjectByName('ayam'+name);
@@ -111,11 +172,12 @@ export function prepareDirection(p,world){
   if(!set)return;
   const {bird,bread,shots,animate}=set,u=t-shots[0].start,mode=plans[name][shots.indexOf(shot)];
   const a=cast.get('hafiz'),h=a.root.position,twist=name==='kelas_twist',home=name==='rumah',street=name==='jalan';
+  screen??=wristScreen(a);
   scene.background.set(0x9ad9fa);scene.fog.color.copy(scene.background);
   const hold=name==='kelas'||name==='jalan_sadar'?1:twist?1-smooth((u-5)/1.3):0;
   const pickup=home?4:twist?7:Infinity;
   const peck=smooth((u-pickup+.34)/.34)*(1-smooth((u-pickup)/.33));
-  const run=street?1:home?smooth(u-4.6):twist?smooth(u-7):name==='gerobak'?.44:0;
+  const run=street?1:home?smooth(u-4.6):twist?smooth(u-7):name==='gerobak'?.68*(1-smooth((u-8.68)/.25)):0;
   if(street)bird.position.set(-2+.75*u,.028+.035*Math.abs(sin(12*t)),0);
   if(home&&u<=4){
    bird.position.x-=.3*smooth((u-3)/.72);
@@ -132,6 +194,12 @@ export function prepareDirection(p,world){
   if(home&&u>4&&u<5){
    bird.position.x=.6*smooth(u-4);
    bird.position.y+=.53*sin(PI*(u-4));
+  }
+  if(name==='gerobak')catchPose(a,bird,u,t);
+  if(name==='jalan_sadar'){
+   for(const obj of world.children)if(obj.name.startsWith('clock_'))obj.visible=false;
+
+   inspectTime(a,bird,u);
   }
   if(bread)bread.rotation.set(0,0,0);
   animate(t,street?bird.position.x*15:12*t,run,hold,peck,street||u>=pickup?bread:null);
@@ -152,9 +220,15 @@ export function prepareDirection(p,world){
    cam.position.copy(target).add(v(x+.22*(q-.5),y,z).multiplyScalar(1-.065*q));
    cam.lookAt(target);cam.fov=fov;cam.updateProjectionMatrix();
   }
+  if(name==='gerobak'&&u>=6){
+   const k=smooth((u-6)/2.58);
+   const target=v((h.x+b.x)*.5+.08,1.14-.17*sin(PI*smooth((u-8.4)/1.45)),(h.z+b.z)*.5);
+   cam.position.copy(target).add(v(2.72+.8*k,1.2-.46*k,9.75-4.62*k));
+   cam.lookAt(target);cam.fov=47-5*k;cam.updateProjectionMatrix();return;
+  }
   switch(mode){
    case 'pair':aim(v(.08,1.55,.21),-1.98,.85,5.08,43);break;
-   case 'pairClose':aim(v(.09,1.66,.31),-1.26,.41,4.8,41);break;
+   case 'pairClose':if(name==='jalan_sadar'){aim(v(.03,1.62,.28),1.57,.63,5.44,41);break}aim(v(.09,1.66,.31),-1.26,.41,4.8,41);break;
    case 'teacher':aim(v(1.31,1.97,-2.25),1.53,.35,5.18,40);break;
    case 'home':aim(v(-.14,1.32,-.3),2.84,1.77,7.32,45);break;
    case 'bread':if(home)bird.visible=false;if(bread)aim(bread.position.clone().add(v(0,.05,0)),.65,1.06,1.58,36);break;
@@ -170,8 +244,14 @@ export function prepareDirection(p,world){
    case 'chase':aim(v((b.x+h.x)/2+.16,1.32,0),1.21,1.13,8.27,51);break;
    case 'cart':aim(v((h.x+2.35)/2,1.34,-.36),.36,1.28,12.8,54);break;
    case 'seller':aim(v(2.38,1.94,-1),1.61,.12,5.04,41);break;
-   case 'clock':aim(v(2,1.91,-1.37),.32,.18,3.68,35);break;
-   case 'face':aim(v(0,2,0),.7,.3,4.97,42);break;
+   case 'clock':{
+    if(!screen){aim(v(0,1.5,0),1,.6,4,44);break}
+    const center=screen.getWorldPosition(v()),rot=screen.getWorldQuaternion(new T.Quaternion());
+    cam.position.copy(center).add(v(.012*(1-q),.01,.41-.035*q).applyQuaternion(rot));
+    cam.up.set(0,1,0).applyQuaternion(rot);cam.lookAt(center);cam.up.set(0,1,0);
+    cam.fov=44;cam.updateProjectionMatrix();break;
+   }
+   case 'face':aim(v(0,1.62,0),.7,.3,5.35,42);break;
    case 'carry':aim(h.clone().add(v(.28,1.43,0)),3.34,.86,4.51,44);break;
    case 'escape':a.root.visible=false;aim(v((b.x+cast.get('guru').root.position.x)/2,1.3,-.15),1.18,.9,7.48,48);break;
    case 'laugh':a.root.visible=false;aim(v(-1.97,1.72,.64),.2,.66,9.52,52);break;
