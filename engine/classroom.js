@@ -173,6 +173,16 @@ export function makeClassroom(plan){
   soft([0x37465c,0x78634f,0x536b62][i%3],x+.56,.31,z-.37,.37,.58,.43);
   soft(0x56606b,x+.56,.23,z-.60,.28,.24,.08);
  }
+ // Interior ceiling, beams and ceiling fans; static batched geometry.
+ box(0xf4eee1,0,6.08,(f+rear)/2,w+.2,.16,f-rear+.2);
+ for(let z=rear+2;z<f-1;z+=5){
+  box(0xd6d0c2,0,5.86,z,w,.24,.18);
+  for(const x of [-w*.24,w*.24]){
+   box(0x737d80,x,5.58,z,.09,.45,.09);
+   part(null,'ball',0xd8d9d3,x,5.33,z,.23,.12,.23);
+   for(let k=0;k<3;k++){const a=k*2*PI/3;soft(0xe5e3db,x+.62*cos(a),5.31,z+.62*sin(a),1.04,.055,.19,0,-a,0);}
+  }
+ }
  const fixed=parts.splice(0);
  for(const kind of (stylized?['box','ball','soft']:['box','ball'])){
   const list=fixed.filter(p=>p.type===kind),b=batch('static'+kind,geometries[kind],list.length);
@@ -251,13 +261,13 @@ export function makeClassroom(plan){
   const fit=Math.max(1,1.69/cam.aspect);
   if(v==='wide'){
    const dist=Math.max(d*.45,w*.48,7)*fit;
-   cam.position.set((q-.5)*1.4,4.6,Math.min(f-.8,dist+2));cam.lookAt(0,1.55,-d*.18)
+   cam.position.set((q-.5)*.6,4.8,f-0.65);cam.lookAt(0,1.75,-d*.13);cam.fov=cam.aspect<1?76:68
   }else if(v==='students'){
-   cam.position.set(focus.x-1.65+q*.18,2.35,focus.z+1.85);cam.lookAt(focus.x,1.65,focus.z)
+   cam.position.set(focus.x-1.65+q*.18,2.35,focus.z+1.85);cam.lookAt(focus.x,1.9,focus.z);cam.fov=58
   }else if(v==='hafiz'){
-   cam.position.set(focus.x-1.65+q*.2,2.25,focus.z+1.65);cam.lookAt(focus.x,1.75,focus.z)
+   cam.position.set(focus.x-1.65+q*.2,2.25,focus.z+1.65);cam.lookAt(focus.x,1.9,focus.z);cam.fov=58
   }else{
-   cam.position.set(-4.2+q*.3,2.45,f-3.8);cam.lookAt(-1.65,2.05,f-1.55)
+   cam.position.set(-.2+q*.2,2.5,f-4.7);cam.lookAt(-2,2.05,f-1.6);cam.fov=48
   }
   board.visible=v==='teacher';cam.updateProjectionMatrix();cam.updateMatrixWorld();
   frustum.setFromProjectionMatrix(mat.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
