@@ -1,8 +1,9 @@
+import {focusDepth,validateFocus} from './engine/focus.js?v=533';
 import {cameraDirector} from './engine/camera-director.js?v=532';
 const lens=cameraDirector();
 import {livingSets} from './engine/scenery.js?v=532';
 let scenery;
-import {createVisual,polishObjects} from './engine/visual.js?v=528';
+import {createVisual,polishObjects} from './engine/visual.js?v=533';
 import {prepareDirection,reviseCatch} from "./engine/direction.js?v=527";
 let direct;
 import {planMotion,stridePose} from './engine/locomotion.js?v=5.2.5';
@@ -34,6 +35,7 @@ import {demo,validate,shotAt} from './engine/project.js?v=4.7.0';
 const $=id=>document.getElementById(id),canvas=$('canvas'),status=s=>$('status').textContent=s;
 const r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;
 const scene=new T.Scene();scene.background=new T.Color(0xd6c9b8);scene.fog=new T.Fog(0xd6c9b8,15,40);const camera=new T.PerspectiveCamera(35,16/9,.1,100);const ambient=new T.HemisphereLight(0xfff4df,0x77849b,2);scene.add(ambient);const sun=new T.DirectionalLight(0xffe4bf,3);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);const town=new T.Group();scene.add(town);world(town);const room=bedroom(scene);let actor=character();scene.add(actor.root);let resetPose=snapshotPose(actor);const fadeScene=new T.Scene(),fadeCamera=new T.Camera();const fadeMaterial=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});const fadeQuad=new T.Mesh(new T.PlaneGeometry(2,2),fadeMaterial);fadeQuad.frustumCulled=false;fadeScene.add(fadeQuad);const subtitleScene=new T.Scene(),subtitleCanvas=document.createElement('canvas');subtitleCanvas.width=1024;subtitleCanvas.height=192;const subtitleCtx=subtitleCanvas.getContext('2d'),subtitleTex=new T.CanvasTexture(subtitleCanvas);subtitleTex.colorSpace=T.SRGBColorSpace;const subtitleMat=new T.MeshBasicMaterial({map:subtitleTex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});const subtitleQuad=new T.Mesh(new T.PlaneGeometry(1,1),subtitleMat);subtitleQuad.frustumCulled=false;subtitleScene.add(subtitleQuad);let lastSubtitle='';
+$('dof').onchange=()=>{if(projectValid)draw(+$('seek').value)};
 $('cine').onchange=$('living').onchange=()=>{lens.reset();if(projectValid)draw(+$('seek').value)};
 const visual=createVisual(r,scene,camera,sun,$('visualMode'));
 $('visualMode').onchange=()=>{lens.reset();visual.release();if(projectValid)draw(+$('seek').value)};
@@ -99,8 +101,10 @@ direct?.(shot,t,camera,castActors,scene);
 const extras=scenery?.frame(shot,t,$('living').checked,!visual.useFilm());
 if(lens.capture(camera,castActors,dynamic,extras,c.camera?.target??shot.target,shot))return;
 const focus=($('cine').checked?lens.apply(shot,t,camera):null)??c.camera?.target;
+const aperture=$('dof').checked&&visual.useFilm()?(shot.cinematic?.aperture??1):0;
+const distance=aperture?focusDepth(camera,shot,t,castActors,dynamic,focus):0;
 visual.light(focus,shot.environment==='bedroom'||shot.light==='off');
-renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>visual.paint(focus));if(cue)drawSubtitle(cue);
+renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>visual.paint(distance,aperture));if(cue)drawSubtitle(cue);
 if(c.fade>0){fadeMaterial.opacity=c.fade;const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(fadeScene,fadeCamera)}finally{r.autoClear=auto}}}
 let independent=null;
 function draw(t){
@@ -118,7 +122,7 @@ if(plan)q=plan.project;
 else if(q.crowd!==undefined)throw Error('Crowd requires classroom');
 
 validateLook(q);
-const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(compileStory(reviseCatch(q)))))));validateDance(next);const planned=planMotion(next);next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);polishObjects(objects);
+const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(compileStory(reviseCatch(q)))))));next.shots.forEach(validateFocus);validateDance(next);const planned=planMotion(next);next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);polishObjects(objects);
 const candidate=new Map();let nextTracks,nextAttachments,nextLocations;const nextActor=next.universe?hafizChibi(next.outfit):character({articulated:next.motionRig==="articulated"});
 try{
   for(const style of next.cast??[]){const a=next.universe?hafizChibi(style.outfit,identity(style.identity)):character({...style,articulated:next.motionRig==="articulated"});candidate.set(style.id,{actor:a,reset:snapshotPose(a)})}
@@ -144,7 +148,7 @@ function clearOutput(){
  a.removeAttribute('href');a.textContent='';$('progress').value=0;
 }
 $('project').onchange=async()=>{
- const controls=['cine','living','visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','demo','play','audio','ratio','seek'];
+ const controls=['dof','cine','living','visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','demo','play','audio','ratio','seek'];
  try{const f=$('project').files[0];if(!f||busy)return;controls.forEach(id=>$(id).disabled=true);clearOutput();status('Loading project…');projectValid=false;stop();$('render').disabled=true;if(f.size>100*1024*1024)throw Error('File too large');let q,b=null,role="narration";let z;
 if(/\.zip$/i.test(f.name)){
  z=await JSZip.loadAsync(f);
@@ -260,7 +264,7 @@ if($('chibiDemo'))$('chibiDemo').onclick=()=>{if(busy)return;clearOutput();$('pr
 $('demo').onclick=()=>{clearOutput();$('projectName').textContent='Sample project';buffer=null;load({...demo,universe:'hafiz-v1',motionRig:'articulated'})};$('ratio').onchange=()=>{stop();size();draw(0)};$('seek').oninput=()=>{stop();draw(+$('seek').value)};
 $('play').onclick=async()=>{if(busy)return;if(playing){stop();return}playing=true;if(buffer){if(!ctx)ctx=new AudioContext({sampleRate:48000});await ctx.resume();if(!playing)return;preview=ctx.createBufferSource();preview.buffer=buffer;preview.connect(ctx.destination);preview.start()}const clock=buffer?()=>ctx.currentTime:()=>performance.now()/1000;
  const start=clock();function tick(){if(!playing)return;const t=clock()-start;if(t>=p.duration){stop();return}draw(t);$('seek').value=t;requestAnimationFrame(tick)}tick()};
-$('render').onclick=async()=>{if(busy||!projectValid)return;busy=true;stop();let enc,ae;const ids=['cine','living','visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','audio','ratio','demo','play','render','seek'];ids.forEach(id=>$(id).disabled=true);try{if(!window.VideoEncoder)throw Error('Use Chrome with WebCodecs over HTTPS');const fps=30,n=Math.ceil(p.duration*fps),width=canvas.width,height=canvas.height,ab=buffer;const config={codec:'avc1.420034',width,height,bitrate:6000000,framerate:fps};if(!(await VideoEncoder.isConfigSupported(config)).supported)throw Error('H.264 unsupported');if(ab&&Math.abs(ab.duration-p.duration)>.15)throw Error('Audio duration must match timeline');
+$('render').onclick=async()=>{if(busy||!projectValid)return;busy=true;stop();let enc,ae;const ids=['dof','cine','living','visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','audio','ratio','demo','play','render','seek'];ids.forEach(id=>$(id).disabled=true);try{if(!window.VideoEncoder)throw Error('Use Chrome with WebCodecs over HTTPS');const fps=30,n=Math.ceil(p.duration*fps),width=canvas.width,height=canvas.height,ab=buffer;const config={codec:'avc1.420034',width,height,bitrate:6000000,framerate:fps};if(!(await VideoEncoder.isConfigSupported(config)).supported)throw Error('H.264 unsupported');if(ab&&Math.abs(ab.duration-p.duration)>.15)throw Error('Audio duration must match timeline');
 let audioCodec='aac';
 if(ab){
   if(!window.AudioEncoder)throw Error('AudioEncoder unavailable');
