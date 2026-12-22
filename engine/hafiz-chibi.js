@@ -139,11 +139,40 @@ export function hafizChibi(outfit='default',c=null){
   const y=pos.getY(i),x=pos.getX(i),z=pos.getZ(i);
   pos.setXYZ(i,.728*x*(1+.062*Math.exp(-((y+.38)**2)/.075)),.631*y,.624*z*(1+.075*x*x)+.055*Math.max(0,-y));
  }
- faceGeo.computeVertexNormals();mesh(head,faceGeo,skin);
+ faceGeo.computeVertexNormals();
+ const faceShell=mesh(head,faceGeo,skin);
+ const features=group(head);features.visible=false;
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
+ const ctx=canvas.getContext('2d'),texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+ faceShell.material=faceShell.material.clone();faceShell.material.color.set('#ffffff');faceShell.material.map=texture;
+ faceGeo.addEventListener('dispose',()=>texture.dispose());
+ let faceState={expr:'neutral',level:0,blink:1,yaw:0,pitch:0},faceKey='';
+ function paintFace(){
+  const {expr,level,blink,yaw,pitch}=faceState;
+  const key=[expr,Math.round(level*12),Math.round(blink*12),Math.round(yaw*8),Math.round(pitch*8)].join(':');if(key===faceKey)return;faceKey=key;
+  ctx.fillStyle=skin;ctx.fillRect(0,0,1024,512);
+  const happy=expr==='happy',shock=expr==='surprised',sad=expr==='sad'||expr==='worried';
+  const ellipse=(x,y,rx,ry,col)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*pi);ctx.fillStyle=col;ctx.fill()};
+  const stroke=(col,w,draw)=>{ctx.beginPath();draw();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()};
+  for(const sign of [-1,1]){
+   const x=256+sign*64,y=277,h=Math.max(2,43*blink*(happy?.86:shock?1.08:1));
+   ellipse(x,y,39,h,'#30202a');ellipse(x,y+2,35,Math.max(1,h-4),'#fff8ed');
+   ctx.save();ctx.beginPath();ctx.ellipse(x,y+2,35,Math.max(1,h-4),0,0,2*pi);ctx.clip();
+   const px=x+9*Math.tanh(yaw*2),py=y+5*Math.tanh(pitch*2);
+   ellipse(px,py,23,34,'#48252b');ellipse(px,py+4,19,29,c?'#75422c':'#b96728');ellipse(px,py-3,13,22,'#261722');ellipse(px-7,py-12,7,9,'#ffffff');ellipse(px+9,py+13,3,4,'#ffffff');ctx.restore();
+   stroke('#39232b',7,()=>{ctx.moveTo(x-28,222+(sad?sign*8:0)-(shock?10:0));ctx.quadraticCurveTo(x,205-(shock?10:0),x+28,222-(sad?sign*8:0)-(shock?10:0))});
+   ellipse(256+sign*91,326,18,5,'#e88b70');
+  }
+  stroke('#b86d51',3,()=>{ctx.moveTo(251,314);ctx.quadraticCurveTo(246,322,260,322)});
+  if(level>.06||shock||happy){const h=shock?17:happy?13:4+level*16;ellipse(256,348,happy?27:shock?12:20,h,'#672735');if(happy)ellipse(256,342,19,4,'#fff4df');if(level>.45||happy)ellipse(256,353,10,Math.min(5,h/3),'#ef8580');}
+  else stroke('#71323a',5,()=>{ctx.moveTo(237,346);ctx.quadraticCurveTo(256,sad?333:356,275,346)});
+  texture.needsUpdate=true;
+ }
+ paintFace();
  for(const s of [-1,1]){
   oval(head,skin,s*.713,-.163,.004,.113,.153,.11);
   oval(head,'#d77e54',s*.745,-.154,.081,.054,.086,.031);
-  const eye=group(head,s*.263,-.082,.565);eye.rotation.y=s*.344;eye.rotation.x=.186;
+  const eye=group(features,s*.263,-.082,.565);eye.rotation.y=s*.344;eye.rotation.x=.186;
   eye.name=s<0?'leftEye':'rightEye';eyes.push(eye);
   oval(eye,'#fffaee',0,0,0,.167,.18,.049);
   const pupil=group(eye,-s*.012,-.005,.039);pupils.push(pupil);
@@ -155,13 +184,13 @@ export function hafizChibi(outfit='default',c=null){
    const light=oval(pupil,'#ffffff',x,y,.045,r,r,.009);light.castShadow=false;
   }
   line(eye,ink,[[-.157,-.006,.014],[-.127,.121,.016],[-.048,.175,.019],[.065,.168,.018],[.138,.102,.013],[.158,.005,.01]],.016);
-  const brow=group(head,s*.297,.154,.55);brow.rotation.y=s*.36;brows.push(brow);
+  const brow=group(features,s*.297,.154,.55);brow.rotation.y=s*.36;brows.push(brow);
   mesh(brow,lock([[-s*.106,-.006,.018],[-s*.052,.037,.015],[s*.055,.061,0],[s*.13,.005,-.02]],.033,.018,[0,0,1]),'#37202a');
-  const cheek=oval(head,'#ee8d6a',s*.417,-.259,.489,.068,.018,.006);cheek.rotation.y=s*.54;cheek.rotation.x=.35;
+  const cheek=oval(features,'#ee8d6a',s*.417,-.259,.489,.068,.018,.006);cheek.rotation.y=s*.54;cheek.rotation.x=.35;
  }
- oval(head,c?.skin||'#efa06d',0,-.222,.616,.046,.035,.03);
- const mouth=oval(head,'#642434',0,-.344,.548,.086,.014,.027);joints.mouth=mouth;
- const grin=line(head,'#68252b',[[-.116,-.312,.55],[-.068,-.337,.553],[0,-.345,.553],[.068,-.337,.553],[.116,-.312,.55]],.011);
+ oval(features,c?.skin||'#efa06d',0,-.222,.616,.046,.035,.03);
+ const mouth=oval(features,'#642434',0,-.344,.548,.086,.014,.027);joints.mouth=mouth;
+ const grin=line(features,'#68252b',[[-.116,-.312,.55],[-.068,-.337,.553],[0,-.345,.553],[.068,-.337,.553],[.116,-.312,.55]],.011);
  // Deform the smile along the cheek contour instead of flipping the whole mesh.
  const lip=grin.geometry.attributes.position;
  grin.name='expression';
@@ -174,8 +203,8 @@ export function hafizChibi(outfit='default',c=null){
   return target;
  });
  grin.updateMorphTargets();
- const tongue=oval(head,'#f58479',0,-.378,.563,.068,.03,.012);
- const teeth=oval(head,cream,0,-.297,.576,.085,.019,.012);
+ const tongue=oval(features,'#f58479',0,-.378,.563,.068,.03,.012);
+ const teeth=oval(features,cream,0,-.297,.576,.085,.019,.012);
  const hair=group(head),shades=c?[1,.77,1.26,1].map(v=>'#'+new T.Color(c.hair).multiplyScalar(v).getHexString()):['#261921','#35232a','#432b30','#302029'];
  if(!c){oval(hair,shades[0],0,.153,-.175,.805,.648,.61);
  oval(hair,shades[0],0,.415,-.008,.756,.406,.595);
@@ -212,12 +241,13 @@ export function hafizChibi(outfit='default',c=null){
    if(i<28){const j=2*i;indices.push(j,j+1,j+2,j+1,j+3,j+2);}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
-  const patch=mesh(head,g,c);patch.castShadow=false;patch.receiveShadow=false;return patch;
+  const patch=mesh(features,g,c);patch.castShadow=false;patch.receiveShadow=false;return patch;
  };
  const happyMouth=[smilePatch('#681c2b',u=>-.337+.032*u*u,u=>-.438+.133*u*u,.01),
  smilePatch('#fff3df',u=>-.338+.032*u*u,u=>-.36+.054*u*u,.014),
  smilePatch('#ef737b',u=>-.398+.093*u*u,u=>-.436+.131*u*u,.014)];
  function speak(v){
+  faceState.level=v;paintFace();
   if(v<=0)return;happyMouth.forEach(m=>m.visible=false);grin.visible=false;mouth.visible=true;mouth.scale.y=.023+.074*v;teeth.visible=false;tongue.visible=v>.48;
  }
  function face(expr='neutral',level=0,t=0){
@@ -231,12 +261,13 @@ export function hafizChibi(outfit='default',c=null){
    pupils[i].position.set(-s*.012+.011*sin(t*1.8),.006+.006*cos(t*2.4),.039);
    pupils[i].scale.setScalar(shock?.83:1);
   });
+  faceState={expr,level,blink,yaw:0,pitch:0};paintFace();
   grin.visible=!shock&&!happy;grin.morphTargetInfluences[0]=sad?1:0;
   grin.morphTargetInfluences[1]=expr==='neutral'?.1+.09*sin(t*1.7):0;
   mouth.visible=shock;mouth.scale.set(shock?.058:.123,shock?.065:.085,.035);
   tongue.visible=teeth.visible=false;happyMouth.forEach(m=>m.visible=happy);speak(level);
  }
- function gaze(yaw,pitch){pupils.forEach((p,i)=>{p.position.x=(i?-1:1)*.012+.028*Math.tanh(yaw*2);p.position.y= .004-.019*Math.tanh(pitch*2);});}
+ function gaze(yaw,pitch){faceState.yaw=yaw;faceState.pitch=pitch;paintFace();pupils.forEach((p,i)=>{p.position.x=(i?-1:1)*.012+.028*Math.tanh(yaw*2);p.position.y= .004-.019*Math.tanh(pitch*2);});}
  function pose(t,motion,expr,level=0){
   if(c)root.position.y=0;
   const walk=motion==='walk',talk=motion==='talk',wave=motion==='wave',phase=t*6.3;
