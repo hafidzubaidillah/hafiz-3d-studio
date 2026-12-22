@@ -296,6 +296,51 @@ function build(style,z,large,night,low,frontage){
   pot(0xb8bcb9,3.35,1.49,-2.55,.32,.30,.32);
   box(0xdddcd4,5.25,1.1,-1.1,.85,2.2,.8);
   box(0x777f80,5.25,1.5,-.68,.05,.42,.06);
+  // Everyday household details, modeled as separate physical components.
+  // TV remote, buttons, cabinet doors and handles.
+  box(0x303238,-3.55,.63,.35,.13,.045,.30);
+  for(let i=0;i<5;i++)for(let j=0;j<2;j++)ball(0xbababa,-3.58+j*.055,.66,.25+i*.043,.027,.018,.027);
+  for(const x of [-4.45,-3.35]){
+   box(0xa77a51,x,.39,1.86,1.04,.63,.045);
+   box(0x554537,x,.48,1.82,.24,.035,.045);
+  }
+  // Framed family-photo placeholder with illustrated silhouettes.
+  label(-4.85,2.55,-3.30,.65,.52,'KELUARGA','','#78624c');
+  box(0xf8f3df,-2.95,.55,-3.30,.16,.24,.06);
+  for(const x of [-2.99,-2.91])ball(0x414141,x,.55,-3.26,.025,.035,.012);
+  // Study desk, chair, books, school bag, wardrobe.
+  box(0xa97b50,.65,.83,.62,1.45,.11,.65);
+  for(const x of [.03,1.27])for(const d of [.37,.87])box(0x80583b,x,.41,d,.09,.82,.09);
+  box(0x80583b,1.08,.66,.62,.46,.23,.56);
+  box(0xc2a077,1.08,.66,.30,.43,.19,.04);
+  box(0x51473e,1.08,.66,.27,.14,.03,.04);
+  for(let i=0;i<4;i++)box([0x567e9c,0xb65c47,0x8c9c56,0xe4c37e][i],.25,.91+i*.065,.62,.39,.06,.28);
+  box(0x976e48,.65,.45,1.42,.49,.09,.48);
+  for(const x of [.45,.85])for(const d of [1.23,1.61])box(0x80583b,x,.21,d,.055,.42,.055);
+  box(0x976e48,.65,.76,1.65,.49,.56,.075);
+  ball(0x344c68,-.85,.32,1.35,.48,.64,.33);
+  box(0x405d7d,-.85,.26,1.53,.33,.29,.10);
+  box(0x976e48,1.67,1.15,-2.45,.75,2.3,.92);
+  for(const d of [-2.67,-2.23]){
+   box(0xb38b60,1.27,1.15,d,.045,2.14,.42);
+   box(0x4c4034,1.23,1.18,d,.055,.24,.04);
+  }
+  // Kitchen sink, faucet, rice cooker, gas cylinder and utensils.
+  box(0x9fa7a8,4.65,1.21,-2.55,.65,.06,.55);
+  box(0x56676a,4.65,1.25,-2.55,.52,.025,.40);
+  box(0xc4c9ca,4.65,1.42,-2.83,.055,.37,.055);
+  box(0xc4c9ca,4.65,1.59,-2.70,.055,.055,.29);
+  box(0xc4c9ca,4.65,1.54,-2.56,.055,.12,.055);
+  pot(0xf4eee2,5.22,1.39,-2.55,.48,.39,.48);
+  ball(0x626d70,5.22,1.61,-2.55,.49,.14,.49);
+  box(0x303b40,5.22,1.39,-2.29,.20,.11,.025);
+  ball(0x639c48,3.15,.35,-1.64,.46,.65,.46);
+  part('disc',0x639c48,3.15,.66,-1.64,.29,.12,.29);
+  box(0x7d8582,3.15,.76,-1.64,.12,.11,.12);
+  box(0x976e48,4.1,2.25,-3.20,2.4,.09,.43);
+  for(let i=0;i<6;i++)part('disc',0xece9df,3.25+i*.15,2.48,-3.18,.34,.035,.34,0,null,PI/2);
+  pot(0x777d76,5.55,.29,1.55,.43,.58,.43);
+  part('disc',0x535c57,5.55,.60,1.55,.47,.07,.47);
   // Terrace with sandals, planters and address plaque.
   box(0xc8b7a0,0,.07,5.1,12,.14,2.1);
   for(const x of [-5.5,5.5]){box(0xd9c5a7,x,1.55,5.2,.22,3.1,.22);plant(x*.82,0,5.2,1.2,x);}
