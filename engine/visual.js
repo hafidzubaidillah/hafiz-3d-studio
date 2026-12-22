@@ -82,6 +82,7 @@ uniform vec4 panes[2];
 uniform int paneCount;
 uniform vec2 raySlope;
 uniform vec3 sunTint;
+uniform float shaftPower;
 // Project the window frame onto visible surfaces in the local coordinates of the room.
 float transmission(vec3 p,vec4 pane){
  float travel=p.z-.22;
@@ -140,6 +141,17 @@ void main(){
   float light=transmission(p,panes[0]);
   if(paneCount>1)light+=transmission(p,panes[1]);
   col+=sunTint*light*(.035+.55*col);
+  if(shaftPower>0.){
+   // Integrate only as far as the first opaque surface on the camera ray.
+   vec3 origin=localView[3].xyz;
+   float density=0.;
+   for(int j=0;j<18;j++){
+    vec3 at=mix(origin,p,(float(j)+.5)/18.);
+    density+=transmission(at,panes[0]);
+    if(paneCount>1)density+=transmission(at,panes[1]);
+   }
+   col+=sunTint*(shaftPower*.0042*min(z,14.)*density);
+  }
  }
  float l=dot(col,vec3(.2126,.7152,.0722));
  col=mix(vec3(l),col,.94);
@@ -169,7 +181,7 @@ export function createVisual(r,scene,camera,sun,select){
  const uniforms={
  localView:{value:new T.Matrix4()},invProj:{value:new T.Matrix4()},
  paneCount:{value:0},panes:{value:[new T.Vector4(),new T.Vector4()]},
- raySlope:{value:new T.Vector2()},sunTint:{value:new T.Color()},src:{value:null},depthMap:{value:null},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()},aperture:{value:1},focus:{value:0},proj:{value:0}};
+ raySlope:{value:new T.Vector2()},shaftPower:{value:0},sunTint:{value:new T.Color()},src:{value:null},depthMap:{value:null},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()},aperture:{value:1},focus:{value:0},proj:{value:0}};
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,depthWrite:false,depthTest:false}));
  quad.frustumCulled=false;post.add(quad);
  let target=null;
@@ -227,5 +239,5 @@ export function createVisual(r,scene,camera,sun,select){
   finally{r.setRenderTarget(null)}
   r.render(post,ortho);
  }
- return {paint,light,release,useFilm,daylight};
+ return {paint,light,release,useFilm,daylight,slope:uniforms.raySlope.value,shafts(value){uniforms.shaftPower.value=value}};
 }
