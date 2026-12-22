@@ -20,7 +20,7 @@ export function classroomPlan(q){
  });
  const order=seats.slice().sort((a,b)=>a.row-b.row||Math.abs(a.x)-Math.abs(b.x));
  // Seat Hafiz in the back-left corner, as seen by students facing +Z.
- const backLeft=seats.slice().sort((a,b)=>b.row-a.row||b.x-a.x)[0];
+ const backLeft=seats.slice().sort((a,b)=>b.row-a.row||a.x-b.x)[0];
  const hafizIndex=ids.indexOf('HAFIZ_001'),seatIndex=order.indexOf(backLeft);
  [order[hafizIndex],order[seatIndex]]=[order[seatIndex],order[hafizIndex]];
  const cast=[{id:'guru',identity:'BU_RATNA_008'}],poses={guru:{position:[-2,0,front-1.6],yaw:PI-.47}},performance=[];
@@ -237,14 +237,14 @@ export function makeClassroom(plan){
   cam.fov=cam.aspect<1?58:44;cam.far=180;
   const fit=Math.max(1,1.69/cam.aspect);
   if(v==='wide'){
-   const dist=Math.max(d*.91,w*.68,7)*fit;
-   cam.position.set((q-.5)*1.1,dist*1.34+1,dist*.93+2);cam.lookAt(0,1,2.35)
+   const dist=Math.max(d*.45,w*.48,7)*fit;
+   cam.position.set((q-.5)*1.4,4.6,Math.min(f-.8,dist+2));cam.lookAt(0,1.55,-d*.18)
   }else if(v==='students'){
-   cam.position.set((q-.5)*1.4,3.67,focus.z+7.52);cam.lookAt(0,1.56,focus.z-.5)
+   cam.position.set(focus.x-.9+q*.6,2.85,focus.z+3.8);cam.lookAt(focus.x,1.65,focus.z)
   }else if(v==='hafiz'){
    cam.position.set(focus.x-.73+q*.95,2.55,focus.z+3.36);cam.lookAt(focus.x,1.7,focus.z)
   }else{
-   cam.position.set(.16-q*.18,2.33,f-4.08);cam.lookAt(-1.65,2.11,f-1.55)
+   cam.position.set(-.55-q*.3,2.65,f-4.85);cam.lookAt(-1.65,1.85,f-1.55)
   }
   board.visible=v==='teacher';cam.updateProjectionMatrix();cam.updateMatrixWorld();
   frustum.setFromProjectionMatrix(mat.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
