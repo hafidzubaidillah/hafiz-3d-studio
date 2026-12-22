@@ -26,9 +26,9 @@ import {buildObjects,disposeObjects} from './engine/geometry-builder.js?v=4.7.0'
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.6';
 import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=4.7.0';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
-import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.7-face5';
+import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.7-outline1';
 import {compileStory,compileLocations} from './engine/story.js?v=4.7.0';
-import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.7-face5';
+import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.7-outline1';
 
 import {checkRoster,identity} from './engine/registry.js?v=4.7.0';
 import {character} from './engine/character.js?v=4.7.0';
