@@ -82,6 +82,28 @@ let locations={select(){}};let audioRole="narration";let supporting=new Map(), a
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){lens.reset();const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
 function level(t){if(!buffer||audioRole==="soundtrack")return .4+.3*Math.sin(t*12);const a=buffer.getChannelData(0),i=Math.floor(t*buffer.sampleRate),n=Math.min(512,a.length-i);if(n<=0)return 0;let sum=0;for(let j=0;j<n;j++)sum+=a[i+j]**2;return Math.min(1,Math.sqrt(sum/n)*5)}
+// Opt-in phone inserts: capture existing 3D shots, then replay them on a physical screen.
+let phoneClips=[],phoneFrames=new Map(),phoneTextures=new Map(),capturingPhone=false;
+function clearPhoneScreens(){for(const x of phoneTextures.values()){x.mesh.removeFromParent();x.mesh.geometry.dispose();x.mesh.material.dispose();x.tex.dispose()}phoneTextures.clear();phoneFrames.clear();phoneClips=[]}
+function preparePhoneScreens(spec){
+ if(!Array.isArray(spec)||!spec.length)return;
+ phoneClips=spec.slice(0,20).filter(x=>x&&typeof x.object==='string'&&Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start&&x.start>=0&&x.end<=p.duration&&['video','message'].includes(x.kind));
+ capturingPhone=true;
+ try{for(const x of phoneClips){if(x.kind!=='video'||!Number.isFinite(x.sourceStart)||!Number.isFinite(x.sourceEnd)||x.sourceStart<0||x.sourceEnd>p.duration||x.sourceEnd<=x.sourceStart)continue;
+ const key=x.sourceStart+':'+x.sourceEnd;if(phoneFrames.has(key))continue;const frames=[];
+ for(let i=0;i<12;i++){draw(x.sourceStart+(x.sourceEnd-x.sourceStart)*(i+.5)/12);const a=document.createElement('canvas');a.width=216;a.height=384;a.getContext('2d').drawImage(r.domElement,0,0,216,384);frames.push(a)}phoneFrames.set(key,frames)
+ }}finally{capturingPhone=false}
+}
+function phoneScreenAt(t){
+ if(capturingPhone)return false;
+ const clip=phoneClips.find(x=>t>=x.start&&t<x.end);if(!clip)return false;
+ const obj=dynamic.getObjectByName(clip.object);if(!obj)return false;
+ let x=phoneTextures.get(obj);if(!x){const a=document.createElement('canvas');a.width=360;a.height=640;const tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;const mesh=new T.Mesh(new T.PlaneGeometry(.157,.282),new T.MeshBasicMaterial({map:tex,toneMapped:false}));mesh.position.set(0,-.008,.019);obj.add(mesh);x={a,tex,mesh};phoneTextures.set(obj,x)}
+ const g=x.a.getContext('2d'),u=Math.max(0,Math.min(1,(t-clip.start)/(clip.end-clip.start)));g.fillStyle='#101827';g.fillRect(0,0,360,640);g.fillStyle='#ffffff';g.font='bold 23px sans-serif';g.fillText('08:17',18,34);g.font='20px sans-serif';g.fillText(clip.kind==='video'?'REKAMAN VIDEO':'PESAN BARU',18,80);
+ if(clip.kind==='video'){const frames=phoneFrames.get(clip.sourceStart+':'+clip.sourceEnd);if(frames?.length)g.drawImage(frames[Math.min(frames.length-1,Math.floor(u*frames.length))],72,100,216,384);g.fillStyle='#fff';g.fillRect(20,510,5,22);g.fillRect(31,510,5,22);g.fillStyle='#475569';g.fillRect(50,518,290,6);g.fillStyle='#60a5fa';g.fillRect(50,518,290*u,6);g.font='bold 24px sans-serif';g.fillStyle='#fff';g.fillText('Tanggal: BESOK',20,580)}
+ else{g.fillStyle='#26354c';g.fillRect(12,190,336,220);g.fillStyle='#fff';g.font='bold 34px sans-serif';g.fillText('Hafiz asli',32,280);g.fillText('ditemukan.',32,326);g.font='20px sans-serif';g.fillText('Baru saja',32,375)}
+ x.tex.needsUpdate=true;obj.updateWorldMatrix(true,false);const target=obj.localToWorld(new T.Vector3(0,-.008,.019));const eye=obj.localToWorld(new T.Vector3(.025,.018,.58-.07*u));camera.position.copy(eye);camera.up.copy(new T.Vector3(0,1,0).transformDirection(obj.matrixWorld));camera.lookAt(target);camera.fov=35;camera.updateProjectionMatrix();return true
+}
 function finishFrame(t){const shot=shotAt(p,t);poseSupporting(supporting,shot,t,level(t));const castActors=new Map([["hafiz",actor],...[...supporting].map(([id,e])=>[id,e.actor])]);applyPerformance(castActors,p.performance??[],t,p.duration);actor.secondary?.(t,p.performance?.find(k=>k.actor==="hafiz"&&k.start<=t&&t<k.end)?.action??shot.motion);for(const [id,{actor:a}] of supporting)if(a.root.visible)a.secondary?.(t,p.performance?.find(k=>k.actor===id&&k.start<=t&&t<k.end)?.action??shot.cast?.[id]?.motion);for(const clip of p.performance??[]){
  if(motionPlan.has(clip)&&t>=clip.start&&(t<clip.end||(t===p.duration&&clip.end===t)))stridePose(castActors.get(clip.actor),motionPlan.get(clip),t);
  if(clip.action==='dance'&&t>=clip.start&&(t<clip.end||(t===p.duration&&clip.end===t)))dancePose(castActors.get(clip.actor),clip,t);
@@ -106,12 +128,12 @@ direct?.(shot,t,camera,castActors,scene);
 const day=daylight($('day').value,shot,p,c.lighting,stage52);
 const extras=scenery?.frame(shot,t,$('living').checked,!visual.useFilm(),day);
 if(lens.capture(camera,castActors,dynamic,extras,c.camera?.target??shot.target,shot))return;
-const focus=($('cine').checked?lens.apply(shot,t,camera):null)??c.camera?.target;
-const aperture=$('dof').checked&&visual.useFilm()?(shot.cinematic?.aperture??1):0;
+const focus=($('cine').checked?lens.apply(shot,t,camera):null)??c.camera?.target;const phoneInsert=phoneScreenAt(t);
+const aperture=!phoneInsert&&$('dof').checked&&visual.useFilm()?(shot.cinematic?.aperture??1):0;
 const distance=aperture?focusDepth(camera,shot,t,castActors,dynamic,focus):0;
 visual.light(focus,shot.environment==='bedroom'||shot.light==='off');
 visual.daylight(day,ambient,extras);
-renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>weather($('air').value,shot,p,t,visual.useFilm(),day,extras,visual,()=>visual.paint(distance,aperture)));if(cue)drawSubtitle(cue);
+renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>weather($('air').value,shot,p,t,visual.useFilm(),day,extras,visual,()=>visual.paint(distance,aperture)));if(cue&&!capturingPhone&&!phoneInsert)drawSubtitle(cue);camera.up.set(0,1,0);
 if(c.fade>0){fadeMaterial.opacity=c.fade;const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(fadeScene,fadeCamera)}finally{r.autoClear=auto}}}
 let independent=null;
 function draw(t){
@@ -145,10 +167,10 @@ scene.fog.near=classroom?110:15;scene.fog.far=classroom?140:40;
 if(classroom){scene.add(classroom.root);classroom.count=plan.seats.length}
 disposeObjects(actor.root);actor=nextActor;resetPose=snapshotPose(actor);scene.add(actor.root);for(const e of supporting.values())disposeObjects(e.actor.root);
 supporting=candidate;for(const e of supporting.values())scene.add(e.actor.root);attachments=nextAttachments;locations=nextLocations;
-scenery?.dispose();tracks=nextTracks;disposeObjects(dynamic);dynamic=objects;scene.add(dynamic);p=next;lens.reset();motionPlan=planned;
+scenery?.dispose();tracks=nextTracks;clearPhoneScreens();disposeObjects(dynamic);dynamic=objects;scene.add(dynamic);p=next;lens.reset();motionPlan=planned;
 scenery=livingSets(scene,p,dynamic,plan);direct=prepareDirection(p,dynamic);
 if(p.aspect==='portrait'||p.aspect==='landscape'){$('ratio').value=p.aspect==='portrait'?'tall':'wide';size()}
-$('seek').max=p.duration;$('seek').value=0;draw(0);projectValid=true;$('render').disabled=false;status('Ready • '+p.duration+' seconds • '+tracks.length+' tracks • '+(classroom?classroom.count+' siswa + 1 guru':(stage52&&p.performance?new Set(p.performance.map(c=>c.actor)).size:supporting.size+1)+' cast'))}
+$('seek').max=p.duration;$('seek').value=0;preparePhoneScreens(q.phoneScreens);draw(0);projectValid=true;$('render').disabled=false;status('Ready • '+p.duration+' seconds • '+tracks.length+' tracks • '+(classroom?classroom.count+' siswa + 1 guru':(stage52&&p.performance?new Set(p.performance.map(c=>c.actor)).size:supporting.size+1)+' cast'))}
 async function decode(blob){if(!ctx)ctx=new AudioContext({sampleRate:48000});return ctx.decodeAudioData(await blob.arrayBuffer())}
 function clearOutput(){
  const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);
