@@ -1,3 +1,4 @@
+import {illuminate} from './daylight.js?v=534';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 // For unnamed, unanimated profiles built from stacked cylinder slices, interpolate
@@ -76,6 +77,21 @@ varying vec2 uv0;
 uniform sampler2D src,depthMap;
 uniform vec2 pixel,clipRange;
 uniform float focus,proj,aperture;
+uniform mat4 localView,invProj;
+uniform vec4 panes[2];
+uniform int paneCount;
+uniform vec2 raySlope;
+uniform vec3 sunTint;
+// Project the window frame onto visible surfaces in the local coordinates of the room.
+float transmission(vec3 p,vec4 pane){
+ float travel=p.z-.22;
+ vec2 q=(p.xy-pane.xy-travel*raySlope)/pane.zw;
+ float penumbra=.025+.018*max(travel,0.);
+ vec2 border=1.-smoothstep(vec2(.48-penumbra),vec2(.48+penumbra),abs(q));
+ vec2 bars=smoothstep(vec2(0.),vec2(.028+penumbra),abs(q-vec2(0.,.14)));
+ float mask=border.x*border.y*mix(.28,1.,bars.x*bars.y);
+ return mask*smoothstep(-.08,.05,travel)*(1.-smoothstep(6.,10.,travel));
+}
 float dist(vec2 uv){
  float z=texture2D(depthMap,uv).r;
  return clipRange.x*clipRange.y/(clipRange.y-z*(clipRange.y-clipRange.x));
@@ -118,6 +134,13 @@ void main(){
  }
  col/=weight;
  col*=1.-min(.38,occ*.058/(1.+.35*blur));
+ if(paneCount>0 && z<clipRange.y-.1){
+  vec4 view=invProj*vec4(uv0*2.-1.,1.,1.);
+  vec3 p=(localView*vec4(view.xyz*(-z/view.z),1.)).xyz;
+  float light=transmission(p,panes[0]);
+  if(paneCount>1)light+=transmission(p,panes[1]);
+  col+=sunTint*light*(.035+.55*col);
+ }
  float l=dot(col,vec3(.2126,.7152,.0722));
  col=mix(vec3(l),col,.94);
  col+=vec3(.004,.008,.016)*exp(-4.*l);
@@ -143,7 +166,10 @@ export function createVisual(r,scene,camera,sun,select){
  sun.shadow.camera.left=sun.shadow.camera.bottom=-8;
  sun.shadow.camera.top=sun.shadow.camera.right=8;sun.shadow.camera.updateProjectionMatrix();
  const size=new T.Vector2(),post=new T.Scene(),ortho=new T.Camera();
- const uniforms={src:{value:null},depthMap:{value:null},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()},aperture:{value:1},focus:{value:0},proj:{value:0}};
+ const uniforms={
+ localView:{value:new T.Matrix4()},invProj:{value:new T.Matrix4()},
+ paneCount:{value:0},panes:{value:[new T.Vector4(),new T.Vector4()]},
+ raySlope:{value:new T.Vector2()},sunTint:{value:new T.Color()},src:{value:null},depthMap:{value:null},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()},aperture:{value:1},focus:{value:0},proj:{value:0}};
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,depthWrite:false,depthTest:false}));
  quad.frustumCulled=false;post.add(quad);
  let target=null;
@@ -158,6 +184,20 @@ export function createVisual(r,scene,camera,sun,select){
   edge.target.position.copy(at);bounce.target.position.copy(at);
   edge.position.set(4,4,-5).applyQuaternion(camera.quaternion).add(at);
   bounce.position.set(-4,1,4).applyQuaternion(camera.quaternion).add(at);
+ }
+ function daylight(name,ambient,set){
+  uniforms.paneCount.value=0;
+  edge.color.set(0xffedcc);bounce.color.set(0xb7dcff);
+  ambient.color.set(0xfff4df);ambient.groundColor.set(0x77849b);
+  const soft=name&&useFilm();
+  const filter=soft?T.PCFShadowMap:T.PCFSoftShadowMap;
+  if(r.shadowMap.type!==filter){
+   r.shadowMap.type=filter;
+   // Three caches the filter in material programs across mode changes.
+   scene.traverse(o=>{if(o.receiveShadow&&o.material)for(const m of [].concat(o.material))m.needsUpdate=true});
+  }
+  sun.shadow.radius=soft?(name==='noon'?2.2:3.6):1;
+  if(name)illuminate(name,ambient,sun,scene,edge,bounce,uniforms,set,camera);
  }
  function paint(distance,aperture){
   if(!useFilm()){release();r.render(scene,camera);return}
@@ -187,5 +227,5 @@ export function createVisual(r,scene,camera,sun,select){
   finally{r.setRenderTarget(null)}
   r.render(post,ortho);
  }
- return {paint,light,release,useFilm};
+ return {paint,light,release,useFilm,daylight};
 }
