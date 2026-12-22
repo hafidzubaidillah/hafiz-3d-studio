@@ -226,7 +226,7 @@ export function hafizChibi(outfit='default',c=null){
  grin.updateMorphTargets();
  const tongue=oval(features,'#f58479',0,-.378,.563,.068,.03,.012);
  const teeth=oval(features,cream,0,-.297,.576,.085,.019,.012);
- const hair=group(head),shades=c?[1,.77,1.26,1].map(v=>'#'+new T.Color(c.hair).multiplyScalar(v).getHexString()):['#261921','#35232a','#432b30','#302029'];
+ const hair=group(head),shades=c?[1,.77,1.26,1].map(v=>'#'+new T.Color(c.cut==='hijab'||c.hairColorOverride===true?c.hair:'#18181b').multiplyScalar(v).getHexString()):['#18181b','#202024','#29292d','#1c1c20'];
  if(!c){oval(hair,shades[0],0,.153,-.175,.805,.648,.61);
  oval(hair,shades[0],0,.415,-.008,.756,.406,.595);
  }
@@ -386,7 +386,8 @@ export function hafizChibi(outfit='default',c=null){
 
 // Supporting cast shares the lead's joints, expressions and costume slots.
 function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
- const {detail:k,cut,hair:h,shirt,accent:a}=c;
+ const {detail:k,cut,shirt,accent:a}=c;
+ const h=cut==='hijab'||c.hairColorOverride===true?c.hair:'#18181b';
  const dark='#242234',gold='#ffbc48';
  const ring=(p,col,x,y,z,r,t)=>mesh(p,new T.TorusGeometry(r,t,8,36),col,x,y,z);
  function star(p,x,y,z,r,col){
