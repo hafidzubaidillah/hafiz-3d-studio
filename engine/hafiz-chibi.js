@@ -142,8 +142,8 @@ export function hafizChibi(outfit='default',c=null){
  faceGeo.computeVertexNormals();
  const faceShell=mesh(head,faceGeo,skin);
  const features=group(head);features.visible=false;
- const canvas=document.createElement('canvas');canvas.width=4096;canvas.height=2048;
- const ctx=canvas.getContext('2d'),texture=new T.CanvasTexture(canvas);ctx.scale(4,4);texture.anisotropy=8;texture.colorSpace=T.SRGBColorSpace;
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
+ const ctx=canvas.getContext('2d'),texture=new T.CanvasTexture(canvas);texture.anisotropy=2;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;texture.colorSpace=T.SRGBColorSpace;
  faceShell.material=faceShell.material.clone();faceShell.material.color.set('#ffffff');faceShell.material.map=texture;
  faceGeo.addEventListener('dispose',()=>texture.dispose());
  let faceState={expr:'neutral',level:0,blink:1,yaw:0,pitch:0},faceKey='';
@@ -166,7 +166,7 @@ export function hafizChibi(outfit='default',c=null){
     const px=x+8*Math.tanh(yaw*2),py=y+4*Math.tanh(pitch*2),g=ctx.createLinearGradient(0,py-29,0,py+29);g.addColorStop(0,'#34212b');g.addColorStop(.5,'#a65a28');g.addColorStop(1,'#ffd178');
     if(n!==17){ellipse(px,py,shock?17:23,30,'#38232c');ellipse(px,py,shock?15:21,28,g);
     ctx.save();ctx.beginPath();ctx.ellipse(px,py,shock?15:21,28,0,0,2*pi);ctx.clip();
-    for(let k=0;k<72;k++){const a=k*pi/36,rx=shock?15:21;stroke(k%3===0?'rgba(255,224,139,.55)':'rgba(83,35,27,.38)',.65,()=>{ctx.moveTo(px+rx*.57*cos(a),py+16*sin(a));ctx.quadraticCurveTo(px+rx*.78*cos(a+.07),py+23*sin(a+.07),px+rx*.97*cos(a),py+27*sin(a))})}
+    for(let k=0;k<24;k++){const a=k*pi/12,rx=shock?15:21;stroke(k%3===0?'rgba(255,224,139,.55)':'rgba(83,35,27,.38)',.65,()=>{ctx.moveTo(px+rx*.57*cos(a),py+16*sin(a));ctx.quadraticCurveTo(px+rx*.78*cos(a+.07),py+23*sin(a+.07),px+rx*.97*cos(a),py+27*sin(a))})}
     const shade=ctx.createLinearGradient(0,py-28,0,py+10);shade.addColorStop(0,'rgba(36,19,32,.8)');shade.addColorStop(1,'rgba(36,19,32,0)');ellipse(px,py,shock?15:21,28,shade);ctx.restore();
     ellipse(px,py-4,11,19,'#281923');ellipse(px-8,py-13,7,9,'#fffdf9');ellipse(px+8,py+12,4,5,'#fff4dc');ellipse(px+12,py+5,1.5,2,'#fff');
     if(n===3||n===20){ctx.fillStyle=n===20?'#ed5575':'#fff7b0';ctx.font='bold 30px sans-serif';ctx.textAlign='center';ctx.fillText(n===20?'♥':'✦',px,py+10);}}
