@@ -190,6 +190,37 @@ export function makeClassroom(plan){
    for(let k=0;k<3;k++){const a=k*2*PI/3;soft(0xe5e3db,x+.62*cos(a),5.31,z+.62*sin(a),1.04,.055,.19,0,-a,0);}
   }
  }
+ // Indonesian classroom signage: separate physical frames and legible printed surfaces.
+ const signs=[];
+ function sign(x,y,z,width,height,yaw,title,lines,accent='#246b60'){
+  const c=document.createElement('canvas');c.width=768;c.height=Math.round(768*height/width);
+  const p=c.getContext('2d'),H=c.height;
+  p.fillStyle='#fff9e9';p.fillRect(0,0,768,H);
+  p.fillStyle=accent;p.fillRect(0,0,768,H*.22);
+  p.fillStyle='#ffffff';p.font='bold '+Math.floor(Math.min(52,H*.14))+'px sans-serif';p.textAlign='center';p.textBaseline='middle';p.fillText(title,384,H*.11,720);
+  p.textAlign='left';const step=H*.69/Math.max(1,lines.length);
+  lines.forEach((line,i)=>{const yy=H*.25+i*step;p.fillStyle=i%2?'#e5ede5':'#f8f3e6';p.fillRect(20,yy,728,step-2);p.fillStyle='#263e39';p.font=Math.floor(Math.min(38,step*.62))+'px sans-serif';p.fillText(line,40,yy+step*.5,680)});
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+  const m=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshStandardMaterial({map:t,roughness:.95}));
+  m.position.set(x,y,z);m.rotation.y=yaw;root.add(m);signs.push(m);
+  const b=new T.Mesh(new T.BoxGeometry(width+.12,height+.12,.09),new T.MeshStandardMaterial({color:0x76583e,roughness:.9}));
+  b.position.set(x-.065*sin(yaw),y,z-.065*cos(yaw));b.rotation.y=yaw;root.add(b);signs.push(b);
+ }
+ sign(0,3.38,rear+.36,5.35,2.02,0,'JADWAL PIKET',['Senin  |  Kelompok 1','Selasa  |  Kelompok 2','Rabu  |  Kelompok 3','Kamis  |  Kelompok 4','Jumat  |  Kelompok 5']);
+ sign(-w*.32,3.25,rear+.25,2.65,2.05,0,'JADWAL PELAJARAN',['Senin: Matematika, Bahasa Indonesia','Selasa: IPA, PPKn','Rabu: Bahasa Inggris, IPS','Kamis: Seni Budaya, Matematika','Jumat: PJOK, Agama']);
+ sign(w*.32,3.25,rear+.25,2.65,2.05,0,'TATA TERTIB',['Datang tepat waktu','Berdoa sebelum belajar','Jaga kebersihan kelas','Hormati guru dan teman']);
+ sign(-5.9,3.35,f-.29,2.05,2.35,PI,'PANCASILA',['1. Ketuhanan Yang Maha Esa','2. Kemanusiaan yang adil dan beradab','3. Persatuan Indonesia','4. Kerakyatan yang dipimpin oleh hikmat','   kebijaksanaan dalam permusyawaratan/perwakilan','5. Keadilan sosial bagi seluruh rakyat Indonesia'],'#a03935');
+ sign(0,5.48,f-.27,5.6,.64,PI,'BHINNEKA TUNGGAL IKA',['Berbeda-beda tetapi tetap satu'],'#a03935');
+ sign(w/2-.35,3.8,rear+1.0,1.55,1.1,-PI/2,'7K',['Kebersihan • Keindahan','Ketertiban • Keamanan','Kenyamanan • Kerindangan • Kekeluargaan']);
+ // Cleaning corner and classroom entrance.
+ const dx=w/2-1.2;
+ box(0x76523c,dx,1.46,f-.18,1.7,2.92,.18);
+ box(0x9a704c,dx,1.45,f-.31,1.48,2.72,.12);
+ part(null,'ball',0xd5b477,dx-.55,1.42,f-.41,.08,.08,.08);
+ sign(dx,3.24,f-.28,1.6,.42,PI,'RUANG KELAS',['Selamat datang']);
+ soft(0x467b62,-w/2+.85,.35,rear+1.65,.65,.7,.65);
+ sign(-w/2+.85,.36,rear+2.0,.48,.24,0,'SAMPAH',['Buang pada tempatnya']);
+ for(let i=0;i<2;i++){box(0x9a704c,-w/2+.65+i*.35,1.15,rear+2.5,.055,2.0,.055,0,0,-.12);soft(0xc6a363,-w/2+.53+i*.35,.21,rear+2.5,.34,.34,.13);}
  const fixed=parts.splice(0);
  for(const kind of (stylized?['box','ball','soft']:['box','ball'])){
   const list=fixed.filter(p=>p.type===kind),b=batch('static'+kind,geometries[kind],list.length);
@@ -306,5 +337,5 @@ export function makeClassroom(plan){
   for(const b of dynamic)finish(b);
   return visible
  }
- return {root,draw,dispose(){root.removeFromParent();texture.dispose();panel.geometry.dispose();panel.material.dispose();wallMesh.geometry.dispose();wallMesh.material.dispose();flag.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});for(const b of groups.values()){b.material.dispose();b.dispose()}for(const g of Object.values(geometries))g.dispose()}};
+ return {root,draw,dispose(){root.removeFromParent();for(const m of signs){m.material.map?.dispose();m.material.dispose();m.geometry.dispose()}texture.dispose();panel.geometry.dispose();panel.material.dispose();wallMesh.geometry.dispose();wallMesh.material.dispose();flag.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});for(const b of groups.values()){b.material.dispose();b.dispose()}for(const g of Object.values(geometries))g.dispose()}};
 }
