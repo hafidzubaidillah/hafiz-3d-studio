@@ -1,3 +1,5 @@
+import {prepareDirection} from "./engine/direction.js?v=526";
+let direct;
 import {planMotion,stridePose} from './engine/locomotion.js?v=5.2.5';
 let motionPlan=new Map();
 import {dancePose,validateDance} from './engine/dance.js?v=1';
@@ -66,6 +68,7 @@ if(stage52){
  sun.intensity=2.62;sun.position.set(-3,5,4);ambient.intensity=2.28;
 }
 $('trackInfo').textContent=(shot.sceneTitle?shot.sceneTitle+' · ':'')+describeTracks(tracks,t)+' · '+(classroom?classroom.count+1:stage52&&p.performance?new Set(p.performance.map(c=>c.actor)).size:1+supporting.size)+' cast · '+activeAttachments+' attached'+(c.camera?' · Camera keys':'')+(c.lighting?' · Light keys':'')+(c.fade>0?' · Fade '+Math.round(c.fade*100)+'%':'');
+direct?.(shot,t,camera,castActors,scene);
 renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>r.render(scene,camera));if(cue)drawSubtitle(cue);
 if(c.fade>0){fadeMaterial.opacity=c.fade;const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(fadeScene,fadeCamera)}finally{r.autoClear=auto}}}
 let independent=null;
@@ -99,6 +102,7 @@ if(classroom){scene.add(classroom.root);classroom.count=plan.seats.length}
 disposeObjects(actor.root);actor=nextActor;resetPose=snapshotPose(actor);scene.add(actor.root);for(const e of supporting.values())disposeObjects(e.actor.root);
 supporting=candidate;for(const e of supporting.values())scene.add(e.actor.root);attachments=nextAttachments;locations=nextLocations;
 tracks=nextTracks;disposeObjects(dynamic);dynamic=objects;scene.add(dynamic);p=next;motionPlan=planned;
+direct=prepareDirection(p,dynamic);
 if(p.aspect==='portrait'||p.aspect==='landscape'){$('ratio').value=p.aspect==='portrait'?'tall':'wide';size()}
 $('seek').max=p.duration;$('seek').value=0;draw(0);projectValid=true;$('render').disabled=false;status('Ready • '+p.duration+' seconds • '+tracks.length+' tracks • '+(classroom?classroom.count+' siswa + 1 guru':(stage52&&p.performance?new Set(p.performance.map(c=>c.actor)).size:supporting.size+1)+' cast'))}
 async function decode(blob){if(!ctx)ctx=new AudioContext({sampleRate:48000});return ctx.decodeAudioData(await blob.arrayBuffer())}
