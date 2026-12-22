@@ -5,7 +5,8 @@ const palette=[0xe96850,0xffbc42,0x439b96,0x42759c,0xffefbf];
 const trim=0xffebca,teak=0x9b5336,steel=0x244457;
 const themes={
  classroom:['kelas','classroom'],yard:['yard','schoolyard','lapangan','halaman'],
- street:['jalan','gerobak','street','village','desa','park','taman','garden'],
+ street:['jalan','gerobak','street','park','taman','garden'],
+ village:['village','desa','kampung','perumahan'],market:['market','pasar'],warung:['warung','toko','kelontong'],ricefield:['ricefield','sawah','pertanian'],
  kitchen:['rumah','home','kitchen','dapur'],bedroom:['bed','kamar','bedroom'],
  cafe:['cafe','kantin','canteen']
 };
@@ -218,6 +219,73 @@ function build(style,z,large,night,low,frontage){
    }
   }
  }
+ // Indonesian local sets: physical geometry with printed signs.
+ function label(x,y,d,w,h,title,sub='',bg='#17634f'){
+  const c=document.createElement('canvas');c.width=768;c.height=256;
+  const p=c.getContext('2d');p.fillStyle=bg;p.fillRect(0,0,768,256);
+  p.strokeStyle='#fff1cf';p.lineWidth=8;p.strokeRect(12,12,744,232);
+  p.fillStyle='#fff8e7';p.textAlign='center';p.textBaseline='middle';
+  p.font='bold 62px sans-serif';p.fillText(title,384,sub?92:128,704);
+  if(sub){p.font='34px sans-serif';p.fillText(sub,384,178,704);}
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.92}));
+  m.position.set(x,y,d+.065);root.add(m);
+  box(0x71513a,x,y,d,w+.08,h+.08,.10);
+ }
+ function roof(x,y,d,w,l){
+  for(const side of [-1,1]){
+   box(0xa84b32,x+side*w*.25,y,d,w*.59,.17,l,side*-.43);
+   for(let i=0;i<Math.ceil(l/.28);i++)box(0xbd6345,x+side*w*.25,y+.10,d-l*.5+.14+i*.28,w*.59,.07,.12,side*-.43);
+  }
+ }
+ function house(x,d,n){
+  box(0xe6d8bb,x,1.55,d,3.6,3.1,2.8);
+  roof(x,3.49,d,4.2,3.3);
+  box(0x93633e,x,1.05,d+1.43,.85,2.1,.10);
+  for(const side of [-1,1]){
+   box(0x557d7c,x+side*1.13,1.73,d+1.45,.83,.94,.12);
+   box(0xf2e5ca,x+side*1.13,1.73,d+1.53,.055,.94,.06);
+   plant(x+side*1.45,0,d+1.85,.75,n);
+  }
+  box(0xbdb2a0,x,.10,d+1.65,3.75,.20,.9);
+  label(x+.73,2.54,d+1.49,.65,.30,'NO. '+n);
+ }
+ function stall(x,d,title,sub){
+  box(0xe2c39b,x,1.45,d,3.5,2.9,1.8);
+  box(0x70513c,x,1.65,d+.94,3.15,1.75,.10);
+  for(const side of [-1,1])box(0x835b3c,x+side*1.62,1.36,d+1.65,.13,2.72,.13);
+  for(let i=0;i<12;i++)box(i%2?0xe7d6a5:0x43887d,x-1.65+i*.30,2.84,d+1.38,.31,.10,1.55,0,null,.14);
+  box(0x9a6944,x,.83,d+1.45,3.3,.17,.72);
+  for(let j=0;j<9;j++){
+   box(0x986b43,x-1.4+j*.35,.99,d+1.45,.32,.15,.52);
+   for(let k=0;k<3;k++)ball([0xe05c39,0x86a948,0xe7bd52][j%3],x-1.5+j*.35+k*.10,1.15,d+1.45,.14,.17,.17);
+  }
+  label(x,3.22,d+1.02,3.4,.62,title,sub);
+ }
+ if(style==='village'){
+  box(0x8e9290,0,.015,4.2,34,.07,4.8);
+  for(let i=-2;i<=2;i++)house(i*4.7,-.2,12+i);
+  label(-6,1.4,2.3,2.5,.8,'RT 03 / RW 02','Selamat datang');
+  box(0x74543b,-6,.65,2.3,.12,1.3,.12);
+ }
+ if(style==='market'||style==='warung'){
+  box(0xb9ad98,0,.015,3.6,32,.07,5);
+  const names=style==='market'?[['SAYUR SEGAR','Bayam • Kangkung'],['BUAH LOKAL','Jeruk • Pisang'],['SEMBAKO','Beras • Telur']]:[['WARUNG BU SARI','Buka 07.00 - 20.00'],['TOKO KELONTONG','Sembako dan jajanan'],['WARUNG MAKAN','Nasi • Teh • Gorengan']];
+  names.forEach(([title,sub],i)=>{const x=(i-1)*4.2;stall(x,-.2,title,sub);label(x,.57,1.67,2.7,.42,style==='market'?'Mulai Rp 5.000':'Harga mulai Rp 2.000','','#925336');});
+ }
+ if(style==='ricefield'){
+  for(let j=0;j<4;j++)for(let i=-3;i<=3;i++){
+   const x=i*3.5,d=j*2.4-2;
+   box(0x748c42,x,.03,d,3.35,.09,2.24);
+   box(0x997c4c,x,.12,d+1.15,3.5,.19,.18);
+   for(let k=0;k<12;k++)for(let l=0;l<4;l++)ball(0x91b94b,x-1.5+k*.26,.24,d-.8+l*.52,.075,.42,.075,0);
+  }
+  box(0x9d7950,0,.16,3.7,1.15,.25,12);
+  for(const x of [-5.6,-3.6])for(const d of [-1,1])box(0x805b3c,x,1.15,d,.15,2.3,.15);
+  roof(-4.6,2.55,0,2.8,2.7);
+  label(5,1.2,3,2.3,.65,'AREA PERSAWAHAN','Jaga kebersihan');
+  box(0x805b3c,5,.55,3,.12,1.1,.12);
+ }
  // Batch by shape. Keep moving matrices separate from static props.
  for(const [type,all] of Object.entries(items))for(const active of [false,true]){
   const rows=all.filter(v=>!!v.motion===active);if(!rows.length)continue;
@@ -270,7 +338,7 @@ export function livingSets(scene,project,objects,plan){
   const style=plan?'classroom':theme(shot,project);
   if(shot.scenery==='off'||!style||!enabled){if(current)current.root.visible=false;return}
   const wall=places.get(shot.location);
-  const outside=style==='yard'||style==='street';
+  const outside=['yard','street','village','market','warung','ricefield'].includes(style);
   const z=plan?-plan.depth/2-1:outside?(style==='yard'?-6:-3.06):wall?.z??(style==='bedroom'?-3.9:-4.9);
   const night=day==="night"||['moon','candle'].includes(shot.look||project.look)||shot.light==='off';
   const next=[style,shot.location,night,low].join(':');
