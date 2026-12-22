@@ -16,7 +16,7 @@ import {makeBeat,detectBeat,wav} from './engine/rhythm.js?v=1';
 import {danceProject,sunset} from './engine/dance-stage.js?v=1';
 import {registry} from './engine/registry.js?v=4.7.0';
 let stage52=null;
-import {classroomDemo,classroomPlan,makeClassroom} from './engine/classroom.js?v=5.3.15-seat1';
+import {classroomDemo,classroomPlan,makeClassroom} from './engine/classroom.js?v=5.3.16-spacing1';
 let classroom=null;
 import {renderLook,validateLook} from './engine/looks.js?v=528';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
