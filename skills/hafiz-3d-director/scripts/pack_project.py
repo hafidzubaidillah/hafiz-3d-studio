@@ -174,6 +174,11 @@ def validate(p,root):
 def pack(root,out):
     root=root.resolve();p=json.loads((root/"project.json").read_text(encoding="utf-8"));d,models=validate(p,root)
     files=["project.json",*dict.fromkeys(models)]
+    if (root/"Publikasi.txt").is_file():
+        publication=safe_asset(root,"Publikasi.txt")
+        require(publication.stat().st_size<=65536,"Publishing sidecar exceeds 64 KiB")
+        require(bool(publication.read_text(encoding="utf-8").strip()),"Empty publishing sidecar")
+        files.append("Publikasi.txt")
     audio=[n for n in AUDIO if (root/n).is_file()]
     require(len(audio)<=1,"Include only one audio file")
     if audio:
