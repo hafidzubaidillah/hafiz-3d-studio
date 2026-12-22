@@ -51,6 +51,13 @@ export function makeClassroom(plan){
   parts.push({o,type,color,lod,parent:!!parent});return o;
  }
  const box=(...a)=>part(null,'box',...a);
+ const stylized=new URLSearchParams(location.search).get('furniture')!=='off';
+ const soft=(...a)=>part(null,stylized?'soft':'box',...a);
+ if(stylized){
+  const g=new T.BoxGeometry(1,1,1,4,4,4),p=g.attributes.position,v=new T.Vector3(),c=new T.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(T.MathUtils.clamp(v.x,-.44,.44),T.MathUtils.clamp(v.y,-.44,.44),T.MathUtils.clamp(v.z,-.44,.44));v.sub(c).normalize().multiplyScalar(.06).add(c);p.setXYZ(i,v.x,v.y,v.z);}
+  g.computeVertexNormals();geometries.soft=g;
+ }
  function batch(key,geo,capacity){
   const o=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.84}),capacity);
   o.count=0;o.frustumCulled=false;o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -95,19 +102,20 @@ export function makeClassroom(plan){
  const panel=new T.Mesh(new T.PlaneGeometry(8.6,3.2),new T.MeshBasicMaterial({map:texture}));panel.position.set(0,3.13,f-.12);panel.rotation.y=PI;board.add(panel);
  const wallMesh=new T.Mesh(new T.PlaneGeometry(w+1,6),new T.MeshStandardMaterial({color:wall}));wallMesh.rotation.y=PI;wallMesh.position.set(0,3,f);board.add(wallMesh);
  for(const {x,z} of seats){
-  box(oak,x,1.04,z+.8,1.95,.124,1.03);box(0x98603c,x,.812,z+1.19,1.79,.398,.076);
-  box(teal,x,.494,z,.92,.126,.88);box(teal,x,1.028,z-.421,.97,.63,.117);
+  soft(oak,x,1.04,z+.8,1.95,.124,1.03);soft(0x98603c,x,.812,z+1.19,1.79,.398,.076);
+  soft(teal,x,.494,z,.92,.126,.88);soft(teal,x,1.028,z-.421,.97,.63,.117);
   for(const j of [-1,1]){
    for(const h of [-1,1])box(frame,x+j*.828,.49,z+.81+h*.354,.071,.98,.072);
    box(frame,x+j*.354,.519,z-.34,.07,1.04,.07);box(frame,x+j*.354,.25,z+.275,.07,.5,.07);
   }
-  box(0xede3c8,x,1.129,z+.76,.761,.047,.536);box(white,x,1.159,z+.76,.74,.024,.509);
+  soft(0xede3c8,x,1.129,z+.76,.761,.047,.536);soft(white,x,1.159,z+.76,.74,.024,.509);
   box(0xb99e86,x,1.173,z+.76,.012,.008,.5);
-  box(0xe86137,x+.641,1.157,z+.808,.288,.112,.153);
+  if(stylized){for(const j of [-1,1])for(let k=0;k<4;k++)box(0xd4c6af,x+j*.18,1.174,z+.61+k*.09,.25,.002,.009);soft(0x3c7777,x-.65,1.13,z+.81,.035,.035,.36,0,.18,0);}
+  soft(0xe86137,x+.641,1.157,z+.808,.288,.112,.153);
   part(null,'ball',0x996e51,x,.012,z+.32,1.01,.012,1.01)
  }
  const fixed=parts.splice(0);
- for(const kind of ['box','ball']){
+ for(const kind of (stylized?['box','ball','soft']:['box','ball'])){
   const list=fixed.filter(p=>p.type===kind),b=batch('static'+kind,geometries[kind],list.length);
   for(const {o,color} of list){o.updateMatrix();put(b,o.matrix,color)}finish(b)
  }
