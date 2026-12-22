@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {hafizChibi} from './hafiz-chibi.js?v=5.3.10-matte1';
+import {hafizChibi} from './hafiz-chibi.js?v=5.3.27-curl-fix';
 import {identity} from './registry.js?v=4.7.0';
 export const classroomDemo={title:'Pagi di Kelas',environment:'classroom',teacher:'BU_RATNA_008',duration:6,
  crowd:{type:'students',count:30,seed:12345,students:['HAFIZ_001','RAKA_006','NAUFAL_007','NISA_011']}};
