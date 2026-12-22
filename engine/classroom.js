@@ -13,10 +13,10 @@ export function classroomPlan(q){
   if(c[key]!==undefined&&c[key]!==val)throw Error('Unsupported crowd '+key);
  const ids=c.students??students.slice(0,Math.min(4,n));
  if(!Array.isArray(ids)||!ids.includes('HAFIZ_001')||ids.length>n||new Set(ids).size!==ids.length||ids.some(id=>!students.includes(id))||!['BU_RATNA_008',undefined].includes(q.teacher))throw Error('Check student IDs, Hafiz and Bu Ratna');
- const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),width=cols*3.65+4,depth=rows*4.1,front=depth/2+3.35;
+ const cols=Math.ceil(Math.sqrt(n/2)),rows=Math.ceil(n/(cols*2)),width=cols*6.3+4,depth=rows*4.5,front=depth/2+3.35;
  const seats=Array.from({length:n},(_,i)=>{
-  const row=Math.floor(i/cols),col=i%cols,size=Math.min(n-row*cols,cols),u=col-(size-1)/2;
-  return {i,x:u*3.55+Math.sign(u)*.48,z:(rows-1-2*row)*2.05,row,col};
+  const row=Math.floor(i/(cols*2)),col=i%(cols*2),pair=Math.floor(col/2),center=(pair-(cols-1)/2)*6.3;
+  return {i,x:center+(col%2===0?-1.02:1.02),z:(rows-1-2*row)*2.25,row,col,pair,center};
  });
  const order=seats.slice().sort((a,b)=>a.row-b.row||Math.abs(a.x)-Math.abs(b.x));
  // Seat Hafiz in the back-left corner, as seen by students facing +Z.
@@ -151,18 +151,27 @@ export function makeClassroom(plan){
  for(const [y,color] of [[.18,0xce2028],[-.18,0xffffff]]){const m=new T.Mesh(new T.PlaneGeometry(1.08,.36),new T.MeshBasicMaterial({color}));m.position.y=y;flag.add(m)}
  board.add(flag);
  const wallMesh=new T.Mesh(new T.PlaneGeometry(w+1,6),new T.MeshStandardMaterial({color:wall}));wallMesh.rotation.y=PI;wallMesh.position.set(0,3,f);board.add(wallMesh);
- for(const {x,z} of seats){
-  soft(oak,x,1.04,z+.8,1.95,.124,1.03);soft(0x98603c,x,.812,z+1.19,1.79,.398,.076);
+ for(const {x,z,col,center,i} of seats){
+  if(col%2===0){
+   soft(oak,center,1.04,z+.8,4.02,.15,1.12);
+   soft(0x98603c,center,.812,z+1.23,3.84,.398,.09);
+   for(const j of [-1,1])for(const h of [-1,1])box(frame,center+j*1.82,.49,z+.81+h*.40,.085,.98,.085);
+   box(frame,center,.34,z+1.17,3.68,.08,.08);
+  }
   soft(teal,x,.494,z,.92,.126,.88);soft(teal,x,1.028,z-.421,.97,.63,.117);
   for(const j of [-1,1]){
-   for(const h of [-1,1])box(frame,x+j*.828,.49,z+.81+h*.354,.071,.98,.072);
    box(frame,x+j*.354,.519,z-.34,.07,1.04,.07);box(frame,x+j*.354,.25,z+.275,.07,.5,.07);
   }
-  soft(0xede3c8,x,1.129,z+.76,.761,.047,.536);soft(white,x,1.159,z+.76,.74,.024,.509);
-  box(0xb99e86,x,1.173,z+.76,.012,.008,.5);
-  if(stylized){for(const j of [-1,1])for(let k=0;k<4;k++)box(0xd4c6af,x+j*.18,1.174,z+.61+k*.09,.25,.002,.009);soft(0x3c7777,x-.65,1.13,z+.81,.035,.035,.36,0,.18,0);}
-  soft(0xe86137,x+.641,1.157,z+.808,.288,.112,.153);
-  part(null,'ball',0x996e51,x,.012,z+.32,1.01,.012,1.01)
+  const cover=[0x407c86,0xb95c47,0x5e8152,0xd3a346][i%4];
+  soft(cover,x,1.139,z+.76,.78,.045,.55);
+  soft(white,x,1.167,z+.76,.74,.022,.51);
+  box(0xb99e86,x,1.18,z+.76,.012,.008,.5);
+  for(const j of [-1,1])for(let k=0;k<4;k++)box(0xc4b9a7,x+j*.18,1.181,z+.61+k*.09,.25,.002,.009);
+  soft(0x3c7777,x-.51,1.15,z+.81,.035,.035,.36,0,.18,0);
+  if(i%3===0){part(null,'ball',0x79a8bc,x+.62,1.29,z+1.06,.11,.20,.11);part(null,'ball',0x31596b,x+.62,1.49,z+1.06,.08,.035,.08);}
+  else soft(cover,x+.62,1.18,z+.81,.32,.10,.18);
+  soft([0x37465c,0x78634f,0x536b62][i%3],x+.56,.31,z-.37,.37,.58,.43);
+  soft(0x56606b,x+.56,.23,z-.60,.28,.24,.08);
  }
  const fixed=parts.splice(0);
  for(const kind of (stylized?['box','ball','soft']:['box','ball'])){
@@ -244,9 +253,9 @@ export function makeClassroom(plan){
    const dist=Math.max(d*.45,w*.48,7)*fit;
    cam.position.set((q-.5)*1.4,4.6,Math.min(f-.8,dist+2));cam.lookAt(0,1.55,-d*.18)
   }else if(v==='students'){
-   cam.position.set(focus.x-1.45+q*.18,2.35,focus.z+1.85);cam.lookAt(focus.x,1.65,focus.z)
+   cam.position.set(focus.x-1.65+q*.18,2.35,focus.z+1.85);cam.lookAt(focus.x,1.65,focus.z)
   }else if(v==='hafiz'){
-   cam.position.set(focus.x-1.35+q*.2,2.25,focus.z+1.65);cam.lookAt(focus.x,1.75,focus.z)
+   cam.position.set(focus.x-1.65+q*.2,2.25,focus.z+1.65);cam.lookAt(focus.x,1.75,focus.z)
   }else{
    cam.position.set(-4.2+q*.3,2.45,f-3.8);cam.lookAt(-1.65,2.05,f-1.55)
   }
