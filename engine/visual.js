@@ -75,7 +75,7 @@ const fragmentShader=`
 varying vec2 uv0;
 uniform sampler2D src,depthMap;
 uniform vec2 pixel,clipRange;
-uniform float focus,proj;
+uniform float focus,proj,aperture;
 float dist(vec2 uv){
  float z=texture2D(depthMap,uv).r;
  return clipRange.x*clipRange.y/(clipRange.y-z*(clipRange.y-clipRange.x));
@@ -83,7 +83,8 @@ float dist(vec2 uv){
 void main(){
  float z=dist(uv0);
  float radius=clamp(.22*proj/z,3.,25.);
- float blur=focus>0.?smoothstep(.12,.52,1.-focus/z)*min(6.,.006/pixel.y):0.;
+ float coc=abs(1.-focus/z);
+ float blur=focus>0.?min(14.,aperture*min(10.,.013/min(pixel.x,pixel.y))*smoothstep(.145,.53,coc)):0.;
  vec3 center=texture2D(src,uv0).rgb;
  vec3 col=center;
  float weight=1.,occ=0.;
@@ -97,14 +98,26 @@ void main(){
   float ao=smoothstep(bias,.045,a)*(1.-smoothstep(.12,.34,a));
   float bo=smoothstep(bias,.045,b)*(1.-smoothstep(.12,.34,b));
   occ+=max(ao,bo)*smoothstep(-.002,.026,a+b);
-  if(blur>.25){
-   vec2 st=uv0+dir*sqrt(fi/8.)*blur;
-   float w=smoothstep(.88,1.,dist(st)/z);
-   col+=texture2D(src,st).rgb*w;weight+=w;
+ }
+ // Paired disk samples stay on the same depth layer near silhouettes.
+ if(blur>.3){
+  for(int i=0;i<16;i++){
+   float fi=float(i)+.5;
+   vec2 delta=vec2(cos(fi*2.4),sin(fi*2.4))*pixel*sqrt(fi/16.)*blur;
+   vec2 a=uv0+delta,b=uv0-delta;
+   float za=dist(a),zb=dist(b);
+   float wa=1.-smoothstep(.08,.29,abs(1.-za/z));
+   float wb=1.-smoothstep(.08,.29,abs(1.-zb/z));
+   // A defocused silhouette can blend with its surroundings, but keep
+   // the sharp layer isolated to avoid leaking color across focused edges.
+   wa=max(wa,smoothstep(.18,.38,abs(1.-focus/za))*smoothstep(1.,5.,blur));
+   wb=max(wb,smoothstep(.18,.38,abs(1.-focus/zb))*smoothstep(1.,5.,blur));
+   col+=texture2D(src,a).rgb*wa+texture2D(src,b).rgb*wb;
+   weight+=wa+wb;
   }
  }
  col/=weight;
- col*=1.-min(.38,occ*.058);
+ col*=1.-min(.38,occ*.058/(1.+.35*blur));
  float l=dot(col,vec3(.2126,.7152,.0722));
  col=mix(vec3(l),col,.94);
  col+=vec3(.004,.008,.016)*exp(-4.*l);
@@ -130,7 +143,7 @@ export function createVisual(r,scene,camera,sun,select){
  sun.shadow.camera.left=sun.shadow.camera.bottom=-8;
  sun.shadow.camera.top=sun.shadow.camera.right=8;sun.shadow.camera.updateProjectionMatrix();
  const size=new T.Vector2(),post=new T.Scene(),ortho=new T.Camera();
- const uniforms={src:{value:null},depthMap:{value:null},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()},focus:{value:0},proj:{value:0}};
+ const uniforms={src:{value:null},depthMap:{value:null},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()},aperture:{value:1},focus:{value:0},proj:{value:0}};
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,depthWrite:false,depthTest:false}));
  quad.frustumCulled=false;post.add(quad);
  let target=null;
@@ -146,7 +159,7 @@ export function createVisual(r,scene,camera,sun,select){
   edge.position.set(4,4,-5).applyQuaternion(camera.quaternion).add(at);
   bounce.position.set(-4,1,4).applyQuaternion(camera.quaternion).add(at);
  }
- function paint(point){
+ function paint(distance,aperture){
   if(!useFilm()){release();r.render(scene,camera);return}
   r.getDrawingBufferSize(size);
   if(!target||target.width!==size.x||target.height!==size.y){
@@ -156,7 +169,7 @@ export function createVisual(r,scene,camera,sun,select){
    uniforms.src.value=target.texture;uniforms.depthMap.value=depthTexture;
    uniforms.pixel.value.set(1/size.x,1/size.y);
   }
-  uniforms.focus.value=point?camera.position.distanceTo(new T.Vector3(...point)):0;
+  uniforms.focus.value=distance;uniforms.aperture.value=aperture;
   uniforms.proj.value=.5*size.y*camera.projectionMatrix.elements[5];
   uniforms.clipRange.value.set(camera.near,camera.far);
   try{
