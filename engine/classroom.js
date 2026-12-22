@@ -81,6 +81,24 @@ export function makeClassroom(plan){
    box(white,x-s*.186,1.694,z,.36,.1,3.13);
   }
  }
+ // Layered architectural trim, batched with the existing static room.
+ if(new URLSearchParams(location.search).get('architecture')!=='off'){
+  const trim=0xc5d5c6,base=0x597f78;
+  box(base,0,.13,rear+.18,w,.23,.13);
+  box(trim,0,1.47,rear+.17,w,.12,.16);
+  for(const sign of [-1,1]){
+   const x=sign*w/2;
+   box(base,x-sign*.19,.13,1,.16,.23,f-rear+1);
+   box(trim,x-sign*.19,1.47,1,.17,.12,f-rear+1);
+   for(let z=rear+2;z<f-1;z+=3.5){
+    for(const edge of [-1,1])box(0x376c70,x-sign*.23,3.37,z+edge*1.49,.22,3.48,.13);
+    for(const y of [1.7,3.37,5.04])box(0x477c80,x-sign*.24,y,z,.24,.105,3.12);
+    box(0x477c80,x-sign*.24,3.37,z,.24,3.35,.10);
+    box(0xe5d0ae,x-sign*.30,1.61,z,.54,.15,3.28);
+   }
+  }
+  for(let z=rear+.6,row=0;z<f;z+=1.2,row++)for(let x=-w/2+(row%2)*.9;x<w/2;x+=1.8)box(0xc79b70,x,.002,z,.012,.006,1.18);
+ }
  // Rear bulletin board, pinned notes and bookcase.
  box(0x83533d,0,3.38,rear+.14,5.64,2.28,.11);
  box(0x539291,0,3.38,rear+.21,5.43,2.09,.08);
