@@ -16,7 +16,7 @@ import {makeBeat,detectBeat,wav} from './engine/rhythm.js?v=1';
 import {danceProject,sunset} from './engine/dance-stage.js?v=1';
 import {registry} from './engine/registry.js?v=4.7.0';
 let stage52=null;
-import {classroomDemo,classroomPlan,makeClassroom} from './engine/classroom.js?v=5.3.27-curl-fix';
+import {classroomDemo,classroomPlan,makeClassroom} from './engine/classroom.js?v=5.3.28-black-hair';
 let classroom=null;
 import {renderLook,validateLook} from './engine/looks.js?v=528';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -26,9 +26,9 @@ import {buildObjects,disposeObjects} from './engine/geometry-builder.js?v=5.3.11
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.6';
 import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=4.7.0';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
-import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.27-curl-fix';
+import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.28-black-hair';
 import {compileStory,compileLocations} from './engine/story.js?v=4.7.0';
-import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.27-curl-fix';
+import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.28-black-hair';
 
 import {checkRoster,identity} from './engine/registry.js?v=4.7.0';
 import {character} from './engine/character.js?v=4.7.0';
