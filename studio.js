@@ -4,7 +4,7 @@ import {daylight} from './engine/daylight.js?v=534';
 import {focusDepth,validateFocus} from './engine/focus.js?v=533';
 import {cameraDirector} from './engine/camera-director.js?v=532';
 const lens=cameraDirector();
-import {livingSets} from './engine/scenery.js?v=5.3.31-house-textures';
+import {livingSets} from './engine/scenery.js?v=5.3.32-house-details';
 let scenery;
 import {createVisual,polishObjects} from './engine/visual.js?v=536';
 import {prepareDirection,reviseCatch} from "./engine/direction.js?v=527";
