@@ -327,12 +327,13 @@ export function hafizChibi(outfit='default',c=null){
   root.traverse(o=>{
    if(!o.isMesh||!o.geometry?.attributes?.normal)return;
    for(let p=o;p&&p!==root;p=p.parent)if(p===features||!p.visible)return;
-   if(o.geometry===ball&&Math.min(o.scale.x,o.scale.y,o.scale.z)<.045)return;
+   if(o.geometry===ball&&Math.min(o.scale.x,o.scale.y,o.scale.z)<.045&&!/Hand$/.test(o.parent?.name||''))return;
    shells.push(o);
   });
   for(const o of shells){
    const hull=o.isSkinnedMesh?new T.SkinnedMesh(o.geometry,outlineMaterial):new T.Mesh(o.geometry,outlineMaterial);
    if(o.isSkinnedMesh){hull.bindMode=o.bindMode;hull.bind(o.skeleton,o.bindMatrix);hull.frustumCulled=false;}
+   if(!o.isSkinnedMesh&&o.geometry===ball&&/Hand$|Elbow$/.test(o.parent?.name||'')){hull.scale.set(1+.008/o.scale.x,1+.008/o.scale.y,1+.008/o.scale.z);}
    hull.name='toon-outline';hull.castShadow=false;hull.receiveShadow=false;o.add(hull);
   }
  }
