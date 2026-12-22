@@ -1,6 +1,6 @@
 // Project-time character performance and speaker cues. No wall-clock state.
 const actions=['dance','idle','walk','run','sitDown','sit','standUp','reach','pickUp','wave','talk'];
-const expressions=['neutral','surprised','happy','worried','sad'];
+const expressions=["happy","neutral","sad","excited","laugh","smirk","angry","sleepy","dizzy","annoyed","pout","furious","surprised","blush","shy","worried","content","panic","giggle","scold","love","confused","awkward","blank"];
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<=1000);
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const mix=(a,b,q)=>a+(b-a)*q;
