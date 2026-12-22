@@ -263,94 +263,53 @@ function build(style,z,large,night,low,frontage){
   label(x,3.22,d+1.02,3.4,.62,title,sub);
  }
  if(style==='house'){
-  // Open-front Indonesian family home, with connected interior and terrace.
-  box(0xd8d1bd,0,-.08,1,12,.18,9);
-  for(let x=-6;x<=6;x+=.65)box(0xb5b1a6,x,.015,1,.012,.012,9);
-  for(let d=-3.5;d<=5.5;d+=.65)box(0xb5b1a6,0,.016,d,12,.012,.012);
-  box(0xf2e5cf,0,1.75,-3.5,12,3.5,.18);
-  for(const x of [-6,6])box(0xf2e5cf,x,1.75,.5,.18,3.5,8);
-  // Partial partitions leave walkable doorways.
-  box(0xe9dfca,-1.8,1.75,-2.1,.16,3.5,2.8);
-  box(0xe9dfca,2.3,1.75,-2.2,.16,3.5,2.6);
-  for(const x of [-4,0,4])window(x,2.15,-3.36,1.65,1.2);
-  // Living room: upholstered sofa, coffee table, television cabinet and rug.
-  box(0x648c80,-3.9,.43,-1.5,2.8,.58,.95);
-  box(0x648c80,-3.9,1.0,-1.95,2.8,.85,.25);
-  for(const x of [-5.22,-2.58])box(0x52766b,x,.72,-1.5,.27,.65,.95);
-  for(let i=0;i<3;i++)box(0x87a99b,-4.77+i*.87,.78,-1.45,.78,.16,.75);
-  box(0xa97b50,-3.9,.54,.35,1.7,.12,.85);
-  for(const x of [-4.6,-3.2])for(const d of [.05,.65])box(0x80583b,x,.25,d,.10,.5,.10);
-  box(0xb68b62,-3.9,.025,.25,3.5,.035,2.6);
-  box(0x8e633f,-3.9,.39,2.15,2.3,.78,.55);
-  box(0x292e33,-3.9,1.25,2.15,1.8,1.03,.13);
-  box(0x475a63,-3.9,1.25,2.06,1.65,.88,.03);
-  // Bedroom and kitchen.
-  box(0x966b48,0,.35,-1.6,1.75,.7,2.6);
-  box(0xf3e9d7,0,.76,-1.6,1.65,.25,2.48);
-  box(0x7095a3,0,.91,-.95,1.65,.12,1.25);
-  box(0xfff5de,0,.96,-2.48,1.2,.22,.46);
-  box(0x976e48,4.25,.55,-2.55,2.9,1.1,.85);
-  box(0xc8c5b9,4.25,1.13,-2.55,3,.12,.92);
-  box(0x555f62,3.55,1.23,-2.55,.72,.13,.53);
-  for(const x of [3.35,3.75])part('disc',0x26292b,x,1.32,-2.55,.25,.05,.25);
-  pot(0xb8bcb9,3.35,1.49,-2.55,.32,.30,.32);
-  box(0xdddcd4,5.25,1.1,-1.1,.85,2.2,.8);
-  box(0x777f80,5.25,1.5,-.68,.05,.42,.06);
-  // Everyday household details, modeled as separate physical components.
-  // TV remote, buttons, cabinet doors and handles.
-  box(0x303238,-3.55,.63,.35,.13,.045,.30);
-  for(let i=0;i<5;i++)for(let j=0;j<2;j++)ball(0xbababa,-3.58+j*.055,.66,.25+i*.043,.027,.018,.027);
-  for(const x of [-4.45,-3.35]){
-   box(0xa77a51,x,.39,1.86,1.04,.63,.045);
-   box(0x554537,x,.48,1.82,.24,.035,.045);
+  const wall=0xf2e5cf,wood=0x976e48;
+  // Two floors with a central circulation corridor and door openings.
+  function roomWall(x,y,z,w,l){box(wall,x,y+1.55,z,w,3.1,l);}
+  function doorWall(x,y,z,w){const gap=1.15,side=(w-gap)/2;for(const sign of [-1,1])roomWall(x+sign*(gap+side)/2,y,z,side,.15);box(wall,x,y+2.75,z,gap,.7,.15);for(const sign of [-1,1])box(wood,x+sign*.59,y+1.15,z,.10,2.3,.22);box(wood,x,y+2.3,z,1.28,.10,.22);}
+  function bed(x,y,z,color){box(wood,x,y+.32,z,1.7,.64,2.45);box(0xf3e9d7,x,y+.73,z,1.65,.23,2.4);box(color,x,y+.88,z+.35,1.65,.12,1.55);ball(0xfff5de,x,y+.94,z-.85,1.15,.23,.48);box(wood,x,y+.8,z-1.25,1.8,1.6,.14);}
+  function table(x,y,z,w,l){box(wood,x,y+.84,z,w,.13,l);for(const a of [-1,1])for(const b of [-1,1])box(wood,x+a*(w/2-.12),y+.4,z+b*(l/2-.12),.12,.8,.12);}
+  function bath(x,y,z){box(0xc8c5b9,x,y+.08,z,3.6,.12,3.2);pot(0xf8f5eb,x-.9,y+.32,z-.7,.55,.62,.58);ball(0xf8f5eb,x-.9,y+.66,z-.7,.62,.15,.72);box(0xf8f5eb,x-.9,y+.85,z-1.02,.56,.65,.24);box(0xf8f5eb,x+.9,y+.85,z-.9,.65,.2,.48);box(0xc4c9ca,x+.9,y+1.08,z-1.02,.05,.3,.05);box(0x91b7c0,x+1.5,y+1.55,z+.65,.05,2.4,1.3);}
+  for(const y of [0,3.35]){
+   if(y===0)box(0xd8d1bd,0,y-.09,-.5,12,.18,9);else{box(0xd8d1bd,-.95,y-.09,-.5,10.1,.18,9);box(0xd8d1bd,5.05,y-.09,-3.1,1.9,.18,3.8);}
+   for(let x=-6;x<=(y?4.1:6);x+=.65)box(0xb5b1a6,x,y+.012,-.5,.012,.012,9);
+   for(let d=-5;d<=4;d+=.65)box(0xb5b1a6,y?-.95:0,y+.013,d,y?10.1:12,.012,.012);
+   roomWall(0,y,-5,12,.18);
+   for(const x of [-6,6])roomWall(x,y,-.5,.18,9);
+   // Rear rooms and front rooms open onto a central hall.
+   for(const x of [-3.5,3.5])doorWall(x,y,-1.4,5);
+   roomWall(0,y,-3.2,.16,3.6);
+   roomWall(-1.15,y,1.3,.16,5.4);
+   doorWall(-3.6,y,1.4,4.8);
+   for(const x of [-3.5,3.5])window(x,y+2.1,-4.85,1.65,1.2);
   }
-  // Framed family-photo placeholder with illustrated silhouettes.
-  label(-4.85,2.55,-3.30,.65,.52,'KELUARGA','','#78624c');
-  box(0xf8f3df,-2.95,.55,-3.30,.16,.24,.06);
-  for(const x of [-2.99,-2.91])ball(0x414141,x,.55,-3.26,.025,.035,.012);
-  // Study desk, chair, books, school bag, wardrobe.
-  box(0xa97b50,.65,.83,.62,1.45,.11,.65);
-  for(const x of [.03,1.27])for(const d of [.37,.87])box(0x80583b,x,.41,d,.09,.82,.09);
-  box(0x80583b,1.08,.66,.62,.46,.23,.56);
-  box(0xc2a077,1.08,.66,.30,.43,.19,.04);
-  box(0x51473e,1.08,.66,.27,.14,.03,.04);
-  for(let i=0;i<4;i++)box([0x567e9c,0xb65c47,0x8c9c56,0xe4c37e][i],.25,.91+i*.065,.62,.39,.06,.28);
-  box(0x976e48,.65,.45,1.42,.49,.09,.48);
-  for(const x of [.45,.85])for(const d of [1.23,1.61])box(0x80583b,x,.21,d,.055,.42,.055);
-  box(0x976e48,.65,.76,1.65,.49,.56,.075);
-  ball(0x344c68,-.85,.32,1.35,.48,.64,.33);
-  box(0x405d7d,-.85,.26,1.53,.33,.29,.10);
-  box(0x976e48,1.67,1.15,-2.45,.75,2.3,.92);
-  for(const d of [-2.67,-2.23]){
-   box(0xb38b60,1.27,1.15,d,.045,2.14,.42);
-   box(0x4c4034,1.23,1.18,d,.055,.24,.04);
-  }
-  // Kitchen sink, faucet, rice cooker, gas cylinder and utensils.
-  box(0x9fa7a8,4.65,1.21,-2.55,.65,.06,.55);
-  box(0x56676a,4.65,1.25,-2.55,.52,.025,.40);
-  box(0xc4c9ca,4.65,1.42,-2.83,.055,.37,.055);
-  box(0xc4c9ca,4.65,1.59,-2.70,.055,.055,.29);
-  box(0xc4c9ca,4.65,1.54,-2.56,.055,.12,.055);
-  pot(0xf4eee2,5.22,1.39,-2.55,.48,.39,.48);
-  ball(0x626d70,5.22,1.61,-2.55,.49,.14,.49);
-  box(0x303b40,5.22,1.39,-2.29,.20,.11,.025);
-  ball(0x639c48,3.15,.35,-1.64,.46,.65,.46);
-  part('disc',0x639c48,3.15,.66,-1.64,.29,.12,.29);
-  box(0x7d8582,3.15,.76,-1.64,.12,.11,.12);
-  box(0x976e48,4.1,2.25,-3.20,2.4,.09,.43);
-  for(let i=0;i<6;i++)part('disc',0xece9df,3.25+i*.15,2.48,-3.18,.34,.035,.34,0,null,PI/2);
-  pot(0x777d76,5.55,.29,1.55,.43,.58,.43);
-  part('disc',0x535c57,5.55,.60,1.55,.47,.07,.47);
-  // Terrace with sandals, planters and address plaque.
-  box(0xc8b7a0,0,.07,5.1,12,.14,2.1);
-  for(const x of [-5.5,5.5]){box(0xd9c5a7,x,1.55,5.2,.22,3.1,.22);plant(x*.82,0,5.2,1.2,x);}
-  for(const x of [-.32,.32])ball(0x355a70,x,.08,4.65,.25,.12,.48);
-  label(4.3,2.75,-3.33,1.6,.48,'DAPUR');
-  label(0,2.75,-3.33,1.6,.48,'KAMAR HAFIZ');
-  label(-4,3.05,-3.33,2.4,.42,'RUMAH KELUARGA HAFIZ');
-  clock(-2.7,2.72,-3.30,.25);
-  // Roof over the rear portion only, to retain a clear interior camera view.
-  roof(0,3.85,-2.2,12.6,3.0);
+  // Ground floor: living room, dining room, kitchen, bathroom.
+  box(0x648c80,-4,.43,2.8,2.9,.6,.95);box(0x648c80,-4,1,3.25,2.9,.85,.25);
+  for(const x of [-5.35,-2.65])box(0x52766b,x,.7,2.8,.28,.65,.95);
+  table(-4,0,1.85,1.4,.65);box(0xb68b62,-4,.025,2.3,3.4,.035,2.7);
+  box(wood,-4,.39,.5,2.4,.78,.45);box(0x292e33,-4,1.27,.5,1.8,1,.12);
+  table(-3.5,0,-.35,2.1,.95);
+  for(const x of [-4.2,-2.8])for(const z of [-.98,.28]){box(wood,x,.45,z,.48,.1,.45);box(wood,x,.72,z+(z<0?-.2:.2),.48,.55,.08);}
+  box(wood,-3.5,.55,-4.25,3.6,1.1,.85);box(0xc8c5b9,-3.5,1.13,-4.25,3.7,.12,.92);
+  box(0x303238,-4.4,1.23,-4.25,.75,.12,.55);pot(0xb8bcb9,-4.4,1.48,-4.25,.36,.32,.36);
+  box(0xdddcd4,-1.5,1.1,-3.9,.85,2.2,.8);pot(0xf4eee2,-2.5,1.38,-4.25,.48,.39,.48);
+  bath(3.5,0,-3.25);
+  // Upper floor: three bedrooms and bathroom.
+  bed(-3.6,3.35,-3.4,0x7095a3);table(-4.8,3.35,-2.1,1.2,.55);
+  bed(-3.6,3.35,2.5,0x7095a3);table(-5.0,3.35,.6,1.25,.55);
+  bed(3.5,3.35,2.3,0xe3a0a7);table(4.8,3.35,.5,1.1,.55);
+  bath(3.5,3.35,-3.25);
+  // Stair flight and balcony. Separate upper slab opening is reserved at right.
+  for(let i=0;i<17;i++)box(wood,4.85,(i+1)*3.35/34,3.7-i*.27,1.25,(i+1)*3.35/17,.28);
+  box(0xc8b7a0,0,.07,4.7,12,.14,1.4);
+  box(0xc8b7a0,0,3.28,4.7,12,.14,1.4);
+  for(let i=-11;i<=11;i++)box(0x80583b,i*.5,3.85,5.3,.065,1,.065);
+  box(0x80583b,0,4.36,5.3,12,.09,.09);
+  for(const x of [-5.5,5.5])plant(x,0,4.7,1.1,x);
+  label(-3.5,2.75,-4.83,1.5,.42,'DAPUR');
+  label(-3.5,6.10,-4.83,2,.42,'KAMAR ORANG TUA');
+  label(-4,6.10,1.50,1.5,.42,'KAMAR HAFIZ');
+  roof(0,7.1,-2.4,12.6,5.4);
  }
  if(style==='village'){
   box(0x8e9290,0,.015,4.2,34,.07,4.8);
