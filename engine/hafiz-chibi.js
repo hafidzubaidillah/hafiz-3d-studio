@@ -323,6 +323,22 @@ export function hafizChibi(outfit='default',c=null){
   const sway=.013*sin(2.36*t-.44)+.065*head.rotation.z+.024*stride;
   tips.forEach(({g,spring},i)=>{g.rotation.z=spring*(sway+.008*sin(3*t+i));g.rotation.x=spring*(.011*cos(t*2.6)+.038*head.rotation.x);});
  }
+ // Matte character finish: preserve maps, colors and rig.
+ if(new URLSearchParams(location.search).get('matte')!=='off'){
+  const finished=new Set();
+  root.traverse(o=>{
+   if(!o.isMesh)return;
+   for(const m of (Array.isArray(o.material)?o.material:[o.material])){
+    if(!m?.isMeshStandardMaterial||finished.has(m))continue;
+    finished.add(m);
+    m.roughness=Math.max(m.roughness,.91);
+    m.metalness=0;
+    m.envMapIntensity=.18;
+    if(m.isMeshPhysicalMaterial){m.clearcoat=0;m.sheen=0;}
+    m.needsUpdate=true;
+   }
+  });
+ }
  // Soft cel shading: quantize direct diffuse lighting only, preserving original materials.
  if(new URLSearchParams(location.search).get('cel')!=='off'){
   const shaded=new Set();
