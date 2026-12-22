@@ -7,7 +7,7 @@ const themes={
  classroom:['kelas','classroom'],yard:['yard','schoolyard','lapangan','halaman'],
  street:['jalan','gerobak','street','park','taman','garden'],
  village:['village','desa','kampung','perumahan'],market:['market','pasar'],warung:['warung','toko','kelontong'],ricefield:['ricefield','sawah','pertanian'],
- kitchen:['rumah','home','kitchen','dapur'],bedroom:['bed','kamar','bedroom'],
+ house:['rumah','home','house'],kitchen:['kitchen','dapur'],bedroom:['bed','kamar','bedroom'],
  cafe:['cafe','kantin','canteen']
 };
 function theme(shot,project){
@@ -262,6 +262,51 @@ function build(style,z,large,night,low,frontage){
   }
   label(x,3.22,d+1.02,3.4,.62,title,sub);
  }
+ if(style==='house'){
+  // Open-front Indonesian family home, with connected interior and terrace.
+  box(0xd8d1bd,0,-.08,1,12,.18,9);
+  for(let x=-6;x<=6;x+=.65)box(0xb5b1a6,x,.015,1,.012,.012,9);
+  for(let d=-3.5;d<=5.5;d+=.65)box(0xb5b1a6,0,.016,d,12,.012,.012);
+  box(0xf2e5cf,0,1.75,-3.5,12,3.5,.18);
+  for(const x of [-6,6])box(0xf2e5cf,x,1.75,.5,.18,3.5,8);
+  // Partial partitions leave walkable doorways.
+  box(0xe9dfca,-1.8,1.75,-2.1,.16,3.5,2.8);
+  box(0xe9dfca,2.3,1.75,-2.2,.16,3.5,2.6);
+  for(const x of [-4,0,4])window(x,2.15,-3.36,1.65,1.2);
+  // Living room: upholstered sofa, coffee table, television cabinet and rug.
+  box(0x648c80,-3.9,.43,-1.5,2.8,.58,.95);
+  box(0x648c80,-3.9,1.0,-1.95,2.8,.85,.25);
+  for(const x of [-5.22,-2.58])box(0x52766b,x,.72,-1.5,.27,.65,.95);
+  for(let i=0;i<3;i++)box(0x87a99b,-4.77+i*.87,.78,-1.45,.78,.16,.75);
+  box(0xa97b50,-3.9,.54,.35,1.7,.12,.85);
+  for(const x of [-4.6,-3.2])for(const d of [.05,.65])box(0x80583b,x,.25,d,.10,.5,.10);
+  box(0xb68b62,-3.9,.025,.25,3.5,.035,2.6);
+  box(0x8e633f,-3.9,.39,2.15,2.3,.78,.55);
+  box(0x292e33,-3.9,1.25,2.15,1.8,1.03,.13);
+  box(0x475a63,-3.9,1.25,2.06,1.65,.88,.03);
+  // Bedroom and kitchen.
+  box(0x966b48,0,.35,-1.6,1.75,.7,2.6);
+  box(0xf3e9d7,0,.76,-1.6,1.65,.25,2.48);
+  box(0x7095a3,0,.91,-.95,1.65,.12,1.25);
+  box(0xfff5de,0,.96,-2.48,1.2,.22,.46);
+  box(0x976e48,4.25,.55,-2.55,2.9,1.1,.85);
+  box(0xc8c5b9,4.25,1.13,-2.55,3,.12,.92);
+  box(0x555f62,3.55,1.23,-2.55,.72,.13,.53);
+  for(const x of [3.35,3.75])part('disc',0x26292b,x,1.32,-2.55,.25,.05,.25);
+  pot(0xb8bcb9,3.35,1.49,-2.55,.32,.30,.32);
+  box(0xdddcd4,5.25,1.1,-1.1,.85,2.2,.8);
+  box(0x777f80,5.25,1.5,-.68,.05,.42,.06);
+  // Terrace with sandals, planters and address plaque.
+  box(0xc8b7a0,0,.07,5.1,12,.14,2.1);
+  for(const x of [-5.5,5.5]){box(0xd9c5a7,x,1.55,5.2,.22,3.1,.22);plant(x*.82,0,5.2,1.2,x);}
+  for(const x of [-.32,.32])ball(0x355a70,x,.08,4.65,.25,.12,.48);
+  label(4.3,2.75,-3.33,1.6,.48,'DAPUR');
+  label(0,2.75,-3.33,1.6,.48,'KAMAR HAFIZ');
+  label(-4,3.05,-3.33,2.4,.42,'RUMAH KELUARGA HAFIZ');
+  clock(-2.7,2.72,-3.30,.25);
+  // Roof over the rear portion only, to retain a clear interior camera view.
+  roof(0,3.85,-2.2,12.6,3.0);
+ }
  if(style==='village'){
   box(0x8e9290,0,.015,4.2,34,.07,4.8);
   for(let i=-2;i<=2;i++)house(i*4.7,-.2,12+i);
@@ -339,7 +384,7 @@ export function livingSets(scene,project,objects,plan){
   if(shot.scenery==='off'||!style||!enabled){if(current)current.root.visible=false;return}
   const wall=places.get(shot.location);
   const outside=['yard','street','village','market','warung','ricefield'].includes(style);
-  const z=plan?-plan.depth/2-1:outside?(style==='yard'?-6:-3.06):wall?.z??(style==='bedroom'?-3.9:-4.9);
+  const z=style==='house'?0:plan?-plan.depth/2-1:outside?(style==='yard'?-6:-3.06):wall?.z??(style==='bedroom'?-3.9:-4.9);
   const night=day==="night"||['moon','candle'].includes(shot.look||project.look)||shot.light==='off';
   const next=[style,shot.location,night,low].join(':');
   if(next!==key){
