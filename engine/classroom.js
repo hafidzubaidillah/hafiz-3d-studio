@@ -264,19 +264,19 @@ export function makeClassroom(plan){
   cam.fov=cam.aspect<1?58:44;cam.far=180;
   const fit=Math.max(1,1.69/cam.aspect);
   if(v==='wide'){
-   const x=-w/2+.65,z=f-.65,y=4.65;
-   const angle=PI*.5*q;
+   const x=-w/2+1.55,z=f-1.15,y=4.45;
+   const angle=PI*(.10+.23*q);
    cam.position.set(x,y,z);
    cam.lookAt(x+Math.sin(angle)*12,y-2.5,z-Math.cos(angle)*12);
-   cam.fov=cam.aspect<1?76:65;
+   cam.fov=cam.aspect<1?70:58;
   }else if(v==='students'){
-   cam.position.set(focus.x-1.65+q*.18,2.35,focus.z+1.85);cam.lookAt(focus.x,1.9,focus.z);cam.fov=58
+   cam.position.set(focus.x-2.05+q*.18,2.55,focus.z+2.45);cam.lookAt(focus.x,1.72,focus.z);cam.fov=56
   }else if(v==='hafiz'){
-   cam.position.set(focus.x-1.65+q*.2,2.25,focus.z+1.65);cam.lookAt(focus.x,1.9,focus.z);cam.fov=58
+   cam.position.set(focus.x-2.05+q*.2,2.55,focus.z+2.45);cam.lookAt(focus.x,1.9,focus.z);cam.fov=58
   }else{
-   cam.position.set(-.2+q*.2,2.5,f-4.7);cam.lookAt(-2,2.05,f-1.6);cam.fov=48
+   cam.position.set(-.2+q*.2,2.5,f-4.7);cam.lookAt(-2,1.65,f-1.6);cam.fov=54
   }
-  board.visible=v==='teacher';cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  board.visible=true;cam.updateProjectionMatrix();cam.updateMatrixWorld();
   frustum.setFromProjectionMatrix(mat.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   for(const b of dynamic)b.count=0;
   let visible=0;
