@@ -130,9 +130,9 @@ function build(style,z,large,night,low,frontage){
    for(let j=0;j<3;j++)ball(palette[(i+j+15)%5],x-.32+j*.29,.39+s*.29,front+.26,.138,.155,.129,0,
     (o,t)=>o.position.x+=.054*sin(t*2.5+i*.59+j*.22));
    if(i%4===0||Math.abs(i)===3&&yard){
-    const height=yard?2.99:2.5;
-    box(teak,x,height*.47,front,.18,height,.18);
-    for(let k=-1;k<=1;k++)ball([0x468958,0x639f48,0x85b94f][k+1],x+k*.56,height-.49*Math.abs(k),front,1.43,1.82,1.28,0,(o,t)=>{o.position.x+=.067*sin(t*1.52+i+k*.4)});
+    const height=yard?6.4:5.5;
+    box(teak,x,height*.5,front,.38,height,.38);
+    for(let k=-1;k<=1;k++)ball([0x468958,0x639f48,0x85b94f][k+1],x+k*.9,height-.7*Math.abs(k),front,2.55,3.1,2.3,0,(o,t)=>{o.position.x+=.067*sin(t*1.52+i+k*.4)});
    }
   }
   if(!low){
