@@ -328,9 +328,13 @@ export function hafizChibi(outfit='default',c=null){
     const previous=m.onBeforeCompile;
     m.onBeforeCompile=function(shader,renderer){
      previous.call(this,shader,renderer);
-     shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );','float dotNL = saturate( dot( geometryNormal, directLight.direction ) ); dotNL = mix(dotNL, 0.48 * smoothstep(0.12,0.30,dotNL) + 0.52 * smoothstep(0.48,0.68,dotNL),0.65);'));
+     const chunk=T.ShaderChunk.lights_physical_pars_fragment;
+     const pattern=/float\s+dotNL\s*=\s*saturate\s*\(\s*dot\s*\([^;]+?\)\s*\)\s*;/;
+     if(!pattern.test(chunk)){console.warn('HAFIZ cel: unsupported lighting shader');return;}
+     const celChunk=chunk.replace(pattern,match=>match+'\n dotNL = mix(dotNL, 0.25 * smoothstep(0.08,0.16,dotNL) + 0.75 * smoothstep(0.48,0.56,dotNL),0.95);');
+     shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_pars_fragment>',celChunk);
     };
-    m.customProgramCacheKey=()=> 'hafiz-soft-cel-v1';
+    m.customProgramCacheKey=()=> 'hafiz-soft-cel-v2';
     m.needsUpdate=true;
    }
   });
