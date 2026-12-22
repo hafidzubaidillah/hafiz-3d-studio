@@ -162,24 +162,25 @@ export function hafizChibi(outfit='default',c=null){
   const stroke=(col,w,draw)=>{ctx.beginPath();draw();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()};
   ctx.save();
   for(const sign of [-1,1]){
-   const x=256+sign*59,y=270,h=Math.max(2,35*blink*(shock?1.12:angry?.72:1));
-   const shape=()=>{ctx.moveTo(x-34,y+3);ctx.bezierCurveTo(x-31,y-h,x-8,y-h*1.2,x+12,y-h*.91);ctx.quadraticCurveTo(x+33,y-h*.65,x+33,y+7);ctx.quadraticCurveTo(x+9,y+h*.95,x-20,y+h*.65);ctx.quadraticCurveTo(x-31,y+h*.4,x-34,y+3);ctx.closePath()};
+   const x=256+sign*62,y=264,h=Math.max(2,40*blink*(shock?1.12:angry?.72:1));
+   const shape=()=>{ctx.moveTo(x-39,y+3);ctx.bezierCurveTo(x-35,y-h,x-8,y-h*1.2,x+12,y-h*.91);ctx.quadraticCurveTo(x+39,y-h*.65,x+39,y+7);ctx.quadraticCurveTo(x+9,y+h*.95,x-20,y+h*.65);ctx.quadraticCurveTo(x-35,y+h*.4,x-39,y+3);ctx.closePath()};
    if(n===8){stroke('#59352d',5,()=>{for(let i=0;i<=64;i++){const a=i/64*4*pi,r=25*(1-i/64);ctx[i?'lineTo':'moveTo'](x+r*cos(a),y+r*sin(a))}})}
    else if(closed||blink<.16){stroke('#39232b',7,()=>{ctx.moveTo(x-32,y);ctx.quadraticCurveTo(x,y+(smile?-24:17),x+32,y)});}
    else{
     ctx.beginPath();shape();ctx.fillStyle='#fffaf2';ctx.fill();ctx.save();ctx.clip();
     const px=x+8*Math.tanh(yaw*2),py=y+4*Math.tanh(pitch*2),g=ctx.createLinearGradient(0,py-29,0,py+29);g.addColorStop(0,'#34212b');g.addColorStop(.5,'#a65a28');g.addColorStop(1,'#ffd178');
-    if(n!==17){ellipse(px,py,shock?17:23,30,'#38232c');ellipse(px,py,shock?15:21,28,g);
-    ctx.save();ctx.beginPath();ctx.ellipse(px,py,shock?15:21,28,0,0,2*pi);ctx.clip();
+    if(n!==17){ellipse(px,py,shock?17:25,33,'#38232c');ellipse(px,py,shock?15:23,31,g);
+    ctx.save();ctx.beginPath();ctx.ellipse(px,py,shock?15:23,31,0,0,2*pi);ctx.clip();
     for(let k=0;k<24;k++){const a=k*pi/12,rx=shock?15:21;stroke(k%3===0?'rgba(255,224,139,.55)':'rgba(83,35,27,.38)',.65,()=>{ctx.moveTo(px+rx*.57*cos(a),py+16*sin(a));ctx.quadraticCurveTo(px+rx*.78*cos(a+.07),py+23*sin(a+.07),px+rx*.97*cos(a),py+27*sin(a))})}
-    const shade=ctx.createLinearGradient(0,py-28,0,py+10);shade.addColorStop(0,'rgba(36,19,32,.8)');shade.addColorStop(1,'rgba(36,19,32,0)');ellipse(px,py,shock?15:21,28,shade);ctx.restore();
-    ellipse(px,py-4,11,19,'#281923');ellipse(px-8,py-13,7,9,'#fffdf9');ellipse(px+8,py+12,4,5,'#fff4dc');ellipse(px+12,py+5,1.5,2,'#fff');
+    const shade=ctx.createLinearGradient(0,py-28,0,py+10);shade.addColorStop(0,'rgba(36,19,32,.8)');shade.addColorStop(1,'rgba(36,19,32,0)');ellipse(px,py,shock?15:23,31,shade);ctx.restore();
+    ellipse(px,py-4,12,21,'#281923');ellipse(px-9,py-15,8,10,'#fffdf9');ellipse(px+10,py+14,4,5,'#fff4dc');ellipse(px+12,py+5,1.5,2,'#fff');
     if(n===3||n===20){ctx.fillStyle=n===20?'#ed5575':'#fff7b0';ctx.font='bold 30px sans-serif';ctx.textAlign='center';ctx.fillText(n===20?'♥':'✦',px,py+10);}}
-    ctx.restore();stroke('#30202a',7,()=>{ctx.moveTo(x-36,y+3);ctx.bezierCurveTo(x-31,y-h,x-8,y-h*1.2,x+12,y-h*.91);ctx.quadraticCurveTo(x+33,y-h*.65,x+35,y+7)});
+    ctx.restore();stroke('#30202a',7,()=>{ctx.moveTo(x-36,y+3);ctx.bezierCurveTo(x-35,y-h,x-8,y-h*1.2,x+12,y-h*.91);ctx.quadraticCurveTo(x+39,y-h*.65,x+35,y+7)});
     for(let j=0;j<4;j++){const lx=x+sign*(28-j*6),ly=y-h*.55-j*3;ctx.beginPath();ctx.moveTo(lx-sign*3,ly+4);ctx.quadraticCurveTo(lx+sign*8,ly-2,lx+sign*(13-j),ly-10);ctx.quadraticCurveTo(lx+sign*4,ly+5,lx-sign*3,ly+4);ctx.fillStyle='#30202a';ctx.fill()}
     stroke('#a76660',1.6,()=>{ctx.moveTo(x-25,y-h-5);ctx.quadraticCurveTo(x,y-h-13,x+24,y-h-3)});
    }
-   stroke('#49303a',5,()=>{ctx.moveTo(x-27,218+(angry?-sign*12:sad?sign*10:0));ctx.quadraticCurveTo(x,shock?195:207,x+27,218+(angry?sign*12:sad?-sign*10:0))});
+   const by=shock?200:214,tilt=angry?sign*13:sad?-sign*11:0;
+   ctx.beginPath();ctx.moveTo(x-32,by-tilt);ctx.quadraticCurveTo(x-5,by-13,x+31,by+tilt);ctx.quadraticCurveTo(x+3,by-5,x-32,by-tilt+6);ctx.closePath();ctx.fillStyle='#38232a';ctx.fill();
    if([13,14,20,22].includes(n)){const bx=256+sign*85;const g=ctx.createRadialGradient(bx,316,1,bx,316,24);g.addColorStop(0,'rgba(225,77,99,.65)');g.addColorStop(1,'rgba(225,77,99,0)');ellipse(bx,316,24,13,g);for(let j=-1;j<=1;j++)stroke('#c86c73',2,()=>{ctx.moveTo(bx+j*6,313);ctx.lineTo(bx+j*6-2,320)})}
   }
   stroke('#9d5b48',3,()=>{ctx.moveTo(255,307);ctx.quadraticCurveTo(263,314,255,320)});
