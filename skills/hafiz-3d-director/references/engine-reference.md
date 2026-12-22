@@ -117,3 +117,100 @@ analysisVersion 5 adds `complete` and `processedUntil`. If `complete` is false o
 ### Audio V6 resume and quality flags
 `analysisVersion:6` can resume incomplete transcription from an imported V5/V6 checkpoint. `resumedFrom` indicates the previous completed boundary; `transcription.models` lists models used if mixed. `transcription.suspiciousRepetitions` lists repeated tokens to review, not proof of hallucinations. Use original script or reviewed wording for these passages; retain approximate timestamps and do not invent missing words.
 
+
+## Studio 5.3.4–5.3.6 visual controls
+
+# HAFIZ Studio 5.3.4 • Cahaya lingkungan
+
+Ekstrak paket Studio, buka render.html, lalu di tab Project masukkan Uji-Cahaya.zip tanpa mengekstraknya. Pilih Otomatis di Cahaya lingkungan dan Sinematik di Kualitas visual 3D. Geser waktu ke detik 1, 4, 7 dan 10 untuk melihat pagi, siang, sore dan malam. Untuk pembanding pada waktu yang sama, pilih Asli · V5.3.3. Kembalikan ke Otomatis setelah selesai.
+
+## Pengaturan ZIP
+
+Tambahkan "timeOfDay": "morning" pada tingkat utama project.json atau satu elemen shots. Gunakan morning, noon, sunset atau night. Nilai adegan mengalahkan nilai proyek. Contoh satu shot untuk proyek yang telah mendefinisikan lokasi kelas.
+
+```json
+{
+  "start": 0, "end": 3, "environment": "custom", "location": "kelas",
+  "timeOfDay": "sunset", "motion": "idle", "camera": "wide",
+  "eye": [0, 2.12, 5.85], "target": [0, 1.42, 0]
+}
+```
+
+Pilihan waktu manual berlaku untuk semua adegan biasa selama pengaturan itu dipilih. Pilihan tersebut tidak menulis ulang ZIP. Pengaturan cinematic.lighting, look khusus, lampu mati dan panggung tari khusus mempertahankan pencahayaan bawaan. Tanpa timeOfDay, Otomatis memilih siang untuk adegan biasa dan mempertahankan suasana kamar tidur bawaan. GLB mandiri memakai renderer terpisah.
+
+## Performa dan batas efek
+
+Mode Ringan menerapkan warna dan arah cahaya. Mode Sinematik juga menghaluskan bayangan dan memproyeksikan pola cahaya dari jendela bawaan kelas, dapur dan kantin jika Lingkungan hidup aktif. Proyeksi menggunakan kedalaman titik yang terlihat di layar. Pantulan memakai cahaya pengisi. Keduanya merupakan pendekatan waktu nyata dan tidak menghitung seluruh jalur pantulan atau penghalang. Jendela buatan pengguna di ZIP belum dikenali otomatis.
+
+
+# HAFIZ Studio 5.3.5 • Material dan tekstur
+
+Ekstrak paket Studio dan buka render.html. Di tab Project, pilih Uji-Material.zip tanpa mengekstrak ZIP kecilnya. Geser waktu ke detik 1 untuk tampilan kelas, detik 4 untuk detail meja, dan detik 7 untuk lantai. Matikan dan nyalakan Material dan tekstur untuk membandingkan gambar pada waktu yang sama. Pilihan ini juga berlaku saat merender.
+
+## Menentukan bahan dari ZIP
+
+Di project.json, tambahkan surface pada objek primitif di objects atau children. Contoh papan meja berikut menggunakan satuan ukuran adegan.
+
+```json
+{
+  "id": "papan_meja",
+  "type": "box",
+  "position": [0, 0.82, 1.8],
+  "size": [3.9, 0.17, 1.44],
+  "color": "#cb8146",
+  "surface": "wood"
+}
+```
+
+| Nilai surface | Hasil |
+|---|---|
+| wood | Serat kayu untuk meja atau kursi |
+| planks | Lantai kayu dengan sambungan papan |
+| plaster | Dinding berbutir halus |
+| tile | Ubin dengan garis nat |
+| fabric | Pola tenun halus |
+| ceramic | Permukaan keramik mengilap |
+| metal | Pantulan logam |
+| glass | Kaca transparan dengan tepi berkilau |
+| plain | Pertahankan tampilan lama untuk objek ini |
+
+Jika surface kosong atau tidak dikenali, Studio memperkirakan bahan dari ukuran, posisi lokal dan warna balok. Koreksi hasil yang kurang sesuai dengan menulis surface secara eksplisit untuk setiap benda. Nilai pada grup tidak diwariskan. Warna dasar tetap mengikuti color.
+
+## Batas versi ini
+
+Tekstur dibuat secara lokal dan dipakai ulang antarbenda. Pantulan memakai gambar lingkungan studio sintetis yang tetap. Objek bergerak di sekitar kaca atau logam tidak tercermin secara langsung. Kaca tidak membiaskan gambar dan tidak melempar bayangan pekat. Beberapa lapis kaca bisa tampak kurang akurat. Fitur ini berlaku untuk objek geometris dari ZIP. Karakter, GLB mandiri dan dekorasi otomatis terpisah tidak diubah. Jika perangkat terasa lambat, pilih kualitas Ringan atau nonaktifkan Material dan tekstur.
+
+
+# HAFIZ Studio 5.3.6 • Atmosfer
+
+Ekstrak paket Studio, buka render.html, lalu di tab Project masukkan Uji-Atmosfer.zip tanpa mengekstrak ZIP kecilnya. Pilih Atmosfer → Otomatis dan Kualitas visual 3D → Sinematik. Biarkan Lingkungan hidup aktif. Untuk membandingkan pada detik yang sama, pilih Atmosfer → Mati.
+
+| Detik uji | Nilai atmosphere | Efek |
+|---|---|---|
+| 1 | dust | Debu dan berkas cahaya di kelas |
+| 4 | fog | Kabut yang semakin pekat di kejauhan |
+| 7 | rain | Hujan miring dan langit mendung |
+| 10 | leaves | Daun berputar dan jatuh tertiup angin |
+
+## Untuk pembuat ZIP
+
+Dalam project.json, tulis properti atmosphere di tingkat proyek atau pada tiap elemen shots. Nilai per adegan lebih diutamakan. Contoh untuk lokasi yard yang sudah terdaftar di proyek.
+
+```json
+{
+  "start": 0, "end": 3, "environment": "custom",
+  "location": "yard", "motion": "idle", "camera": "wide",
+  "atmosphere": "rain", "timeOfDay": "noon",
+  "eye": [0, 2.2, 6.25], "target": [0, 1.5, 0]
+}
+```
+
+Pilih satu efek per adegan. Gunakan off untuk mematikan efek. Pada mode Otomatis, adegan tanpa arahan memakai debu dan sinar lembut jika ada jendela bawaan dengan pencahayaan pagi, siang, atau sore. Adegan lain tetap seperti sebelumnya. Pilihan manual di web berlaku lintas adegan dan tidak menulis ulang ZIP.
+
+## Batas efek
+
+- Dalam mode Ringan jumlah partikel berkurang. Berkas cahaya memerlukan mode Sinematik, jendela bawaan di kelas, kantin atau dapur dan cahaya siang hari. Lampu khusus atau cahaya malam tidak menghasilkan berkas tersebut.
+- Pada preset siang hari, hujan juga meredupkan cahaya dan mengubah warna langit. Pengaturan lampu khusus tetap diutamakan.
+- Gunakan hujan dan daun pada adegan luar ruangan. Partikel mengikuti waktu proyek dan memakai ketinggian tanah standar. Efek belum mendeteksi atap, benturan, genangan atau permukaan yang basah.
+- Pengaturan ini berlaku pada jalur render Studio, di luar mode GLB mandiri. Jika pemutaran lambat, gunakan mode Ringan atau matikan Atmosfer.
+
