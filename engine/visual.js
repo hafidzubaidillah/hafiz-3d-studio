@@ -174,5 +174,5 @@ export function createVisual(r,scene,camera,sun,select){
   finally{r.setRenderTarget(null)}
   r.render(post,ortho);
  }
- return {paint,light,release};
+ return {paint,light,release,useFilm};
 }
