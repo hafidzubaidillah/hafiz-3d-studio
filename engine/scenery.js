@@ -20,7 +20,7 @@ function theme(shot,project){
 // Only the active set is allocated. All movement follows the project playhead.
 function build(style,z,large,night,low,frontage){
  const root=new T.Group(),items={},jobs=[],temp=new T.Object3D();
- root.position.z=z;root.name='Studio scenery';
+ root.userData.panes=[];root.position.z=z;root.name='Studio scenery';
  function part(type,color,x,y,d,w,h,l,rz=0,motion=null,rx=0,ry=0){
   const list=items[type]??=[];list.push({color,x,y,d,w,h,l,rz,rx,ry,motion});
  }
@@ -58,6 +58,7 @@ function build(style,z,large,night,low,frontage){
   plant(x+.52,y+.05,d,.53,x);
  }
  function window(x,y,d,w,h){
+  root.userData.panes.push([x,y,w,h]);
   // Recessed view through the panes, with distant foliage and side drapes.
   box(steel,x,y,d,w+.14,h+.14,.078);
   box(night?0x24375e:0x8fcfee,x,y,d+.05,w,h,.045);
@@ -265,13 +266,13 @@ export function livingSets(scene,project,objects,plan){
  }
  let current,key;
  function dispose(){current?.dispose();current=null;key=null}
- return {dispose,frame(shot,t,enabled,low){
+ return {dispose,frame(shot,t,enabled,low,day){
   const style=plan?'classroom':theme(shot,project);
   if(shot.scenery==='off'||!style||!enabled){if(current)current.root.visible=false;return}
   const wall=places.get(shot.location);
   const outside=style==='yard'||style==='street';
   const z=plan?-plan.depth/2-1:outside?(style==='yard'?-6:-3.06):wall?.z??(style==='bedroom'?-3.9:-4.9);
-  const night=['moon','candle'].includes(shot.look||project.look)||shot.light==='off';
+  const night=day==="night"||['moon','candle'].includes(shot.look||project.look)||shot.light==='off';
   const next=[style,shot.location,night,low].join(':');
   if(next!==key){
    dispose();current=build(style,z,!!plan||z<-4.7,night,low,streets.has(shot.location));
