@@ -1,0 +1,200 @@
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const V=T.Vector3,up=new V(0,1,0);
+const {clamp,degToRad,radToDeg}=T.MathUtils;
+const ease=u=>u*u*(3-2*u);
+const angles=[[0,0],[0,.24],[.33,0],[-.33,0],[.52,.18],[-.52,.18],[0,.47],[.84,.14],[-.84,.14],[0,.72]];
+const sizes={close:1.41,medium:2.12,full:3.13};
+
+// Store world-space snapshots, never actor references, so seeking and export agree.
+function obstacles(root,ignore){
+ const list=[],m=new T.Matrix4(),box=new T.Box3();
+ function test(geometry,matrix){
+  if(!geometry.boundingBox)geometry.computeBoundingBox();
+  box.copy(geometry.boundingBox).applyMatrix4(matrix);
+  if(box.max.distanceToSquared(box.min)<.013)return;
+  list.push(box.clone());
+ }
+ function visit(o){
+  if(!o.visible||o===ignore)return;
+  if(o.isMesh&&!o.material?.transparent){
+   if(o.isInstancedMesh){
+    for(let i=0;i<o.count;i++){
+     o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);test(o.geometry,m);
+    }
+   }else test(o.geometry,o.matrixWorld);
+  }
+  for(const child of o.children)visit(child);
+ }
+ if(root?.visible){root.updateWorldMatrix(true,true);visit(root)}
+ return list;
+}
+function sampleFrame(camera,actors,objects,environment,target,id){
+ camera.updateMatrixWorld();
+ const faces=new Map();
+ for(const [name,a] of actors){
+  if(!a.root.visible||!a.joints.head)continue;
+  const head=a.joints.head,scale=head.getWorldScale(new V()).x;
+  if(scale<.03)continue;
+  const center=head.getWorldPosition(new V());
+  faces.set(name,{center,r:.755*scale,body:a.root.getWorldPosition(new V())});
+ }
+ let object=null,prop;
+ if(id?.startsWith('object:')){
+  object=objects.getObjectByName(id.slice(7));
+  if(object){
+   for(let n=object;n;n=n.parent)if(!n.visible)return null;
+   object.updateWorldMatrix(true,true);
+   const bounds=new T.Box3().setFromObject(object);
+   if(!bounds.isEmpty())prop={center:bounds.getCenter(new V()),r:bounds.getSize(new V()).max(new V()).length()*.39};
+  }
+  if(!prop||prop.r<.005)return null;
+ }
+ if(!prop&&!faces.size)return null;
+ const eye=camera.position.clone(),forward=camera.getWorldDirection(new V());
+ return {eye,forward,fov:camera.fov,aspect:camera.aspect,faces,prop,
+   target:target?new V(...target):null,boxes:[...obstacles(objects,object),...obstacles(environment,object)]};
+}
+function choose(samples,requested,shot){
+ if(requested)return requested;
+ const middle=samples[Math.floor(samples.length/2)];
+ if(!middle.target)return 'hafiz';
+ let best=1.15,found;
+ for(const [name,f] of middle.faces){
+  const offset=middle.target.clone().sub(f.center);
+  // Prefer faces and upper torsos. Leave inserts and establishing shots alone.
+  offset.y+=.42*f.r;
+  const error=offset.length()/f.r;
+  if(error<best){found=name;best=error}
+ }
+ return found;
+}
+function obstruction(f,id,subject,eye){
+ const side=new V().crossVectors(f.forward,up).normalize(),ray=new T.Ray(),hit=new V();
+ let penalty=0;
+ for(const dx of [0,-.44,.44]){
+  const point=subject.center.clone().addScaledVector(side,subject.r*dx);
+  const distance=eye.distanceTo(point)-subject.r*.64;
+  ray.set(eye,point.clone().sub(eye).normalize());
+  let blocked=false;
+  for(const other of f.faces.values()){
+   if(other===subject)continue;
+   if(ray.intersectSphere(new T.Sphere(other.center,other.r),hit)&&eye.distanceTo(hit)<distance){blocked=true;break}
+   const torso=new T.Box3().setFromPoints([other.body,other.center]).expandByScalar(other.r*.53);
+   if(ray.intersectBox(torso,hit)&&eye.distanceTo(hit)<distance){blocked=true;break}
+  }
+  if(!blocked)for(const b of f.boxes){
+   if(b.containsPoint(eye)||ray.intersectBox(b,hit)&&eye.distanceTo(hit)<distance){blocked=true;break}
+  }
+  if(blocked)penalty+=dx===0?4:1;
+ }
+ return penalty;
+}
+function pose(f,subject,c,u,yaw,pitch){
+ const {center,r}=subject;
+ const explicit=!!c.subject,prop=!!f.prop;
+ let target=f.target?.clone()??center.clone().addScaledVector(up,-.72*r);
+ const offset=f.eye.clone().sub(target);
+ if(explicit){
+  target.copy(center);
+  if(!prop)target.y-=r*({close:.17,medium:.54,full:.94}[c.size]??.54);
+ }else{
+  // Preserve the authored composition except when the face touches an edge.
+  const right=new V().crossVectors(f.forward,up).normalize();
+  const vertical=new V().crossVectors(right,f.forward);
+  const span=Math.max(.01,offset.length()*Math.tan(degToRad(f.fov/2)));
+  const diff=center.clone().sub(target);
+  const x=diff.dot(right),y=diff.dot(vertical);
+  const room=Math.max(0,span*f.aspect*.82-r);
+  target.addScaledVector(right,x-clamp(x,-room,room));
+  target.addScaledVector(vertical,y-clamp(y,Math.min(0,r-span*.51),Math.max(0,span*.84-r)));
+ }
+ if(subject.lead)target.add(subject.lead);
+ const motion=c.move??(c.camera?.length>1?'hold':'push');
+ const q=ease(u);
+ const fov=explicit&&Object.hasOwn(sizes,c.size)?35:f.fov;
+ let distance=offset.length();
+ if(explicit&&Object.hasOwn(sizes,c.size)){
+  const half=prop?Math.max(1.32,sizes[c.size]*.77):sizes[c.size];
+  distance=r*Math.max(half,(prop?half:1.23)/f.aspect)/Math.tan(degToRad(fov/2));
+ }
+ if(subject.lead)distance*=1+.88*subject.lead.length()/r;
+ if(motion==='push')distance*=1-.065*q;
+ if(motion==='pull')distance*=1+.105*q;
+ if(motion==='arc')yaw+=.32*(q-.5);
+ // Ensure space for the subject even when the original lens was too tight.
+ distance=Math.max(distance,r*1.18/Math.sin(Math.atan(Math.tan(degToRad(fov/2))*Math.min(1,f.aspect))));
+ const spherical=new T.Spherical().setFromVector3(offset);
+ spherical.radius=distance;spherical.theta+=yaw;
+ spherical.phi=clamp(spherical.phi-pitch,.085,Math.PI-.085);
+ const eye=target.clone().add(new V().setFromSpherical(spherical));
+ return {eye,target,fov};
+}
+function plan(frames,shot){
+ if(!frames.length||frames.some(f=>!f))return;
+ const c=shot.cinematic??{},id=choose(frames,c.subject,shot);
+ if(!id)return;
+ const subjects=frames.map(f=>f.prop??f.faces.get(id));
+ if(subjects.some(s=>!s))return;
+ // Leave room in front of a walking subject, based on a centered time window.
+ if(c.subject&&!frames[0].prop){
+  const last=frames.length-1,dt=(shot.end-shot.start)/last;
+  subjects.forEach((s,i)=>{
+   const a=Math.max(0,i-2),b=Math.min(last,i+2);
+   const right=new V().crossVectors(frames[i].forward,up).normalize();
+   const speed=subjects[b].body.clone().sub(subjects[a].body).dot(right)/((b-a)*dt);
+   s.lead=right.multiplyScalar(.19*s.r*Math.tanh(speed));
+  });
+ }
+ // A single angle per shot avoids switching sides when a blocker moves.
+ let best=Infinity,winner;
+ for(const [yaw,pitch] of angles){
+  let cost=.45*Math.abs(yaw)+.65*pitch;
+  const path=[];
+  for(let i=0;i<frames.length;i++){
+   const f=frames[i],s=subjects[i],v=pose(f,s,c,i/(frames.length-1),yaw,pitch);
+   cost+=obstruction(f,id,s,v.eye);
+   path.push(v);
+   if(cost>=best)break;
+  }
+  if(cost<best){best=cost;winner=path}
+  if(!cost||c.avoid===false)break;
+ }
+ const curve=field=>new T.CatmullRomCurve3(winner.map(k=>k[field]),false,'catmullrom',.5);
+ return {eye:curve('eye'),target:curve('target'),frames:winner};
+}
+
+export function cameraDirector(){
+ let cache=new WeakMap(),collect=null;
+ function reset(){cache=new WeakMap()}
+ function prepare(shot,cam,renderSample){
+  if(collect||cache.has(shot))return;
+  const c=shot.cinematic??{};
+  // Locked shots, authored linear pans and deliberate vibration keep their timing.
+  if(c.locked||(!c.subject&&(c.camera?.length>2||c.easing==='linear'||shot.hideCharacter||shot.environment==='bedroom')))return;
+  const duration=shot.end-shot.start;
+  const count=clamp(Math.ceil(duration*3),6,18);
+  collect=[];
+  try{
+   for(let i=0;i<=count;i++)renderSample(shot.start+duration*(i===count ? .999999 : i/count));
+   cache.set(shot,plan(collect,shot)??null);
+  }finally{collect=null}
+ }
+ function capture(cam,actors,root,extras,target,shot){
+  if(!collect)return false;
+  const id=typeof shot.cinematic?.subject==='string'?shot.cinematic.subject:null;
+  collect.push(sampleFrame(cam,actors,root,extras,target,id));
+  return true;
+ }
+ function apply(shot,t,cam){
+  const path=cache.get(shot);
+  if(!path)return null;
+  const u=clamp((t-shot.start)/(shot.end-shot.start),0,1);
+  const raw=u*(path.frames.length-1),i=Math.min(Math.floor(raw),path.frames.length-2);
+  const at=path.target.getPoint(u);
+  path.eye.getPoint(u,cam.position);cam.lookAt(at);
+  cam.fov=T.MathUtils.lerp(path.frames[i].fov,path.frames[i+1].fov,raw-i);
+  cam.updateProjectionMatrix();
+  return at.toArray();
+ }
+ return {reset,prepare,capture,apply};
+}
