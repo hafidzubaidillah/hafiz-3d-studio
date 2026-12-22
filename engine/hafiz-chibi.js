@@ -433,8 +433,11 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
    oval(head,a,0,.65,-.193,.393,.079,.37);
   }
   if(cut==='curl'){
-   for(let i=-3;i<=3;i++)oval(head,i%2?h:'#773e27',i*.204,.491-.019*i*i,.469-.02*i*i,.195,.19+.025*cos(i*3),.19);
-   for(let i=-2;i<=2;i++)oval(head,h,i*.25,.702-.034*i*i,.155,.24,.189,.258);
+   // Continuous dark scalp cap under overlapping curls; keep the eyes uncovered.
+   const cap=mesh(head,new T.SphereGeometry(1,48,24,0,2*pi,0,1.48),h,0,.17,-.035);
+   cap.scale.set(.795,.605,.685);
+   for(let i=-3;i<=3;i++)oval(head,h,i*.185,.485-.017*i*i,.435-.019*i*i,.235,.205+.018*cos(i*3),.225);
+   for(let i=-2;i<=2;i++)oval(head,h,i*.225,.655-.029*i*i,.145,.265,.218,.285);
   }else if(cut==='spike'){
    // One continuous rounded crown, trimmed at the white sports band.
    const cap=mesh(head,new T.SphereGeometry(1,48,26,0,2*pi,0,1.63),h,0,.242,-.071);
@@ -473,8 +476,8 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
   for(let row=0;row<4;row++){
    const lat=.91-row*.403,n=[6,8,9,8][row];
    for(let j=0;j<n;j++){
-    const u=(j/(n-1)-.5)*2.86+.065*sin(j+row),r=.178+.026*cos(j*4+row);
-    oval(head,shade(h,[.82,1,1.16][(j+row)%3]),.705*sin(u)*cos(lat),.139+.534*sin(lat),-.172-.529*cos(u)*cos(lat),r,r*.99,r);
+    const u=(j/(n-1)-.5)*2.86+.065*sin(j+row),r=.225+.018*cos(j*4+row);
+    oval(head,shade(h,[.94,1,1.045][(j+row)%3]),.705*sin(u)*cos(lat),.139+.534*sin(lat),-.172-.529*cos(u)*cos(lat),r,r*.99,r);
    }
   }
  }else{
