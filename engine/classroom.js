@@ -19,6 +19,10 @@ export function classroomPlan(q){
   return {i,x:u*2.25+Math.sign(u)*.33,z:(rows-1-2*row)*1.28,row,col};
  });
  const order=seats.slice().sort((a,b)=>a.row-b.row||Math.abs(a.x)-Math.abs(b.x));
+ // Seat Hafiz in the back-left corner, as seen by students facing +Z.
+ const backLeft=seats.slice().sort((a,b)=>b.row-a.row||b.x-a.x)[0];
+ const hafizIndex=ids.indexOf('HAFIZ_001'),seatIndex=order.indexOf(backLeft);
+ [order[hafizIndex],order[seatIndex]]=[order[seatIndex],order[hafizIndex]];
  const cast=[{id:'guru',identity:'BU_RATNA_008'}],poses={guru:{position:[-2,0,front-1.6],yaw:PI-.47}},performance=[];
  ids.forEach((code,i)=>{
   const seat=order[i],id=identity(code).name.toLowerCase();seat.named=code;
