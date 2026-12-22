@@ -215,11 +215,15 @@ export function makeClassroom(plan){
   for(const sign of [-1,1]){
    ball(head,skin,.686*sign,-.124,0,.111,.145,.122);
    const eye=pivot(head,.266*sign,-.082,.56);eye.rotation.y=.36*sign;eyes.push(eye);
-   ball(eye,white,0,0,0,.157,.174,.051);
-   ball(eye,0x3d2123,-sign*.014,0,.036,.109,.149,.037);
-   ball(eye,0x211825,-sign*.014,.028,.058,.079,.099,.029,0,0,0,1);
-   ball(eye,0xffffff,-.047,.073,.087,.034,.034,.012);
-   ball(head,hair,.277*sign,.152,.553,.119,.022,.024,0,sign*.34,sign*.14,1);
+   const iris=[0x71432e,0x805333,0x4b3930,0x694e39,0x59402d][s.hair];
+   ball(eye,0x392a2c,0,.008,0,.178,.159,.052,0,0,sign*.09);
+   ball(eye,white,0,-.008,.019,.156,.136,.049,0,0,sign*.09);
+   ball(eye,iris,-sign*.014,-.004,.058,.101,.125,.035);
+   ball(eye,0x211825,-sign*.014,.012,.083,.061,.087,.022);
+   ball(eye,0xffffff,-.045,.055,.105,.033,.033,.011);
+   ball(eye,0xffe5bd,.035,-.057,.091,.018,.018,.009,0,0,0,1);
+   const brow=ball(head,hair,.277*sign,.151,.553,.143,.027,.025,0,sign*.34,sign*(s.job==='write'?.19:.07));
+   ball(head,0xc47e69,.43*sign,-.245,.475,.088,.033,.018,0,sign*.48,0,1);
    if(s.glasses){
     for(const dy of [-.183,.183])ball(eye,dark,0,dy,.114,.211,.019,.022);
     for(const dx of [-.199,.199])ball(eye,dark,dx,0,.114,.019,.189,.022)
@@ -246,14 +250,14 @@ export function makeClassroom(plan){
    ball(head,hair,side*.394,.413,.353,.327,.162,.259,0,0,-side*.39);
   }
   ball(head,skin,0,-.211,.59,.052,.041,.048,0,0,0,1);
-  ball(head,0x692932,0,-.307,.54,.089,.024,.024);
+  const mouth=ball(head,0x692932,0,-.307,.54,.089,.024,.024);
   const book=pivot(body,0,.66,.684);
   if(s.job==='read'){
    for(const sign of [-1,1])part(book,'box',teal,sign*.196,0,0,.396,.51,.051,-.29,-sign*.19,0)
   }
-  pupils.push({s,body,head,eyes,arms,book,parts:parts.splice(0),sphere:new T.Sphere(new T.Vector3(x,1.44,z),1.81)});
+  pupils.push({s,body,head,eyes,arms,book,mouth,parts:parts.splice(0),sphere:new T.Sphere(new T.Vector3(x,1.44,z),1.81)});
  }
- const dynamic=['ball','box','fine','low'].map(kind=>batch(kind,geometries[kind],Math.max(1,pupils.length*(kind==='box'?6:62))));
+ const dynamic=['ball','box','fine','low'].map(kind=>batch(kind,geometries[kind],Math.max(1,pupils.length*(kind==='box'?6:96))));
  const frustum=new T.Frustum(),mat=new T.Matrix4();
  function draw(t,shot,cam){
   const u=(t-shot.start)/(shot.end-shot.start),q=u*u*(3-2*u),v=shot.view;
@@ -273,7 +277,7 @@ export function makeClassroom(plan){
   frustum.setFromProjectionMatrix(mat.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   for(const b of dynamic)b.count=0;
   let visible=0;
-  for(const {s,body,head,eyes,arms,book,parts,sphere} of pupils){
+  for(const {s,body,head,eyes,arms,book,mouth,parts,sphere} of pupils){
    if(!frustum.intersectsSphere(sphere))continue;
    visible++;
    const distance=sphere.center.distanceTo(cam.position),lod=distance<9?0:distance<19?1:2;
@@ -285,6 +289,7 @@ export function makeClassroom(plan){
     const up=i&&s.job==='raise',arm=arms[i];
     arm.rotation.set(up?-.34:reading?-1.77:-1.52+(writing&&i?.056*sin(a*8):0),0,up?2.47+.15*sin(3*a):(i?-1:1)*(reading?.185:writing?.307+.115*sin(a*5):.042));
    }
+   mouth.scale.y=talk?.025+.035*Math.abs(sin(a*7)):.018+.007*sin(a*2);
    book.position.y=.693+.016*cos(a*2);body.updateMatrixWorld(true);
    for(const e of parts)if(lod<=e.lod)put(dynamic[e.type==='box'?1:lod===0?2:lod===2?3:0],e.o.matrixWorld,e.color);
   }
