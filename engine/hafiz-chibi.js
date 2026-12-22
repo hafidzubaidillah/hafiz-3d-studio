@@ -317,6 +317,24 @@ export function hafizChibi(outfit='default',c=null){
   const sway=.013*sin(2.36*t-.44)+.065*head.rotation.z+.024*stride;
   tips.forEach(({g,spring},i)=>{g.rotation.z=spring*(sway+.008*sin(3*t+i));g.rotation.x=spring*(.011*cos(t*2.6)+.038*head.rotation.x);});
  }
+ // Soft cel shading: quantize direct diffuse lighting only, preserving original materials.
+ if(new URLSearchParams(location.search).get('cel')!=='off'){
+  const shaded=new Set();
+  root.traverse(o=>{
+   if(!o.isMesh)return;
+   for(const m of (Array.isArray(o.material)?o.material:[o.material])){
+    if(!m?.isMeshStandardMaterial||shaded.has(m))continue;
+    shaded.add(m);
+    const previous=m.onBeforeCompile;
+    m.onBeforeCompile=function(shader,renderer){
+     previous.call(this,shader,renderer);
+     shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );','float dotNL = saturate( dot( geometryNormal, directLight.direction ) ); dotNL = mix(dotNL, 0.48 * smoothstep(0.12,0.30,dotNL) + 0.52 * smoothstep(0.48,0.68,dotNL),0.65);'));
+    };
+    m.customProgramCacheKey=()=> 'hafiz-soft-cel-v1';
+    m.needsUpdate=true;
+   }
+  });
+ }
  // Full body outline, including skinned garments. Share geometry and skeleton.
  const outlineMaterial=new T.MeshBasicMaterial({color:0x30232b,side:T.BackSide});
  outlineMaterial.onBeforeCompile=shader=>{
