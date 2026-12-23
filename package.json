@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test tests/*.test.mjs audio-core.test.mjs audio-resilience.test.mjs audio-resilience-v6.test.mjs",
     "test:engine": "node --test tests/*.test.mjs",
-    "test:audio": "node --test audio-core.test.mjs audio-resilience.test.mjs audio-resilience-v6.test.mjs"
+    "test:audio": "node --test audio-core.test.mjs audio-resilience.test.mjs audio-resilience-v6.test.mjs",
+    "test:motion": "node tools/test-dance.mjs && node tools/test-locomotion.mjs && node tools/test-pivot-524.mjs && node tools/test-transition-525.mjs && node tools/test-turns-523.mjs"
   }
 }
