@@ -6,3 +6,9 @@
 - Retained Audio V6, shared audio core, resilience modules and tests.
 - Checked active HTML entry points, studio and V6 modules for legacy references.
 - Runtime regression tests and deployment verification pending.
+
+## 5.3.37 — Camera visibility correction
+
+- Occlusion samples now use each candidate eye-to-subject direction.
+- Reject undersampled camera paths before interpolation.
+- Browser rendering regression verification pending.

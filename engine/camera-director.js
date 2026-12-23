@@ -69,7 +69,8 @@ function choose(samples,requested,shot){
  return found;
 }
 function obstruction(f,id,subject,eye){
- const side=new V().crossVectors(f.forward,up).normalize(),ray=new T.Ray(),hit=new V();
+ const forward=subject.center.clone().sub(eye).normalize();
+ const side=new V().crossVectors(forward,up).normalize(),ray=new T.Ray(),hit=new V();
  let penalty=0;
  for(const [dx,dy] of [[0,0],[-.55,0],[.55,0],[0,.55],[0,-.55]]){
   const point=subject.center.clone().addScaledVector(side,subject.r*dx).addScaledVector(up,subject.r*dy);
@@ -130,7 +131,7 @@ function pose(f,subject,c,u,yaw,pitch){
  return {eye,target,fov};
 }
 function plan(frames,shot){
- if(!frames.length||frames.some(f=>!f))return;
+ if(frames.length<2||frames.some(f=>!f))return;
  const c=shot.cinematic??{},id=choose(frames,c.subject,shot);
  if(!id)return;
  const subjects=frames.map(f=>f.prop??f.faces.get(id));
