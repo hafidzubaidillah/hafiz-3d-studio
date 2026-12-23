@@ -2,7 +2,7 @@ import {atmosphere} from './engine/atmosphere.js?v=536';
 import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.34-text1';
 import {daylight} from './engine/daylight.js?v=534';
 import {focusDepth,validateFocus} from './engine/focus.js?v=533';
-import {cameraDirector} from './engine/camera-director.js?v=532';
+import {cameraDirector} from './engine/camera-director.js?v=5.3.36-camera1';
 const lens=cameraDirector();
 import {livingSets} from './engine/scenery.js?v=5.3.33-two-storey';
 let scenery;
