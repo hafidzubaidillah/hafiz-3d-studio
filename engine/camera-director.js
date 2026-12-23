@@ -2,7 +2,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 const V=T.Vector3,up=new V(0,1,0);
 const {clamp,degToRad,radToDeg}=T.MathUtils;
 const ease=u=>u*u*(3-2*u);
-const angles=[[0,0],[0,.24],[.33,0],[-.33,0],[.52,.18],[-.52,.18],[0,.47],[.84,.14],[-.84,.14],[0,.72]];
+const angles=[[0,0],[0,.24],[.33,0],[-.33,0],[.52,.18],[-.52,.18],[0,.47],[.84,.14],[-.84,.14],[0,.72],[1.15,.24],[-1.15,.24],[.65,.48],[-.65,.48]];
 const sizes={close:1.41,medium:2.12,full:3.13};
 
 // Store world-space snapshots, never actor references, so seeking and export agree.
@@ -71,8 +71,8 @@ function choose(samples,requested,shot){
 function obstruction(f,id,subject,eye){
  const side=new V().crossVectors(f.forward,up).normalize(),ray=new T.Ray(),hit=new V();
  let penalty=0;
- for(const dx of [0,-.44,.44]){
-  const point=subject.center.clone().addScaledVector(side,subject.r*dx);
+ for(const [dx,dy] of [[0,0],[-.55,0],[.55,0],[0,.55],[0,-.55]]){
+  const point=subject.center.clone().addScaledVector(side,subject.r*dx).addScaledVector(up,subject.r*dy);
   const distance=eye.distanceTo(point)-subject.r*.64;
   ray.set(eye,point.clone().sub(eye).normalize());
   let blocked=false;
@@ -85,7 +85,7 @@ function obstruction(f,id,subject,eye){
   if(!blocked)for(const b of f.boxes){
    if(b.containsPoint(eye)||ray.intersectBox(b,hit)&&eye.distanceTo(hit)<distance){blocked=true;break}
   }
-  if(blocked)penalty+=dx===0?4:1;
+  if(blocked)penalty+=dx===0&&dy===0?4:1;
  }
  return penalty;
 }
@@ -170,7 +170,7 @@ export function cameraDirector(){
   if(collect||cache.has(shot))return;
   const c=shot.cinematic??{};
   // Locked shots, authored linear pans and deliberate vibration keep their timing.
-  if(c.locked||(!c.subject&&(c.camera?.length>2||c.easing==='linear'||shot.hideCharacter||shot.environment==='bedroom')))return;
+  if(c.locked||c.avoid===false||(!c.subject&&(c.camera?.length>2||c.easing==='linear'||shot.hideCharacter||shot.environment==='bedroom')))return;
   const duration=shot.end-shot.start;
   const count=clamp(Math.ceil(duration*3),6,18);
   collect=[];
