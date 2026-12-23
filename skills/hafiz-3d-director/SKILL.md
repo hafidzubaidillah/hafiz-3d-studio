@@ -3,7 +3,7 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.8
+# HAFIZ 3D Director — v1.9
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
 
@@ -28,7 +28,7 @@ Before authoring JSON, read [engine-reference.md](references/engine-reference.md
 
 ## Living environments — required
 
-Read [living-environment.md](references/living-environment.md) before designing each location. Produce a six-layer set plan and independent background activity using supported cast, performance and object tracks. Preserve approved sets. Do not invent navigation, physics or crowd APIs. Apply the V1.8 architecture, NPC choreography, environmental cinematography, recursive object budget and evidence gates before packing. Report actual node count and test status. For regression use the same 15-second school scenario with a complete roof, clearly visible independent activities and a target of at most 650 nodes.
+Read [living-environment.md](references/living-environment.md) before designing each location. Produce a six-layer set plan and independent background activity using supported cast, performance and object tracks. Preserve approved sets. Do not invent navigation, physics or crowd APIs. Apply V1.9 architecture, NPC choreography, micro geometry, environmental typography, cinematic zoom and evidence gates before packing. Do not impose a 650-node target; respect verified engine limits and prioritize visible detail. Report actual node count, unsupported features and test status. For regression use the same 15-second school scenario with a complete roof, visible independent activities, functional details, readable supported signage and motivated zoom in/out.
 
 ## Two-stage production
 
