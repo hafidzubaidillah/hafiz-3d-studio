@@ -31,7 +31,7 @@ def duration(v):
 def objects(rows, ids):
     for item in rows:
         typ=item.get("type")
-        require(typ in {"group","box","sphere","cone","cylinder"}, "Unsupported object type")
+        require(typ in {"group","box","sphere","cone","cylinder","text"}, "Unsupported object type")
         ident=item.get("id")
         if ident is not None:
             require(isinstance(ident,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",ident) and ident not in ids, "Duplicate/invalid object ID")
@@ -39,6 +39,13 @@ def objects(rows, ids):
         for k in ("position","rotation"):
             if k in item: require(vector(item[k]), "Invalid object "+k)
         if typ=="group": objects(item.get("children",[]),ids)
+        elif typ=="text":
+            size=item.get("size")
+            require(vector(size,True) and .125<=size[0]/size[1]<=16, "Invalid label size")
+            label=item.get("text")
+            require(isinstance(label,str) and label.strip() and len(label.encode("utf-16-le"))//2<=160 and len(label.split("\n"))<=4, "Invalid label text")
+            for k in ("color","background"):
+                if k in item: require(isinstance(item[k],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",item[k]), "Invalid label color")
         else:
             require(vector(item.get("size"),True), "Object size must be positive XYZ")
             require(re.fullmatch(r"#[0-9a-fA-F]{6}",item.get("color","")), "Invalid object color")
