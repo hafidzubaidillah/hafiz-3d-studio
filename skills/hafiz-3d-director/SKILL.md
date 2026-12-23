@@ -3,7 +3,7 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.6
+# HAFIZ 3D Director — v1.7
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
 
@@ -25,6 +25,10 @@ Before authoring JSON, read [engine-reference.md](references/engine-reference.md
 - [ensemble.json](examples/ensemble.json): built-in cast, one location.
 - [story.json](examples/story.json): multiple locations, scene-local timing.
 - [custom.json](examples/custom.json): independent 3D objects and tracks.
+
+## Living environments — required
+
+Read [living-environment.md](references/living-environment.md) before designing each location. Produce a six-layer set plan and independent background activity using supported cast, performance and object tracks. Preserve approved sets. Do not invent navigation, physics or crowd APIs. Apply the environment quality gate before packing.
 
 ## Two-stage production
 
