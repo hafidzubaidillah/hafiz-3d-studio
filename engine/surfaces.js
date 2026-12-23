@@ -67,6 +67,7 @@ export function markSurfaces(group,items=[]){
  items.forEach((o,i)=>{
   const child=group.children[i];
   if(o.type==='group')markSurfaces(child,o.children);
+  else if(o.type==='text')child.userData.surface='plain';
   else child.userData.surface=types.includes(o.surface)?o.surface:infer(o);
  });
 }
