@@ -22,7 +22,7 @@ import {renderLook,validateLook} from './engine/looks.js?v=528';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {Muxer,ArrayBufferTarget} from 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm';
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
-import {buildObjects,disposeObjects} from './engine/geometry-builder.js?v=5.3.34-text1';
+import {buildObjects,disposeObjects,optimizeGeometry} from './engine/geometry-builder.js?v=5.3.35-geometry1';
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.6';
 import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=4.7.0';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
@@ -161,7 +161,7 @@ if(plan)q=plan.project;
 else if(q.crowd!==undefined)throw Error('Crowd requires classroom');
 
 validateLook(q);
-const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(compileStory(reviseCatch(q)))))));next.shots.forEach(validateFocus);validateDance(next);const planned=planMotion(next);next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);
+const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(compileStory(reviseCatch(q)))))));next.shots.forEach(validateFocus);validateDance(next);const planned=planMotion(next);next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);console.info('HAFIZ geometry',optimizeGeometry(objects));
 const candidate=new Map();let nextTracks,nextAttachments,nextLocations;const nextActor=next.universe?hafizChibi(next.outfit):character({articulated:next.motionRig==="articulated"});
 try{
   for(const style of next.cast??[]){const a=next.universe?hafizChibi(style.outfit,identity(style.identity)):character({...style,articulated:next.motionRig==="articulated"});candidate.set(style.id,{actor:a,reset:snapshotPose(a)})}
