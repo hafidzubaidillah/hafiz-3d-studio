@@ -24,5 +24,24 @@ function textMesh(o,s){
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
  const m=new T.Mesh(new T.PlaneGeometry(s[0],s[1]),new T.MeshBasicMaterial({map,transparent:!o.background,alphaTest:o.background?0:.1,side:T.FrontSide,toneMapped:false}));m.userData.labelTexture=map;return m;
 }
-export function buildObjects(items=[]){if(!Array.isArray(items))throw Error('objects must be array');const root=new T.Group();let count=0,labels=0;function add(o,parent,depth){if(!o||++count>1000||depth>12)throw Error('Object limit');let m;if(o.type==='group'){m=new T.Group();if(!Array.isArray(o.children))throw Error('Missing children');for(const c of o.children)add(c,m,depth+1)}else{const s=vec(o.size,[1,1,1]);if(s.some(x=>x<=0))throw Error('Invalid size');if(o.type==='text'){if(++labels>64)throw Error('Label limit');m=textMesh(o,s)}else{let g;switch(o.type){case 'box':{const stylized=new URLSearchParams(location.search).get('world')!=='off';const radius=Math.min(...s)*.12;g=stylized&&Math.min(...s)>=.08?roundedBox(s,radius):new T.BoxGeometry(...s);break;}case 'sphere':g=new T.SphereGeometry(.5,24,16);g.scale(...s);break;case 'cylinder':g=new T.CylinderGeometry(.5,.5,1,24);g.scale(...s);break;case 'cone':g=new T.ConeGeometry(.5,1,24);g.scale(...s);break;default:throw Error('Unknown object type: '+o.type)}if(o.color!==undefined&&!/^#[0-9a-f]{6}$/i.test(o.color))throw Error('Invalid color');m=new T.Mesh(g,new T.MeshStandardMaterial({color:o.color||'#aaaaaa',roughness:new URLSearchParams(location.search).get('world')==='off'?.7:.92}));m.castShadow=m.receiveShadow=true}}m.position.set(...vec(o.position,[0,0,0]));m.rotation.set(...vec(o.rotation,[0,0,0]));if(o.id!==undefined){if(typeof o.id!=='string'||! /^[a-zA-Z0-9_-]{1,80}$/.test(o.id))throw Error('Invalid object ID');m.name=o.id}parent.add(m)}try{for(const o of items)add(o,root,0);return root}catch(e){disposeObjects(root);throw e}}
-export function disposeObjects(root){root.traverse(o=>{o.userData?.labelTexture?.dispose();o.geometry?.dispose();o.material?.dispose()});root.removeFromParent()}
+export function buildObjects(items=[]){if(!Array.isArray(items))throw Error('objects must be array');const root=new T.Group();let count=0,labels=0;function add(o,parent,depth){if(!o||++count>2000||depth>12)throw Error('Object limit');let m;if(o.type==='group'){m=new T.Group();if(!Array.isArray(o.children))throw Error('Missing children');for(const c of o.children)add(c,m,depth+1)}else{const s=vec(o.size,[1,1,1]);if(s.some(x=>x<=0))throw Error('Invalid size');if(o.type==='text'){if(++labels>64)throw Error('Label limit');m=textMesh(o,s)}else{let g;switch(o.type){case 'box':{const stylized=new URLSearchParams(location.search).get('world')!=='off';const radius=Math.min(...s)*.12;g=stylized&&Math.min(...s)>=.08?roundedBox(s,radius):new T.BoxGeometry(...s);break;}case 'sphere':g=new T.SphereGeometry(.5,24,16);g.scale(...s);break;case 'cylinder':g=new T.CylinderGeometry(.5,.5,1,24);g.scale(...s);break;case 'cone':g=new T.ConeGeometry(.5,1,24);g.scale(...s);break;default:throw Error('Unknown object type: '+o.type)}if(o.color!==undefined&&!/^#[0-9a-f]{6}$/i.test(o.color))throw Error('Invalid color');m=new T.Mesh(g,new T.MeshStandardMaterial({color:o.color||'#aaaaaa',roughness:new URLSearchParams(location.search).get('world')==='off'?.7:.92}));m.castShadow=m.receiveShadow=true}}m.position.set(...vec(o.position,[0,0,0]));m.rotation.set(...vec(o.rotation,[0,0,0]));if(o.id!==undefined){if(typeof o.id!=='string'||! /^[a-zA-Z0-9_-]{1,80}$/.test(o.id))throw Error('Invalid object ID');m.name=o.id}parent.add(m)}try{for(const o of items)add(o,root,0);return root}catch(e){disposeObjects(root);throw e}}
+export function disposeObjects(root){const geometries=new Set();root.traverse(o=>{o.userData?.labelTexture?.dispose();if(o.geometry)geometries.add(o.geometry);o.material?.dispose()});for(const g of geometries)g.dispose();root.removeFromParent()}
+
+// Deduplicate only immutable, byte-identical finished geometry within one project.
+// Box UVs may be changed when surfaces are toggled, so exclude boxes for now.
+export function optimizeGeometry(root){
+ const buckets=new Map();let meshes=0,reused=0;
+ const arrays=g=>[g.index?.array,...Object.keys(g.attributes).sort().map(k=>g.attributes[k].array)].filter(Boolean);
+ const equal=(a,b)=>{const aa=arrays(a),bb=arrays(b);return aa.length===bb.length&&aa.every((v,i)=>v.length===bb[i].length&&v.every((n,j)=>n===bb[i][j]))};
+ root.traverse(o=>{
+  if(!o.isMesh||o.userData.labelTexture)return;
+  meshes++;const g=o.geometry;
+  if(!['SphereGeometry','CylinderGeometry','ConeGeometry'].includes(g.type))return;
+  const a=arrays(g);let hash=2166136261;
+  for(const v of a){const bytes=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);for(const b of bytes)hash=Math.imul(hash^b,16777619)}
+  const key=g.type+':'+hash;const list=buckets.get(key)||[];
+  const same=list.find(x=>equal(x,g));
+  if(same){o.geometry=same;g.dispose();reused++}else{list.push(g);buckets.set(key,list)}
+ });
+ return {meshes,reused};
+}
