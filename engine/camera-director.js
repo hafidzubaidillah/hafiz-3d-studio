@@ -2,7 +2,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 const V=T.Vector3,up=new V(0,1,0);
 const {clamp,degToRad,radToDeg}=T.MathUtils;
 const ease=u=>u*u*(3-2*u);
-const angles=[[0,0],[0,.24],[.33,0],[-.33,0],[.52,.18],[-.52,.18],[0,.47],[.84,.14],[-.84,.14],[0,.72],[1.15,.24],[-1.15,.24],[.65,.48],[-.65,.48]];
+const angles=[[0,0],[0,.24],[.33,0],[-.33,0],[.52,.18],[-.52,.18],[0,.47],[.84,.14],[-.84,.14],[0,.72],[1.15,.24],[-1.15,.24],[.65,.48],[-.65,.48],[1.55,.18],[-1.55,.18],[2.1,.25],[-2.1,.25]];
 const sizes={close:1.41,medium:2.12,full:3.13};
 
 // Store world-space snapshots, never actor references, so seeking and export agree.
@@ -36,7 +36,8 @@ function sampleFrame(camera,actors,objects,environment,target,id){
   const head=a.joints.head,scale=head.getWorldScale(new V()).x;
   if(scale<.03)continue;
   const center=head.getWorldPosition(new V());
-  faces.set(name,{center,r:.755*scale,body:a.root.getWorldPosition(new V())});
+  const bounds=new T.Box3().setFromObject(a.root);
+  faces.set(name,{center,r:.755*scale,body:a.root.getWorldPosition(new V()),bounds});
  }
  let object=null,prop;
  if(id?.startsWith('object:')){
@@ -45,7 +46,7 @@ function sampleFrame(camera,actors,objects,environment,target,id){
    for(let n=object;n;n=n.parent)if(!n.visible)return null;
    object.updateWorldMatrix(true,true);
    const bounds=new T.Box3().setFromObject(object);
-   if(!bounds.isEmpty())prop={center:bounds.getCenter(new V()),r:bounds.getSize(new V()).max(new V()).length()*.39};
+   if(!bounds.isEmpty())prop={center:bounds.getCenter(new V()),r:bounds.getSize(new V()).length()*.5,bounds};
   }
   if(!prop||prop.r<.005)return null;
  }
@@ -68,12 +69,13 @@ function choose(samples,requested,shot){
  }
  return found;
 }
-function obstruction(f,id,subject,eye){
+function obstruction(f,id,subject,eye,full){
  const forward=subject.center.clone().sub(eye).normalize();
  const side=new V().crossVectors(forward,up).normalize(),ray=new T.Ray(),hit=new V();
  let penalty=0;
- for(const [dx,dy] of [[0,0],[-.55,0],[.55,0],[0,.55],[0,-.55]]){
-  const point=subject.center.clone().addScaledVector(side,subject.r*dx).addScaledVector(up,subject.r*dy);
+ const points=[[0,0],[-.55,0],[.55,0],[0,.55],[0,-.55]].map(([dx,dy])=>({point:subject.center.clone().addScaledVector(side,subject.r*dx).addScaledVector(up,subject.r*dy),weight:dx===0&&dy===0?4:1}));
+ if(full&&subject.body)for(const q of [.25,.5,.75])points.push({point:subject.body.clone().lerp(subject.center,q),weight:2});
+ for(const {point,weight} of points){
   const distance=eye.distanceTo(point)-subject.r*.64;
   ray.set(eye,point.clone().sub(eye).normalize());
   let blocked=false;
@@ -86,7 +88,7 @@ function obstruction(f,id,subject,eye){
   if(!blocked)for(const b of f.boxes){
    if(b.containsPoint(eye)||ray.intersectBox(b,hit)&&eye.distanceTo(hit)<distance){blocked=true;break}
   }
-  if(blocked)penalty+=dx===0&&dy===0?4:1;
+  if(blocked)penalty+=weight;
  }
  return penalty;
 }
@@ -127,6 +129,12 @@ function pose(f,subject,c,u,yaw,pitch){
  const spherical=new T.Spherical().setFromVector3(offset);
  spherical.radius=distance;spherical.theta+=yaw;
  spherical.phi=clamp(spherical.phi-pitch,.085,Math.PI-.085);
+ if((c.size==='full'||prop)&&subject.bounds&&!subject.bounds.isEmpty()){
+  target.copy(subject.bounds.getCenter(new V()));
+  const radius=subject.bounds.getSize(new V()).length()*.5;
+  const halfAngle=Math.atan(Math.tan(degToRad(fov/2))*Math.min(1,f.aspect)*.84);
+  spherical.radius=Math.max(spherical.radius,radius/Math.sin(halfAngle));
+ }
  const eye=target.clone().add(new V().setFromSpherical(spherical));
  return {eye,target,fov};
 }
@@ -153,7 +161,7 @@ function plan(frames,shot){
   const path=[];
   for(let i=0;i<frames.length;i++){
    const f=frames[i],s=subjects[i],v=pose(f,s,c,i/(frames.length-1),yaw,pitch);
-   cost+=obstruction(f,id,s,v.eye);
+   cost+=obstruction(f,id,s,v.eye,c.size==='full');
    path.push(v);
    if(cost>=best)break;
   }

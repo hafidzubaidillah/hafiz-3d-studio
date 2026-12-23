@@ -12,3 +12,10 @@
 - Occlusion samples now use each candidate eye-to-subject direction.
 - Reject undersampled camera paths before interpolation.
 - Browser rendering regression verification pending.
+
+## 5.3.38 — Adaptive framing
+
+- Expanded camera candidates to 18.
+- Added torso visibility samples for full shots.
+- Fit full shots and object inserts using world bounds and conservative safe margin.
+- Visual regression pending.
