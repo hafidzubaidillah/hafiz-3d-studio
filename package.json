@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/project.test.mjs"
+    "test": "node --test",
+    "test:engine": "node --test tests/*.test.mjs",
+    "test:audio": "node --test audio-core.test.mjs audio-resilience.test.mjs audio-resilience-v6.test.mjs"
   }
 }
