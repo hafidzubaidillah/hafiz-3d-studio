@@ -63,3 +63,10 @@
 - Improve rear heel recovery during running.
 - Reduce excessive knee bending during stance.
 - Existing automated tests passed.
+
+## 5.3.41.5 - Actual Locomotion
+- Improve final grounded locomotion pose.
+- Reduce excessive pelvis lowering.
+- Increase rear heel recovery during running.
+- Update locomotion module cache version.
+- All existing automated tests passed.

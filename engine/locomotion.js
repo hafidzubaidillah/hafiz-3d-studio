@@ -114,10 +114,10 @@ export function stridePose(a,r,t){
  const center=sample(d),x=cos(center.yaw),z=sin(center.yaw);
  j.root.position.set(center.x,r.origin[1],center.z);
  j.root.rotation.set(0,center.yaw,0);
- let y=.006*(1-fade)-fade*(.04+.048*run+(.029+.028*run)*cos(2*PI*phase));
+ let y=.006*(1-fade)-fade*(.015+.020*run+(.012+.018*run)*cos(2*PI*phase));
  const feet=[-1,1].map((s,i)=>{
   const planted=i===k%2,world=planted?at(k):mix(at(k-1),at(k+1),ease(u));
-  const h=planted?0:fade*(.122+.114*run)*sin(PI*u)**2;
+  const h=planted?0:fade*(.09+.33*run)*sin(PI*Math.pow(u,1-.28*run))**2;
   const contact=l=>{const p=sample(l);return {x:p.x+s*.19*scale*cos(p.yaw),z:p.z-s*.19*scale*sin(p.yaw),yaw:p.yaw}};
   const A=contact(d>=total-1e-9?total:planted?at(k):at(k-1)),B=contact(d>=total-1e-9?total:planted?at(k):at(k+1)),q=planted?0:ease(u);
   const wx=mix(A.x,B.x,q),wz=mix(A.z,B.z,q),heading=A.yaw+atan2(sin(B.yaw-A.yaw),cos(B.yaw-A.yaw))*q;
