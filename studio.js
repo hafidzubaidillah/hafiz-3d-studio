@@ -2,7 +2,7 @@ import {atmosphere} from './engine/atmosphere.js?v=536';
 import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.34-text1';
 import {daylight} from './engine/daylight.js?v=534';
 import {focusDepth,validateFocus} from './engine/focus.js?v=533';
-import {cameraDirector} from './engine/camera-director.js?v=5.3.41.1-camera1';
+import {cameraDirector} from './engine/camera-director.js?v=5.3.41.2-camera1';
 const lens=cameraDirector();
 import {livingSets} from './engine/scenery.js?v=5.3.33-two-storey';
 let scenery;
@@ -24,7 +24,7 @@ import {Muxer,ArrayBufferTarget} from 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
 import {buildObjects,disposeObjects,optimizeGeometry} from './engine/geometry-builder.js?v=5.3.35-geometry1';
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.6';
-import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41.1';
+import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41.2';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
 import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.28-black-hair';
 import {compileStory,compileLocations} from './engine/story.js?v=4.7.0';
@@ -76,7 +76,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='Kamera 5.3.41.1';
+$('engineVersion').textContent='Kamera 5.3.41.2';
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){lens.reset();const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}

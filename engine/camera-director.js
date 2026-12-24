@@ -247,7 +247,7 @@ export function cameraDirector(){
   collect=[];
   try{
    for(let i=0;i<=count;i++)renderSample(shot.start+duration*(i===count ? .999999 : i/count));
-   cache.set(shot,plan(collect,shot)??null);
+   const path=plan(collect,shot);if(path)stabilizeHold(path,collect,shot);cache.set(shot,path??null);
   }finally{collect=null}
  }
  function capture(cam,actors,root,extras,target,shot){
@@ -282,7 +282,7 @@ export function cameraDirector(){
   path.eye.getPoint(u,cam.position);
   cam.fov=T.MathUtils.lerp(path.frames[i].fov,path.frames[i+1].fov,raw-i);
   // Recheck the actual rendered subject after interpolation, not just samples.
-  if(live?.shot===shot){
+  if(live?.shot===shot&&!path.stableHold){
    const offset=cam.position.clone().sub(at);
    if(offset.lengthSq()>1e-8){
     const spherical=new T.Spherical().setFromVector3(offset);
@@ -299,4 +299,32 @@ export function cameraDirector(){
   return at.toArray();
  }
  return {reset,prepare,capture,apply};
+}
+
+function stabilizeHold(path,frames,shot){
+ const c=shot.cinematic??{};
+ if(c.move!=="hold"||c.camera?.length>1)return;
+ const ids=path.ids??[path.id];
+ const bounds=new T.Box3();
+ for(const id of ids){
+  let origin=null;
+  for(const f of frames){
+   const s=f.props?.get(id)??f.faces.get(id)??f.prop;
+   if(!s)return;
+   const anchor=s.body??s.center;
+   if(!origin)origin=anchor.clone();
+   if(anchor.distanceTo(origin)>.025)return;
+   bounds.union(c.size==="full"?s.bounds:(s.skull??s.bounds));
+  }
+ }
+ if(bounds.isEmpty())return;
+ const target=bounds.getCenter(new V());
+ const mid=path.frames[Math.floor(path.frames.length/2)];
+ const spherical=new T.Spherical().setFromVector3(mid.eye.clone().sub(mid.target));
+ spherical.radius=Math.max(spherical.radius,fit(bounds,target,spherical,mid.fov,frames[0].aspect)*1.08);
+ const eye=target.clone().add(new V().setFromSpherical(spherical));
+ path.frames=path.frames.map(()=>({eye:eye.clone(),target:target.clone(),fov:mid.fov}));
+ path.eye=new T.CatmullRomCurve3(path.frames.map(k=>k.eye));
+ path.target=new T.CatmullRomCurve3(path.frames.map(k=>k.target));
+ path.stableHold=true;
 }

@@ -1,3 +1,9 @@
+## V5.3.41.2 - Camera Stabilization
+
+- Added stationary subject framing stabilization.
+- Prevented pose-driven camera jitter during hold shots.
+- Preserved authored camera movements.
+
 ## V5.3.41.1 - Character Unification
 
 - Removed legacy character model.
