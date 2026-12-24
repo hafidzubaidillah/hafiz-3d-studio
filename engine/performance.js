@@ -81,7 +81,7 @@ export function gaitTarget(distance,stride,side,lift){
  const stance=.62,span=stride*stance;
  if(phase<stance)return {z:span/2-phase*stride,y:0};
  const u=(phase-stance)/(1-stance);
- return {z:-span/2+span*smooth(u),y:lift*Math.sin(Math.PI*u)};
+ return {z:-span/2+span*smooth(u),y:lift*Math.pow(Math.sin(Math.PI*u),1.5)};
 }
 export function solveLegIK(z,down,l1,l2){
  const d=Math.max(Math.abs(l1-l2)+1e-6,Math.min(l1+l2-1e-6,Math.hypot(z,down)));
@@ -105,6 +105,11 @@ function plantedGait(a,c,t,v){
    const ik=solveLegIK(target.z,down,l1,l2);
    leg.rotation.x=mix(leg.rotation.x,ik.hip,weight);
    knee.rotation.x=mix(knee.rotation.x,ik.knee,weight);
+   const phase=((travel/stride+i*.5)%1+1)%1;
+   const swing=Math.cos(phase*Math.PI*2);
+   const arm=j[side+"Arm"],elbow=j[side+"Elbow"];
+   arm.rotation.x=mix(arm.rotation.x,swing*(run?.72:.43),weight);
+   elbow.rotation.x=mix(elbow.rotation.x,run?-.95-.25*swing:-.24-.12*swing,weight);
  }
 }
 // Stable personality profiles; no geometry or identity changes.

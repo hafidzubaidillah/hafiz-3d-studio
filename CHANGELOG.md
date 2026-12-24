@@ -51,3 +51,9 @@
 - Same 18 camera candidates and the same rule for which shots are corrected.
 - Added camera regression tests (needs `npm ci` for the pinned three.js dev dependency).
 - Motion tests run again in Node (canvas stub) and are now part of CI.
+
+## 5.3.41.3 - Natural Locomotion
+- Synchronize arm swings with grounded gait phase.
+- Improve elbow articulation during running.
+- Smooth foot swing trajectory.
+- All existing regression and motion tests passed.
