@@ -52,6 +52,9 @@ function armKey(style,key,s){
 const sides=['left','right'];
 export function dancePose(a,c,t){
  const j=a.joints,style=c.style??'mix',m=c.mirror?-1:1,rate=(c.bpm??120)/60;
+ // Clip placement belongs to the dance solver; validateDance fixes position and yaw.
+ j.root.position.set(...c.position);
+ j.root.rotation.set(0,c.yaw??0,0);
  const beat=((t-c.start-(c.offset??0))*rate%16+16)%16;
  const section=styleAt(style,beat),phase=TAU*beat;
  const fade=ease(Math.min((t-c.start)*rate,(c.end-t)*rate)/.52);

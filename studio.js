@@ -11,7 +11,7 @@ import {prepareDirection,reviseCatch} from "./engine/direction.js?v=527";
 let direct;
 import {planMotion,stridePose} from './engine/locomotion.js?v=5.3.41.5';
 let motionPlan=new Map();
-import {dancePose,validateDance} from './engine/dance.js?v=1';
+import {dancePose,validateDance} from './engine/dance.js?v=5.3.41.6';
 import {makeBeat,detectBeat,wav} from './engine/rhythm.js?v=1';
 import {danceProject,sunset} from './engine/dance-stage.js?v=1';
 import {registry} from './engine/registry.js?v=4.7.0';
@@ -26,7 +26,8 @@ import {buildObjects,disposeObjects,optimizeGeometry} from './engine/geometry-bu
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.6';
 import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41.5';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
-import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.41.5';
+import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.41.6';
+import {applyPoseFrame} from './engine/motion-pipeline.js?v=5.3.41.6';
 import {compileStory,compileLocations} from './engine/story.js?v=4.7.0';
 import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.28-black-hair';
 
@@ -76,7 +77,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='Kamera 5.3.41.5';
+$('engineVersion').textContent='Kamera 5.3.41.6';
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){lens.reset();const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
@@ -112,10 +113,7 @@ const distance=Math.max(.35/(2*Math.tan(35*Math.PI/360)*.78),.19/(2*Math.tan(35*
 cam.position.set(.012,.005,distance*(1-.035*u));cam.lookAt(0,0,0);
 r.setRenderTarget(null);r.clear();r.render(insert,cam);return true
 }
-function finishFrame(t){const shot=shotAt(p,t);poseSupporting(supporting,shot,t,level(t));const castActors=new Map([["hafiz",actor],...[...supporting].map(([id,e])=>[id,e.actor])]);applyPerformance(castActors,p.performance??[],t,p.duration);actor.secondary?.(t,p.performance?.find(k=>k.actor==="hafiz"&&k.start<=t&&t<k.end)?.action??shot.motion);for(const [id,{actor:a}] of supporting)if(a.root.visible)a.secondary?.(t,p.performance?.find(k=>k.actor===id&&k.start<=t&&t<k.end)?.action??shot.cast?.[id]?.motion);for(const clip of p.performance??[]){
- if(motionPlan.has(clip)&&t>=clip.start&&(t<clip.end||(t===p.duration&&clip.end===t)))stridePose(castActors.get(clip.actor),motionPlan.get(clip),t);
- if(clip.action==='dance'&&t>=clip.start&&(t<clip.end||(t===p.duration&&clip.end===t)))dancePose(castActors.get(clip.actor),clip,t);
-}
+function finishFrame(t){const shot=shotAt(p,t);poseSupporting(supporting,shot,t,level(t));const clips=p.performance??[];const castActors=new Map([["hafiz",actor],...[...supporting].map(([id,e])=>[id,e.actor])]);applyPoseFrame({actors:castActors,clips,motionPlan,t,duration:p.duration,fallbackAction:id=>id==="hafiz"?shot.motion:shot.cast?.[id]?.motion,applyPerformance,secondary:(id,a,info)=>(id==="hafiz"||a.root.visible)&&a.secondary?.(t,info.action),stridePose,dancePose});
 const cue=dialogueAt(p.dialogue??[],t,p.duration);if(p.dialogue?.length){for(const [id,a] of castActors){const active=id===cue?.actor;const mouthLevel=active?(buffer?level(t):.25+.65*Math.abs(Math.sin(t*13))):0;if(a.speak)a.speak(mouthLevel);else a.joints.mouth.scale.y=.025+.09*mouthLevel}}attachments.reset();applyTracks(tracks,t);const activeAttachments=attachments.apply(t);
 if(classroom){
  for(const [id,a] of castActors)if(id!=='guru'){for(const side of ['left','right']){a.joints[side+'Arm'].rotation.x=-1.36;a.joints[side+'Elbow'].rotation.x=-.52}}

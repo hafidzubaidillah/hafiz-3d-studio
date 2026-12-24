@@ -70,3 +70,10 @@
 - Increase rear heel recovery during running.
 - Update locomotion module cache version.
 - All existing automated tests passed.
+
+## 5.3.41.6 - Motion Pipeline Unification
+- Added explicit per-frame pose ownership for stride/pivot, dance, procedural and shot fallback.
+- Made stride/pivot and dance solvers the final authoritative pose writers and skipped overwritten planted gait, reach IK and secondary pose calculations.
+- Preserved expressions, gaze, personality layers, clothing follow motion, authored tracks and attachments.
+- Added pipeline unit and integration tests for ownership routing, final joint transforms, sequential playback versus random seeking across all roster characters, and track/attachment ordering.
+- Updated module cache references and all automated tests passed.

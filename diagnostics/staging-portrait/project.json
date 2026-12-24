@@ -1,0 +1,654 @@
+{
+  "version": 1,
+  "character": "HAFIZ_001",
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "title": "HAFIZ V5.3.41.6 Diagnostic - portrait",
+  "duration": 20,
+  "aspect": "portrait",
+  "cast": [],
+  "objects": [
+    {
+      "id": "ground",
+      "type": "box",
+      "size": [
+        14,
+        0.2,
+        16
+      ],
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "color": "#b7c9b1"
+    },
+    {
+      "id": "backdrop",
+      "type": "box",
+      "size": [
+        14,
+        4.5,
+        0.2
+      ],
+      "position": [
+        0,
+        2.25,
+        -7.1
+      ],
+      "color": "#d7e3ee"
+    },
+    {
+      "id": "pedestal_left",
+      "type": "box",
+      "size": [
+        0.65,
+        0.2,
+        0.65
+      ],
+      "position": [
+        1.75,
+        0.1,
+        -0.6
+      ],
+      "color": "#455a64"
+    },
+    {
+      "id": "cone_left",
+      "type": "cone",
+      "size": [
+        0.4,
+        0.5,
+        0.4
+      ],
+      "position": [
+        1.75,
+        0.45,
+        -0.6
+      ],
+      "color": "#f4a261"
+    },
+    {
+      "id": "vane_post",
+      "type": "cylinder",
+      "size": [
+        0.11,
+        1.55,
+        0.11
+      ],
+      "position": [
+        -1.55,
+        0.875,
+        -0.6
+      ],
+      "color": "#455a64"
+    },
+    {
+      "id": "vane",
+      "type": "group",
+      "position": [
+        -1.55,
+        1.72,
+        -0.6
+      ],
+      "children": [
+        {
+          "id": "vane_hub",
+          "type": "sphere",
+          "size": [
+            0.32,
+            0.32,
+            0.32
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "color": "#ffb703"
+        },
+        {
+          "id": "vane_arm_x",
+          "type": "box",
+          "size": [
+            1.05,
+            0.12,
+            0.12
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "color": "#fb8500"
+        },
+        {
+          "id": "vane_arm_z",
+          "type": "box",
+          "size": [
+            0.12,
+            0.12,
+            0.74
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "color": "#219ebc"
+        },
+        {
+          "id": "vane_tip_l",
+          "type": "sphere",
+          "size": [
+            0.22,
+            0.22,
+            0.22
+          ],
+          "position": [
+            -0.52,
+            0,
+            0
+          ],
+          "color": "#fb8500"
+        },
+        {
+          "id": "vane_tip_r",
+          "type": "sphere",
+          "size": [
+            0.22,
+            0.22,
+            0.22
+          ],
+          "position": [
+            0.52,
+            0,
+            0
+          ],
+          "color": "#fb8500"
+        },
+        {
+          "id": "vane_tip_f",
+          "type": "sphere",
+          "size": [
+            0.22,
+            0.22,
+            0.22
+          ],
+          "position": [
+            0,
+            0,
+            0.37
+          ],
+          "color": "#219ebc"
+        }
+      ]
+    },
+    {
+      "id": "lane_mark_0",
+      "type": "box",
+      "size": [
+        5.0,
+        0.012,
+        0.04
+      ],
+      "position": [
+        0,
+        0.006,
+        -4
+      ],
+      "color": "#6f857b"
+    },
+    {
+      "id": "lane_mark_1",
+      "type": "box",
+      "size": [
+        5.0,
+        0.012,
+        0.04
+      ],
+      "position": [
+        0,
+        0.006,
+        -3
+      ],
+      "color": "#6f857b"
+    },
+    {
+      "id": "lane_mark_2",
+      "type": "box",
+      "size": [
+        5.0,
+        0.012,
+        0.04
+      ],
+      "position": [
+        0,
+        0.006,
+        -2
+      ],
+      "color": "#6f857b"
+    },
+    {
+      "id": "lane_mark_3",
+      "type": "box",
+      "size": [
+        5.0,
+        0.012,
+        0.04
+      ],
+      "position": [
+        0,
+        0.006,
+        -1
+      ],
+      "color": "#6f857b"
+    },
+    {
+      "id": "lane_mark_4",
+      "type": "box",
+      "size": [
+        5.0,
+        0.012,
+        0.04
+      ],
+      "position": [
+        0,
+        0.006,
+        0
+      ],
+      "color": "#6f857b"
+    },
+    {
+      "id": "lane_mark_5",
+      "type": "box",
+      "size": [
+        5.0,
+        0.012,
+        0.04
+      ],
+      "position": [
+        0,
+        0.006,
+        1
+      ],
+      "color": "#6f857b"
+    },
+    {
+      "id": "lane_mark_6",
+      "type": "box",
+      "size": [
+        5.0,
+        0.012,
+        0.04
+      ],
+      "position": [
+        0,
+        0.006,
+        2
+      ],
+      "color": "#6f857b"
+    }
+  ],
+  "performance": [
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 0,
+      "end": 2,
+      "position": [
+        -0.35,
+        0,
+        -4.0
+      ],
+      "yaw": 0.07485984771076686,
+      "yawEnd": 0.07485984771076686,
+      "expression": "neutral"
+    },
+    {
+      "actor": "hafiz",
+      "action": "walk",
+      "start": 2,
+      "end": 4,
+      "position": [
+        -0.35,
+        0,
+        -4.0
+      ],
+      "to": [
+        -0.2,
+        0,
+        -2.0
+      ],
+      "locomotion": "grounded",
+      "expression": "happy"
+    },
+    {
+      "actor": "hafiz",
+      "action": "run",
+      "start": 4,
+      "end": 6,
+      "position": [
+        -0.2,
+        0,
+        -2.0
+      ],
+      "to": [
+        0.1,
+        0,
+        2.0
+      ],
+      "locomotion": "grounded",
+      "expression": "happy"
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 6,
+      "end": 8,
+      "position": [
+        0.1,
+        0,
+        2.0
+      ],
+      "yaw": 0.07485984771076686,
+      "yawEnd": 0.07485984771076686,
+      "expression": "surprised"
+    },
+    {
+      "actor": "hafiz",
+      "action": "wave",
+      "start": 8,
+      "end": 10.5,
+      "position": [
+        0.1,
+        0,
+        2.0
+      ],
+      "yaw": 0.07485984771076686,
+      "yawEnd": 0.07485984771076686,
+      "expression": "happy"
+    },
+    {
+      "actor": "hafiz",
+      "action": "dance",
+      "start": 10.5,
+      "end": 14.5,
+      "position": [
+        0.1,
+        0,
+        2.0
+      ],
+      "yaw": 0.07485984771076686,
+      "style": "mix",
+      "bpm": 120,
+      "offset": 0,
+      "mirror": false,
+      "expression": "happy"
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 14.5,
+      "end": 16.5,
+      "position": [
+        0.1,
+        0,
+        2.0
+      ],
+      "yaw": 0.07485984771076686,
+      "yawEnd": 0.07485984771076686,
+      "expression": "sad"
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 16.5,
+      "end": 18.5,
+      "position": [
+        0.1,
+        0,
+        2.0
+      ],
+      "yaw": 0.07485984771076686,
+      "yawEnd": 1.6456561745056635,
+      "locomotion": "pivot",
+      "expression": "worried"
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 18.5,
+      "end": 20,
+      "position": [
+        0.1,
+        0,
+        2.0
+      ],
+      "yaw": 1.6456561745056635,
+      "yawEnd": 1.6456561745056635,
+      "expression": "happy"
+    }
+  ],
+  "tracks": [
+    {
+      "target": "vane",
+      "property": "rotation",
+      "easing": "linear",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "time": 5,
+          "value": [
+            0,
+            1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "time": 10,
+          "value": [
+            0,
+            3.141592653589793,
+            0
+          ]
+        },
+        {
+          "time": 15,
+          "value": [
+            0,
+            4.71238898038469,
+            0
+          ]
+        },
+        {
+          "time": 20,
+          "value": [
+            0,
+            6.283185307179586,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "target": "hafiz.head",
+      "property": "rotation",
+      "easing": "smooth",
+      "keys": [
+        {
+          "time": 0,
+          "value": [
+            0.02,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time": 2,
+          "value": [
+            0.02,
+            -0.18,
+            0.02
+          ]
+        },
+        {
+          "time": 4,
+          "value": [
+            0.02,
+            0.12,
+            -0.02
+          ]
+        },
+        {
+          "time": 6,
+          "value": [
+            0.03,
+            0.16,
+            0.02
+          ]
+        },
+        {
+          "time": 8,
+          "value": [
+            0.02,
+            -0.12,
+            0.02
+          ]
+        },
+        {
+          "time": 10.5,
+          "value": [
+            0.02,
+            0.18,
+            -0.02
+          ]
+        },
+        {
+          "time": 12.5,
+          "value": [
+            0.02,
+            -0.16,
+            0.02
+          ]
+        },
+        {
+          "time": 14.5,
+          "value": [
+            0.02,
+            0.1,
+            0.0
+          ]
+        },
+        {
+          "time": 16.5,
+          "value": [
+            0.03,
+            -0.18,
+            0.02
+          ]
+        },
+        {
+          "time": 18.5,
+          "value": [
+            0.02,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "time": 20,
+          "value": [
+            0.02,
+            0.16,
+            0.0
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 20,
+      "hideCharacter": false,
+      "cast": {},
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "expression": "neutral",
+      "camera": "wide",
+      "environment": "custom",
+      "cinematic": {
+        "easing": "linear",
+        "aperture": 0,
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              0.35,
+              2.15,
+              10.4
+            ],
+            "target": [
+              0,
+              1.35,
+              0
+            ],
+            "fov": 36
+          },
+          {
+            "time": 20,
+            "eye": [
+              0.35,
+              2.15,
+              10.4
+            ],
+            "target": [
+              0,
+              1.35,
+              0
+            ],
+            "fov": 36
+          }
+        ],
+        "lighting": [
+          {
+            "time": 0,
+            "ambient": 2.75,
+            "sun": 2.6,
+            "sunPosition": [
+              -4,
+              6,
+              6
+            ],
+            "sunColor": "#ffe4cb",
+            "background": "#c7dfee"
+          },
+          {
+            "time": 20,
+            "ambient": 2.75,
+            "sun": 2.6,
+            "sunPosition": [
+              -4,
+              6,
+              6
+            ],
+            "sunColor": "#ffe4cb",
+            "background": "#c7dfee"
+          }
+        ]
+      }
+    }
+  ]
+}

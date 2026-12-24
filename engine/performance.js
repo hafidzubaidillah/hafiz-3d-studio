@@ -147,9 +147,27 @@ function applyGaze(actors,clips,t,duration){
    a.gaze?.((v.yaw-h.rotation.y)*w,(v.pitch-h.rotation.x)*w);
  }
 }
-export function applyPerformance(actors,clips,t,duration){
+export function applyPerformance(actors,clips,t,duration,owners){
   for(const c of performanceAt(clips,t,duration)){
-    const a=actors.get(c.actor),j=a.joints,v=blendedPose(c,clips,t);
+    const a=actors.get(c.actor),j=a.joints,owner=owners?.get(c.actor)?.owner;
+    // Solver-owned clips only contribute non-authoritative layers here. Their
+    // authoritative joints are written once by stridePose/pivotPose/dancePose.
+    if(owner==='dance'||owner==='pivot'){
+      a.face(c.expression??'neutral',0,t);
+      continue;
+    }
+    if(owner==='stride'){
+      const v=blendedPose(c,clips,t);
+      j.head.rotation.set(v.head,0,0);
+      if(a.root.userData.identity){
+        const m=personalityMotion(a.root.userData.identity,c.action,t-c.start);
+        j.head.rotation.y+=m.headYaw;j.head.rotation.z+=m.headRoll;
+        j.head.rotation.x-=m.lean;
+      }
+      a.face(v.expression,0,t);
+      continue;
+    }
+    const v=blendedPose(c,clips,t);
     j.root.position.set(...v.position);j.root.rotation.set(0,v.yaw,0);j.head.rotation.set(v.head,0,0);
     for(const [i,side] of ['left','right'].entries()){
       j[side+'Leg'].rotation.set(v.legs[i],0,0);j[side+'Knee'].rotation.set(v.knees[i],0,0);
