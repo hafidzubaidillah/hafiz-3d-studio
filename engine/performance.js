@@ -76,11 +76,12 @@ function reachIK(a,c,t){
 }
 // Distance-driven stance/swing targets in the sagittal plane.
 // During stance the target moves backwards by the travelled distance.
-export function gaitTarget(distance,stride,side,lift){
+export function gaitTarget(distance,stride,side,lift,run=false){
  const phase=((distance/stride+side*.5)%1+1)%1;
- const stance=.62,span=stride*stance;
+ const stance=run?.48:.62,span=stride*stance;
  if(phase<stance)return {z:span/2-phase*stride,y:0};
  const u=(phase-stance)/(1-stance);
+ if(run){const recovery=Math.pow(Math.sin(Math.PI*u),2);return {z:-span/2+span*smooth(u*u),y:lift*recovery};}
  return {z:-span/2+span*smooth(u),y:lift*Math.pow(Math.sin(Math.PI*u),1.5)};
 }
 export function solveLegIK(z,down,l1,l2){
@@ -100,8 +101,8 @@ function plantedGait(a,c,t,v){
  const j=a.joints;
  for(const [i,side] of ['left','right'].entries()){
    const leg=j[side+'Leg'],knee=j[side+'Knee'],l1=Math.abs(knee.position.y),l2=.403;
-   const target=gaitTarget(travel,stride,i,run?.18:.11);
-   const down=l1+l2-.065+(v.position[1]-c.position[1])/scale-target.y;
+   const target=gaitTarget(travel,stride,i,run?.30:.07,run);
+   const down=l1+l2-.025+(v.position[1]-c.position[1])/scale-target.y;
    const ik=solveLegIK(target.z,down,l1,l2);
    leg.rotation.x=mix(leg.rotation.x,ik.hip,weight);
    knee.rotation.x=mix(knee.rotation.x,ik.knee,weight);

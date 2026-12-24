@@ -57,3 +57,9 @@
 - Improve elbow articulation during running.
 - Smooth foot swing trajectory.
 - All existing regression and motion tests passed.
+
+## 5.3.41.4 - Run Cycle and Heel Recovery
+- Separate walking and running gait cycles.
+- Improve rear heel recovery during running.
+- Reduce excessive knee bending during stance.
+- Existing automated tests passed.
