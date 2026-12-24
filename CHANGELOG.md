@@ -19,3 +19,11 @@
 - Added torso visibility samples for full shots.
 - Fit full shots and object inserts using world bounds and conservative safe margin.
 - Visual regression pending.
+
+## 5.3.39 — Real head geometry for framing and occlusion
+
+- Root cause: the camera treated the neck pivot with a 0.755 radius as the face; the Hafiz head spans about 1.9 x 1.8 units, mostly above that pivot.
+- Framing and occlusion now use the head mesh bounds; the whole head is kept inside the safe frame.
+- Same 18 camera candidates and the same rule for which shots are corrected.
+- Added camera regression tests (needs `npm ci` for the pinned three.js dev dependency).
+- Motion tests run again in Node (canvas stub) and are now part of CI.

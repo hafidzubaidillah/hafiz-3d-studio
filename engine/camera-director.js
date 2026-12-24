@@ -35,9 +35,12 @@ function sampleFrame(camera,actors,objects,environment,target,id){
   if(!a.root.visible||!a.joints.head)continue;
   const head=a.joints.head,scale=head.getWorldScale(new V()).x;
   if(scale<.03)continue;
-  const center=head.getWorldPosition(new V());
+  // The head joint is the neck pivot, so frame and test the mesh it carries.
+  const pivot=head.getWorldPosition(new V());
+  const skull=new T.Box3().setFromObject(head);
+  const center=skull.isEmpty()?pivot.clone():skull.getCenter(new V());
   const bounds=new T.Box3().setFromObject(a.root);
-  faces.set(name,{center,r:.755*scale,body:a.root.getWorldPosition(new V()),bounds});
+  faces.set(name,{center,pivot,skull,r:.755*scale,body:a.root.getWorldPosition(new V()),bounds});
  }
  let object=null,prop;
  if(id?.startsWith('object:')){
@@ -61,7 +64,7 @@ function choose(samples,requested,shot){
  if(!middle.target)return 'hafiz';
  let best=1.15,found;
  for(const [name,f] of middle.faces){
-  const offset=middle.target.clone().sub(f.center);
+  const offset=middle.target.clone().sub(f.pivot);
   // Prefer faces and upper torsos. Leave inserts and establishing shots alone.
   offset.y+=.42*f.r;
   const error=offset.length()/f.r;
@@ -73,7 +76,11 @@ function obstruction(f,id,subject,eye,full){
  const forward=subject.center.clone().sub(eye).normalize();
  const side=new V().crossVectors(forward,up).normalize(),ray=new T.Ray(),hit=new V();
  let penalty=0;
- const points=[[0,0],[-.55,0],[.55,0],[0,.55],[0,-.55]].map(([dx,dy])=>({point:subject.center.clone().addScaledVector(side,subject.r*dx).addScaledVector(up,subject.r*dy),weight:dx===0&&dy===0?4:1}));
+ // Half extents of the real head; object inserts keep their radius.
+ const size=subject.skull?.getSize(new V());
+ const wide=size?(size.x+size.z)/4:subject.r*.55,tall=size?size.y/2:subject.r*.55;
+ const grid=size?[[0,0],[-.45,0],[.45,0],[-1,0],[1,0],[0,.65],[0,-.65],[-.6,.45],[.6,.45],[-.6,-.45],[.6,-.45]]:[[0,0],[-1,0],[1,0],[0,1],[0,-1]];
+ const points=grid.map(([dx,dy])=>({point:subject.center.clone().addScaledVector(side,wide*dx).addScaledVector(up,tall*dy),weight:dx===0&&dy===0?4:1}));
  if(full&&subject.body)for(const q of [.25,.5,.75])points.push({point:subject.body.clone().lerp(subject.center,q),weight:2});
  for(const {point,weight} of points){
   const distance=eye.distanceTo(point)-subject.r*.64;
@@ -91,6 +98,18 @@ function obstruction(f,id,subject,eye,full){
   if(blocked)penalty+=weight;
  }
  return penalty;
+}
+// Smallest distance at which all corners of a box stay inside the safe frame.
+function fit(box,target,spherical,fov,aspect){
+ const back=new V().setFromSpherical(spherical).normalize();
+ const right=new V().crossVectors(up,back).normalize(),top=new V().crossVectors(back,right);
+ const tan=Math.tan(degToRad(fov/2))*.92,p=new V();
+ let distance=0;
+ for(let i=0;i<8;i++){
+  p.set(i&1?box.max.x:box.min.x,i&2?box.max.y:box.min.y,i&4?box.max.z:box.min.z).sub(target);
+  distance=Math.max(distance,p.dot(back)+Math.max(Math.abs(p.dot(top))/tan,Math.abs(p.dot(right))/(tan*aspect)));
+ }
+ return distance;
 }
 function pose(f,subject,c,u,yaw,pitch){
  const {center,r}=subject;
@@ -135,6 +154,7 @@ function pose(f,subject,c,u,yaw,pitch){
   const halfAngle=Math.atan(Math.tan(degToRad(fov/2))*Math.min(1,f.aspect)*.84);
   spherical.radius=Math.max(spherical.radius,radius/Math.sin(halfAngle));
  }
+ if(subject.skull&&!subject.skull.isEmpty())spherical.radius=Math.max(spherical.radius,fit(subject.skull,target,spherical,fov,f.aspect));
  const eye=target.clone().add(new V().setFromSpherical(spherical));
  return {eye,target,fov};
 }
