@@ -2,7 +2,7 @@ import {atmosphere} from './engine/atmosphere.js?v=536';
 import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.34-text1';
 import {daylight} from './engine/daylight.js?v=534';
 import {focusDepth,validateFocus} from './engine/focus.js?v=533';
-import {cameraDirector} from './engine/camera-director.js?v=5.3.40-camera1';
+import {cameraDirector} from './engine/camera-director.js?v=5.3.41-camera1';
 const lens=cameraDirector();
 import {livingSets} from './engine/scenery.js?v=5.3.33-two-storey';
 let scenery;
@@ -24,7 +24,7 @@ import {Muxer,ArrayBufferTarget} from 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
 import {buildObjects,disposeObjects,optimizeGeometry} from './engine/geometry-builder.js?v=5.3.35-geometry1';
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.6';
-import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=4.7.0';
+import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
 import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.28-black-hair';
 import {compileStory,compileLocations} from './engine/story.js?v=4.7.0';
@@ -77,7 +77,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='Kamera 5.3.40';
+$('engineVersion').textContent='Kamera 5.3.41';
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){lens.reset();const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
@@ -153,7 +153,7 @@ if(independent){
  return
 }
 const active=shotAt(p,t);
-if(!capturingPhone&&$('cine').checked&&!classroom&&!stage52&&(!direct||active.cinematic?.subject))lens.prepare(active,camera,draw);
+if(!capturingPhone&&$('cine').checked&&!classroom&&!stage52&&(!direct||active.cinematic?.subject||active.cinematic?.subjects?.length))lens.prepare(active,camera,draw);
 resetPose();ambient.intensity=2;sun.color.set(0xffe4bf);sun.position.set(4,8,5);if(camera.fov!==35){camera.fov=35;camera.updateProjectionMatrix()}const s=shotAt(p,t),u=t-s.start;const custom=s.environment==='custom';dynamic.visible=custom;locations.select(s.location);if(custom){town.visible=false;room.group.visible=false;scene.background.set(0xbfcddd);scene.fog.color.copy(scene.background);sun.intensity=3;actor.root.visible=s.hideCharacter!==true;actor.pose(t,s.motion,s.expression,level(t));actor.root.position.set(...(s.position||[2,0,0]));actor.root.rotation.set(0,s.yaw||0,0);const a=s.eye||[5,3,7],b=s.eyeEnd||a;const q=Math.max(0,Math.min(1,u/(s.end-s.start)));camera.position.set(...a.map((v,i)=>v+(b[i]-v)*q));camera.lookAt(...(s.target||[0,1,0]));finishFrame(t);return}const night=s.environment==='bedroom';town.visible=!night;room.group.visible=night;scene.background.set(night?0x11182b:0xd6c9b8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:3;if(night){const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};const q=smooth(u/Math.max(.1,s.end-s.start));actor.pose(t,s.motion,s.expression,level(t));actor.root.visible=s.framing!=='clock';actor.root.position.set(...(s.position||[-.8,0,-.5]));actor.root.rotation.set(0,s.yaw||0,0);if(s.action==='wake'){actor.root.rotation.x=-Math.PI/2*(1-smooth(u/3));actor.root.position.y=.9*(1-smooth(u/3));}const from=s.eye||[3,2.7,5],to=s.eyeEnd||from;camera.position.set(...from.map((v,i)=>v+(to[i]-v)*q));camera.lookAt(...(s.target||[-.8,1.5,-.5]));room.lamp.intensity=s.light==='off'?0:12;finishFrame(t);return}actor.root.visible=true;actor.root.rotation.set(0,0,0);let x=0;for(const k of p.shots){if(k.start>t)break;if(k.motion==='walk')x+=Math.min(t-k.start,k.end-k.start)*.4}actor.root.position.x=x;actor.pose(t,s.motion,s.expression,level(t));const a=s.camera==='orbit'?.35*Math.sin(u*.7):.15,d=s.camera==='close'?4.6:7;camera.position.set(x+Math.sin(a)*d,s.camera==='close'?2.3:2.8,Math.cos(a)*d);camera.lookAt(x,s.camera==='close'?2.155:1.51,0);finishFrame(t)}
 function load(q){
 const plan=q.environment==='classroom'?classroomPlan(q):null;

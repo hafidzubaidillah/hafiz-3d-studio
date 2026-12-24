@@ -20,6 +20,12 @@
 - Fit full shots and object inserts using world bounds and conservative safe margin.
 - Visual regression pending.
 
+## 5.3.41 - Multi-subject camera
+
+- Add group framing for actors and objects.
+- Validate subject lists and test moving group framing.
+- Visual validation pending.
+
 ## 5.3.40 - Camera framing refinement
 
 - Refine camera framing after interpolation.

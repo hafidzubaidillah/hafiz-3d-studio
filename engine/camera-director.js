@@ -15,7 +15,7 @@ function obstacles(root,ignore){
   list.push(box.clone());
  }
  function visit(o){
-  if(!o.visible||o===ignore)return;
+  if(!o.visible||(ignore instanceof Set?ignore.has(o):o===ignore))return;
   if(o.isMesh&&!o.material?.transparent){
    if(o.isInstancedMesh){
     for(let i=0;i<o.count;i++){
@@ -42,8 +42,20 @@ function sampleFrame(camera,actors,objects,environment,target,id){
   const bounds=new T.Box3().setFromObject(a.root);
   faces.set(name,{center,pivot,skull,r:.755*scale,body:a.root.getWorldPosition(new V()),bounds});
  }
+ const props=new Map(),ignored=new Set();
+ for(const name of Array.isArray(id)?id:[]){
+  if(!name.startsWith('object:'))continue;
+  const o=objects.getObjectByName(name.slice(7));
+  if(!o)return null;
+  for(let n=o;n;n=n.parent)if(!n.visible)return null;
+  o.updateWorldMatrix(true,true);
+  const bounds=new T.Box3().setFromObject(o);
+  if(bounds.isEmpty())return null;
+  props.set(name,{center:bounds.getCenter(new V()),r:bounds.getSize(new V()).length()*.5,bounds});
+  ignored.add(o);
+ }
  let object=null,prop;
- if(id?.startsWith('object:')){
+ if(typeof id==='string'&&id.startsWith('object:')){
   object=objects.getObjectByName(id.slice(7));
   if(object){
    for(let n=object;n;n=n.parent)if(!n.visible)return null;
@@ -53,10 +65,10 @@ function sampleFrame(camera,actors,objects,environment,target,id){
   }
   if(!prop||prop.r<.005)return null;
  }
- if(!prop&&!faces.size)return null;
+ if(!prop&&!props.size&&!faces.size)return null;
  const eye=camera.position.clone(),forward=camera.getWorldDirection(new V());
- return {eye,forward,fov:camera.fov,aspect:camera.aspect,faces,prop,
-   target:target?new V(...target):null,boxes:[...obstacles(objects,object),...obstacles(environment,object)]};
+ return {eye,forward,fov:camera.fov,aspect:camera.aspect,faces,prop,props,
+   target:target?new V(...target):null,boxes:[...obstacles(objects,ignored.size?ignored:object),...obstacles(environment,ignored.size?ignored:object)]};
 }
 function choose(samples,requested,shot){
  if(requested)return requested;
@@ -158,8 +170,38 @@ function pose(f,subject,c,u,yaw,pitch){
  const eye=target.clone().add(new V().setFromSpherical(spherical));
  return {eye,target,fov};
 }
+function groupPlan(frames,shot,ids){
+ const c=shot.cinematic,full=c.size==='full';
+ const groups=frames.map(f=>ids.map(id=>f.props.get(id)??f.faces.get(id)));
+ if(groups.some(g=>g.some(s=>!s)))return;
+ let best=Infinity,winner;
+ for(const [yaw,pitch] of angles){
+  let cost=.45*Math.abs(yaw)+.65*pitch;
+  const path=[];
+  for(let i=0;i<frames.length;i++){
+   const f=frames[i],g=groups[i],bounds=new T.Box3();
+   for(const s of g)bounds.union(full?s.bounds:(s.skull?.isEmpty()===false?s.skull:s.bounds));
+   const target=bounds.getCenter(new V()),fov=35;
+   const offset=f.eye.clone().sub(f.target??target);
+   if(offset.lengthSq()<1e-8)offset.set(0,0,1);
+   const spherical=new T.Spherical().setFromVector3(offset);
+   spherical.theta+=yaw;spherical.phi=clamp(spherical.phi-pitch,.085,Math.PI-.085);
+   spherical.radius=Math.max(.1,fit(bounds,target,spherical,fov,f.aspect)*1.08);
+   const eye=target.clone().add(new V().setFromSpherical(spherical));
+   for(let j=0;j<g.length;j++)cost+=obstruction(f,ids[j],g[j],eye,full);
+   path.push({eye,target,fov});
+   if(cost>=best)break;
+  }
+  if(cost<best){best=cost;winner=path}
+  if(!cost)break;
+ }
+ if(!winner)return;
+ const curve=field=>new T.CatmullRomCurve3(winner.map(k=>k[field]),false,'catmullrom',.5);
+ return {eye:curve('eye'),target:curve('target'),frames:winner,ids};
+}
 function plan(frames,shot){
  if(frames.length<2||frames.some(f=>!f))return;
+ if(shot.cinematic?.subjects?.length)return groupPlan(frames,shot,shot.cinematic.subjects);
  const c=shot.cinematic??{},id=choose(frames,c.subject,shot);
  if(!id)return;
  const subjects=frames.map(f=>f.prop??f.faces.get(id));
@@ -199,7 +241,7 @@ export function cameraDirector(){
   if(collect||cache.has(shot))return;
   const c=shot.cinematic??{};
   // Locked shots, authored linear pans and deliberate vibration keep their timing.
-  if(c.locked||c.avoid===false||(!c.subject&&(c.camera?.length>2||c.easing==='linear'||shot.hideCharacter||shot.environment==='bedroom')))return;
+  if(c.locked||c.avoid===false||(!c.subject&&!c.subjects?.length&&(c.camera?.length>2||c.easing==='linear'||shot.hideCharacter||shot.environment==='bedroom')))return;
   const duration=shot.end-shot.start;
   const count=clamp(Math.ceil(duration*3),6,18);
   collect=[];
@@ -213,19 +255,21 @@ export function cameraDirector(){
    live=null;
    const path=cache.get(shot);
    if(path){
-    const id=path.id,full=shot.cinematic?.size==='full';
-    const actor=actors.get(id);
-    const object=id?.startsWith('object:')?root.getObjectByName(id.slice(7)):null;
-    const subject=object??(full?actor?.root:actor?.joints.head);
-    if(subject){
+    const full=shot.cinematic?.size==='full';
+    const bounds=new T.Box3();
+    for(const id of path.ids??[path.id]){
+     const actor=actors.get(id);
+     const object=id?.startsWith('object:')?root.getObjectByName(id.slice(7)):null;
+     const subject=object??(full?actor?.root:actor?.joints.head);
+     if(!subject)continue;
      subject.updateWorldMatrix(true,true);
-     const bounds=new T.Box3().setFromObject(subject);
-     if(!bounds.isEmpty())live={shot,bounds};
+     bounds.union(new T.Box3().setFromObject(subject));
     }
+    if(!bounds.isEmpty())live={shot,bounds};
    }
    return false;
   }
-  const id=typeof shot.cinematic?.subject==='string'?shot.cinematic.subject:null;
+  const id=shot.cinematic?.subjects??(typeof shot.cinematic?.subject==='string'?shot.cinematic.subject:null);
   collect.push(sampleFrame(cam,actors,root,extras,target,id));
   return true;
  }

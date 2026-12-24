@@ -19,6 +19,10 @@ export function validateCinematics(project){
     const c=shot.cinematic,d=shot.end-shot.start;
     if(c===undefined)continue;
     if(!c||typeof c!=='object'||Array.isArray(c))throw Error('Invalid cinematic shot '+(i+1));
+    if(c.subjects!==undefined){
+      const ids=c.subjects;
+      if(!Array.isArray(ids)||ids.length<2||ids.length>8||ids.some(id=>typeof id!=='string'||!id.trim()||id==='object:')||new Set(ids).size!==ids.length)throw Error('Invalid cinematic subjects');
+    }
     if(c.easing!==undefined&&!['linear','smooth'].includes(c.easing))throw Error('Invalid cinematic easing');
     if(c.camera!==undefined)keys(c.camera,d,k=>vector(k.eye)&&vector(k.target)&&
       Math.hypot(...k.eye.map((v,j)=>v-k.target[j]))>.01&&finite(k.fov,15,100),'camera');

@@ -51,3 +51,15 @@ test('a pillar covering one side of the face is avoided',()=>{
   }
  }
 });
+
+
+test('moving actor and object remain framed in both aspect ratios',()=>{
+ for(const aspect of [16/9,9/16]){
+  const {actor,world,skull}=scene(0),lens=cameraDirector();
+  const sign=new T.Mesh(new T.BoxGeometry(1.2,.8,.2));sign.name='sign';sign.position.set(2,2,0);world.add(sign);
+  const cam=new T.PerspectiveCamera(38,aspect,.1,100),shot={start:0,end:3,cinematic:{subjects:['hafiz','object:sign'],size:'medium'}};
+  const draw=t=>{actor.root.position.x=-2+t*.7;actor.root.updateMatrixWorld(true);world.updateMatrixWorld(true);cam.position.set(0,2.3,6);cam.lookAt(0,1.6,0);lens.capture(cam,new Map([['hafiz',actor]]),world,null,[0,1.6,0],shot);};
+  lens.prepare(shot,cam,draw);
+  for(let i=0;i<90;i++){const t=i/30;draw(t);assert.ok(lens.apply(shot,t,cam));cam.updateMatrixWorld();for(const obj of [skull,sign]){const b=new T.Box3().setFromObject(obj);for(let k=0;k<8;k++){const p=new T.Vector3(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).project(cam);assert.ok(Math.abs(p.x)<=1&&Math.abs(p.y)<=1&&Math.abs(p.z)<=1,'subject outside frame');}}}
+ }
+});
