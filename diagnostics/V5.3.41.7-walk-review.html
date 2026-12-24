@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAFIZ V5.3.41.7 Walk Review — before / after</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;padding:24px;background:#0d1622;color:#e6f0fa;font:15px/1.45 system-ui,sans-serif}
+  h1{margin:0 0 4px;font-size:24px}
+  p{margin:6px 0 18px;color:#a9bdd2;max-width:980px}
+  table{border-collapse:collapse;width:100%;margin:14px 0 28px}
+  th,td{border:1px solid #263749;padding:8px;text-align:left;vertical-align:top}
+  th{background:#162638;position:sticky;top:0}
+  img{display:block;width:100%;min-width:260px;border-radius:6px}
+  .grid{display:grid;grid-template-columns:minmax(180px,1fr) 1fr 1fr;gap:10px;align-items:start}
+  .label{font-weight:700;color:#7fe3e0}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#1b3249;color:#8fd4ff;font-size:12px}
+  .row{background:#132131;border:1px solid #263749;border-radius:10px;padding:12px;margin:12px 0}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  figure{margin:0}
+  figcaption{font-size:13px;color:#a9bdd2;margin-bottom:6px}
+  a{color:#7fe3e0}
+</style>
+</head>
+<body>
+<h1>HAFIZ V5.3.41.7 — Natural Walk Cycle</h1>
+<p>4× slow-motion browser captures comparing <strong>V5.3.41.6</strong> (before, left) with <strong>V5.3.41.7</strong> (after, right). Each view is a diagnostic ZIP loaded in Render Studio. Frames are captured at the same project times from the same camera.</p>
+<p>
+Diagnostic projects:
+<a href="HAFIZ-53417-walk-views.zip">walk-views (24s, 3 views)</a> ·
+<a href="HAFIZ-53417-diagnostic-portrait.zip">diagnostic portrait</a> ·
+<a href="HAFIZ-53417-diagnostic-landscape.zip">diagnostic landscape</a>
+</p>
+<table>
+<thead><tr><th>Metric (walk)</th><th>V5.3.41.6 before</th><th>V5.3.41.7 after</th></tr></thead>
+<tbody>
+<tr><td>Stance knee max / p95 / avg</td><td>48.4° / 34.3° / 9.1°</td><td>16.1° / 14.3° / 7.0°</td></tr>
+<tr><td>Swing knee max / avg</td><td>57.1° / 26.9°</td><td>70.0° / 28.0°</td></tr>
+<tr><td>Swing clearance max / avg</td><td>0.0899 / 0.0261</td><td>0.1398 / 0.0406</td></tr>
+<tr><td>Foot pitch range (heel strike to toe-off)</td><td>−5.6° … 2.2°</td><td>−10.3° … 12.6°</td></tr>
+<tr><td>Pelvis vertical range (yMin)</td><td>0.0699 (−0.0639)</td><td>0.0257 (−0.0197)</td></tr>
+<tr><td>Arm ↔ opposite leg correlation L/R</td><td>0.419 / 0.280</td><td>0.820 / 0.809</td></tr>
+<tr><td>Arm ↔ elbow correlation L/R</td><td>−0.678 / −0.673</td><td>0.522 / 0.525</td></tr>
+<tr><td>Planted foot slip</td><td>0</td><td>0 (≈4.6e−16)</td></tr>
+</tbody>
+</table>
+
+<h2>Front view</h2>
+<div class="pair">
+  <figure><figcaption>V5.3.41.6 — front, 4× slow (times 0.65 / 1.45 / 2.25 / 3.05 / 3.85 s)</figcaption><img src="evidence-5417/before_front_0.65.png" alt="before front"></figure>
+  <figure><figcaption>V5.3.41.7 — front, 4× slow</figcaption><img src="evidence-5417/after_front_0.65.png" alt="after front"></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_front_1.45.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_front_1.45.png" alt=""></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_front_2.25.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_front_2.25.png" alt=""></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_front_3.05.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_front_3.05.png" alt=""></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_front_3.85.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_front_3.85.png" alt=""></figure>
+</div>
+
+<h2>Side view</h2>
+<div class="pair">
+  <figure><figcaption>V5.3.41.6 — side, 4× slow (times 8.65 / 9.45 / 10.25 / 11.05 / 11.85 s)</figcaption><img src="evidence-5417/before_side_0.65.png" alt="before side"></figure>
+  <figure><figcaption>V5.3.41.7 — side, 4× slow</figcaption><img src="evidence-5417/after_side_0.65.png" alt="after side"></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_side_1.45.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_side_1.45.png" alt=""></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_side_2.25.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_side_2.25.png" alt=""></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_side_3.05.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_side_3.05.png" alt=""></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_side_3.85.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_side_3.85.png" alt=""></figure>
+</div>
+
+<h2>Three-quarter view</h2>
+<div class="pair">
+  <figure><figcaption>V5.3.41.6 — three-quarter, 4× slow (times 16.65 / 17.45 / 18.25 / 19.05 / 19.85 s)</figcaption><img src="evidence-5417/before_threequarter_0.65.png" alt="before three-quarter"></figure>
+  <figure><figcaption>V5.3.41.7 — three-quarter, 4× slow</figcaption><img src="evidence-5417/after_threequarter_0.65.png" alt="after three-quarter"></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_threequarter_1.45.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_threequarter_1.45.png" alt=""></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_threequarter_2.25.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_threequarter_2.25.png" alt=""></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_threequarter_3.05.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_threequarter_3.05.png" alt=""></figure>
+</div>
+<div class="pair">
+  <figure><img src="evidence-5417/before_threequarter_3.85.png" alt=""></figure>
+  <figure><img src="evidence-5417/after_threequarter_3.85.png" alt=""></figure>
+</div>
+</body>
+</html>

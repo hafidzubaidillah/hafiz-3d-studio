@@ -1,5 +1,5 @@
 // Plan contiguous paths with matching tangents once. Evaluate in project time, without a playback cursor.
-const {sin,cos,PI,hypot,atan2,acos,sqrt,min,max}=Math;
+const {sin,cos,PI,hypot,atan2,acos,sqrt,min,max,abs}=Math;
 const ease=x=>(x=max(0,min(1,x)),x*x*(3-2*x));
 const mix=(a,b,t)=>a+(b-a)*t;
 // Optional quadratic curve, sampled by arc length rather than parameter time.
@@ -104,6 +104,7 @@ export function stridePose(a,r,t){
  let run=r.run;
  if(r.prev)run=mix((r.prev.run+r.run)/2,run,ease((t-r.c.start)/min(.32,r.dt*.5)));
  if(r.next)run=mix((r.next.run+r.run)/2,run,ease((r.c.end-t)/min(.32,r.dt*.5)));
+ const walk=1-run;
  const stride=sin(PI*phase),sway=-stride*fade*(.065-.038*run),twist=.105*fade*cos(PI*phase);
  const sample=l=>{
   const b=r.steps.find(step=>l<=step.start+step.D)??r.steps.at(-1);
@@ -111,30 +112,44 @@ export function stridePose(a,r,t){
   return b.curve?sampleCurve(b.curve,local):{
    x:b.c.position[0]+sin(b.yaw)*local,z:b.c.position[2]+cos(b.yaw)*local,yaw:b.yaw};
  };
- const center=sample(d),x=cos(center.yaw),z=sin(center.yaw);
+ // A walk stance foot moves from half a step ahead to half a step behind the pelvis.
+ // The extra transfer half-steps at the chain ends therefore need half the center speed.
+ const centered=i=>i<=0?at(0):i>=contacts+1?at(contacts):(at(i-1)+at(i))*.5;
+ const walkRoot=mix(centered(k),centered(k+1),u);
+ // Clip joins may have a different step cadence, so ease the centering back to
+ // the path tangent right at each join to keep root velocity continuous.
+ const joinWindow=min(.18,r.dt*.5);
+ const joinGap=min(r.prev?abs(t-r.c.start):joinWindow,r.next?abs(r.c.end-t):joinWindow);
+ const center=sample(mix(d,walkRoot,walk*ease(joinGap/joinWindow))),x=cos(center.yaw),z=sin(center.yaw);
  j.root.position.set(center.x,r.origin[1],center.z);
  j.root.rotation.set(0,center.yaw,0);
  let y=.006*(1-fade)-fade*(.015+.020*run+(.012+.018*run)*cos(2*PI*phase));
+ // Walk height comes from the stance leg's reach constraint, not a fixed cosine crouch.
+ y=mix(y,.006*(1-fade)+fade*.012,walk);
  const feet=[-1,1].map((s,i)=>{
   const planted=i===k%2,world=planted?at(k):mix(at(k-1),at(k+1),ease(u));
-  const h=planted?0:fade*(.09+.33*run)*sin(PI*Math.pow(u,1-.28*run))**2;
+  const h=planted?0:fade*(.09+.33*run+.05*walk)*sin(PI*Math.pow(u,1-.28*run))**2;
   const contact=l=>{const p=sample(l);return {x:p.x+s*.19*scale*cos(p.yaw),z:p.z-s*.19*scale*sin(p.yaw),yaw:p.yaw}};
   const A=contact(d>=total-1e-9?total:planted?at(k):at(k-1)),B=contact(d>=total-1e-9?total:planted?at(k):at(k+1)),q=planted?0:ease(u);
   const wx=mix(A.x,B.x,q),wz=mix(A.z,B.z,q),heading=A.yaw+atan2(sin(B.yaw-A.yaw),cos(B.yaw-A.yaw))*q;
   const dx=(wx-center.x)/scale,dz=(wz-center.z)/scale;
   const fx=dx*x-dz*z-sway,fz=dx*z+dz*x;
   const X=fx*cos(twist)-fz*sin(twist)-s*.19,Z=fx*sin(twist)+fz*cos(twist);
-  y=min(y,h-.78+sqrt(max(0,.786**2-X*X-Z*Z)));
+  // Keep a slight knee flex in stance instead of locking or over-bending the leg.
+  const reach=.786-.003*walk*fade;
+  y=min(y,h-.78+sqrt(max(0,reach**2-X*X-Z*Z)));
   return {X,Z,h,world,planted,heading,wx,wz};
  });
  hip.position.set(sway,y,0);hip.rotation.set(0,twist,0);
  for(const [i,side] of ['left','right'].entries()){
   const s=i?1:-1;
-  solveFoot(j,side,feet[i],y,center.yaw,u);
+  const footPitch=feet[i].planted?0:mix(feet[i].h*(1.9*cos(PI*u)-.5),fade*(.24-.08*u)*sin(2*PI*u),walk);
+  solveFoot(j,side,feet[i],y,center.yaw,u,footPitch);
   const wave=!i&&r.c.gesture==='wave'?ease(min(t-r.c.start,r.c.end-t)/.36):0;
-  const swing=-s*cos(PI*phase-.18);
-  j[side+'Arm'].rotation.set(mix(fade*(swing*(.42+.28*run)+.16+.31*run),-.31,wave),0,s*mix(.08+.07*fade,1.64,wave),'XYZ');
-  j[side+'Elbow'].rotation.set(mix(-fade*(.31+.79*run+.12*swing),-.48,wave),0,s*wave*(.78+.32*sin(10*t)));
+  const swing=-s*cos(PI*phase-mix(.18,-.785,walk));
+  const armBase=run*(.16+.31*run);
+  j[side+'Arm'].rotation.set(mix(fade*(swing*(.42+.28*run)+armBase),-.31,wave),0,s*mix(.08+.07*fade,1.64,wave),'XYZ');
+  j[side+'Elbow'].rotation.set(mix(-fade*(.31+.79*run+swing*mix(-.16,.12,run)),-.48,wave),0,s*wave*(.78+.32*sin(10*t)));
   j[side+'Hand'].rotation.set(.13*fade*swing,0,s*.27*wave*sin(10*t-.6));
  }
  // Ease the independent personality layer into a neutral pose at each pivot.
@@ -155,7 +170,7 @@ export function stridePose(a,r,t){
  return feet;
 }
 
-function solveFoot(j,side,{X,Z,h,heading},y,yaw,u){
+function solveFoot(j,side,{X,Z,h,heading},y,yaw,u,pitch=h*(1.9*cos(PI*u)-.5)){
   const down=.78+y-h;
   const bend=acos(max(-1,min(1,(X*X+Z*Z+down*down-.403**2-.383**2)/(2*.403*.383))));
   const leg=j[side+'Leg'],knee=j[side+'Knee'],foot=j[side+'Foot'];
@@ -163,7 +178,7 @@ function solveFoot(j,side,{X,Z,h,heading},y,yaw,u){
   knee.rotation.set(bend,0,0);
   foot.quaternion.copy(j.pelvis.quaternion).multiply(leg.quaternion).multiply(knee.quaternion).invert();
   foot.rotateY(heading-yaw);
-  foot.rotateX(h*(1.9*cos(PI*u)-.5));
+  foot.rotateX(pitch);
 }
 // Alternate support feet. Each stance holds its previous world angle until lift-off.
 function pivotPose(a,{c,delta,count},t){

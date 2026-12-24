@@ -71,6 +71,12 @@
 - Update locomotion module cache version.
 - All existing automated tests passed.
 
+## 5.3.41.7 - Natural Walk Cycle
+- Centered the walk pelvis between alternating contacts and derived pelvis height from the stance leg's reach instead of a forced cosine crouch, reducing planted-knee flexion spikes from 48.4° to 16.1°.
+- Added stronger swing knee flexion (70°), higher foot clearance, explicit toe-off/heel-strike foot pitch, and contralateral arm/elbow coordination.
+- Kept root velocity continuous across linked walk joins and left pure running poses numerically unchanged.
+- Added targeted walk-cycle regression coverage; all automated tests passed.
+
 ## 5.3.41.6 - Motion Pipeline Unification
 - Added explicit per-frame pose ownership for stride/pivot, dance, procedural and shot fallback.
 - Made stride/pivot and dance solvers the final authoritative pose writers and skipped overwritten planted gait, reach IK and secondary pose calculations.
