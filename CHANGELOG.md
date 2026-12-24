@@ -20,6 +20,12 @@
 - Fit full shots and object inserts using world bounds and conservative safe margin.
 - Visual regression pending.
 
+## 5.3.40 - Camera framing refinement
+
+- Refine camera framing after interpolation.
+- Preserve existing camera occlusion handling.
+- Visual validation pending.
+
 ## 5.3.39 — Real head geometry for framing and occlusion
 
 - Root cause: the camera treated the neck pivot with a 0.755 radius as the face; the Hafiz head spans about 1.9 x 1.8 units, mostly above that pivot.

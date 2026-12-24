@@ -189,12 +189,12 @@ function plan(frames,shot){
   if(!cost||c.avoid===false)break;
  }
  const curve=field=>new T.CatmullRomCurve3(winner.map(k=>k[field]),false,'catmullrom',.5);
- return {eye:curve('eye'),target:curve('target'),frames:winner};
+ return {eye:curve('eye'),target:curve('target'),frames:winner,id};
 }
 
 export function cameraDirector(){
- let cache=new WeakMap(),collect=null;
- function reset(){cache=new WeakMap()}
+ let cache=new WeakMap(),collect=null,live=null;
+ function reset(){cache=new WeakMap();live=null}
  function prepare(shot,cam,renderSample){
   if(collect||cache.has(shot))return;
   const c=shot.cinematic??{};
@@ -209,7 +209,22 @@ export function cameraDirector(){
   }finally{collect=null}
  }
  function capture(cam,actors,root,extras,target,shot){
-  if(!collect)return false;
+  if(!collect){
+   live=null;
+   const path=cache.get(shot);
+   if(path){
+    const id=path.id,full=shot.cinematic?.size==='full';
+    const actor=actors.get(id);
+    const object=id?.startsWith('object:')?root.getObjectByName(id.slice(7)):null;
+    const subject=object??(full?actor?.root:actor?.joints.head);
+    if(subject){
+     subject.updateWorldMatrix(true,true);
+     const bounds=new T.Box3().setFromObject(subject);
+     if(!bounds.isEmpty())live={shot,bounds};
+    }
+   }
+   return false;
+  }
   const id=typeof shot.cinematic?.subject==='string'?shot.cinematic.subject:null;
   collect.push(sampleFrame(cam,actors,root,extras,target,id));
   return true;
@@ -220,8 +235,22 @@ export function cameraDirector(){
   const u=clamp((t-shot.start)/(shot.end-shot.start),0,1);
   const raw=u*(path.frames.length-1),i=Math.min(Math.floor(raw),path.frames.length-2);
   const at=path.target.getPoint(u);
-  path.eye.getPoint(u,cam.position);cam.lookAt(at);
+  path.eye.getPoint(u,cam.position);
   cam.fov=T.MathUtils.lerp(path.frames[i].fov,path.frames[i+1].fov,raw-i);
+  // Recheck the actual rendered subject after interpolation, not just samples.
+  if(live?.shot===shot){
+   const offset=cam.position.clone().sub(at);
+   if(offset.lengthSq()>1e-8){
+    const spherical=new T.Spherical().setFromVector3(offset);
+    const required=fit(live.bounds,at,spherical,cam.fov,cam.aspect);
+    if(Number.isFinite(required)&&required>spherical.radius){
+     spherical.radius=required;
+     cam.position.copy(at).add(new V().setFromSpherical(spherical));
+    }
+   }
+  }
+  live=null;
+  cam.lookAt(at);
   cam.updateProjectionMatrix();
   return at.toArray();
  }
