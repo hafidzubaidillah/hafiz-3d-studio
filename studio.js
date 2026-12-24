@@ -2,7 +2,7 @@ import {atmosphere} from './engine/atmosphere.js?v=536';
 import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.34-text1';
 import {daylight} from './engine/daylight.js?v=534';
 import {focusDepth,validateFocus} from './engine/focus.js?v=533';
-import {cameraDirector} from './engine/camera-director.js?v=5.3.41-camera1';
+import {cameraDirector} from './engine/camera-director.js?v=5.3.41.1-camera1';
 const lens=cameraDirector();
 import {livingSets} from './engine/scenery.js?v=5.3.33-two-storey';
 let scenery;
@@ -24,20 +24,19 @@ import {Muxer,ArrayBufferTarget} from 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
 import {buildObjects,disposeObjects,optimizeGeometry} from './engine/geometry-builder.js?v=5.3.35-geometry1';
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.6';
-import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41';
+import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41.1';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
 import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.28-black-hair';
 import {compileStory,compileLocations} from './engine/story.js?v=4.7.0';
 import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.28-black-hair';
 
 import {checkRoster,identity} from './engine/registry.js?v=4.7.0';
-import {character} from './engine/character.js?v=4.7.0';
 import {bedroom} from './engine/bedroom.js?v=4.7.0';
 import {world} from './engine/world.js?v=4.7.0';
 import {demo,validate,shotAt} from './engine/project.js?v=4.7.0';
 const $=id=>document.getElementById(id),canvas=$('canvas'),status=s=>$('status').textContent=s;
 const r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;
-const scene=new T.Scene();scene.background=new T.Color(0xd6c9b8);scene.fog=new T.Fog(0xd6c9b8,15,40);const camera=new T.PerspectiveCamera(35,16/9,.1,100);const ambient=new T.HemisphereLight(0xfff4df,0x77849b,2);scene.add(ambient);const sun=new T.DirectionalLight(0xffe4bf,3);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);const town=new T.Group();scene.add(town);world(town);const room=bedroom(scene);let actor=character();scene.add(actor.root);let resetPose=snapshotPose(actor);const fadeScene=new T.Scene(),fadeCamera=new T.Camera();const fadeMaterial=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});const fadeQuad=new T.Mesh(new T.PlaneGeometry(2,2),fadeMaterial);fadeQuad.frustumCulled=false;fadeScene.add(fadeQuad);const subtitleScene=new T.Scene(),subtitleCanvas=document.createElement('canvas');subtitleCanvas.width=1024;subtitleCanvas.height=192;const subtitleCtx=subtitleCanvas.getContext('2d'),subtitleTex=new T.CanvasTexture(subtitleCanvas);subtitleTex.colorSpace=T.SRGBColorSpace;const subtitleMat=new T.MeshBasicMaterial({map:subtitleTex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});const subtitleQuad=new T.Mesh(new T.PlaneGeometry(1,1),subtitleMat);subtitleQuad.frustumCulled=false;subtitleScene.add(subtitleQuad);let lastSubtitle='';
+const scene=new T.Scene();scene.background=new T.Color(0xd6c9b8);scene.fog=new T.Fog(0xd6c9b8,15,40);const camera=new T.PerspectiveCamera(35,16/9,.1,100);const ambient=new T.HemisphereLight(0xfff4df,0x77849b,2);scene.add(ambient);const sun=new T.DirectionalLight(0xffe4bf,3);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);const town=new T.Group();scene.add(town);world(town);const room=bedroom(scene);let actor=hafizChibi();scene.add(actor.root);let resetPose=snapshotPose(actor);const fadeScene=new T.Scene(),fadeCamera=new T.Camera();const fadeMaterial=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});const fadeQuad=new T.Mesh(new T.PlaneGeometry(2,2),fadeMaterial);fadeQuad.frustumCulled=false;fadeScene.add(fadeQuad);const subtitleScene=new T.Scene(),subtitleCanvas=document.createElement('canvas');subtitleCanvas.width=1024;subtitleCanvas.height=192;const subtitleCtx=subtitleCanvas.getContext('2d'),subtitleTex=new T.CanvasTexture(subtitleCanvas);subtitleTex.colorSpace=T.SRGBColorSpace;const subtitleMat=new T.MeshBasicMaterial({map:subtitleTex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});const subtitleQuad=new T.Mesh(new T.PlaneGeometry(1,1),subtitleMat);subtitleQuad.frustumCulled=false;subtitleScene.add(subtitleQuad);let lastSubtitle='';
 $('air').onchange=$('dof').onchange=()=>{if(projectValid)draw(+$('seek').value)};
 $('surfaces').onchange=()=>{if(projectValid&&dynamic){finishSurfaces(dynamic,$('surfaces').checked);lens.reset();draw(+$('seek').value)}};
 $('day').onchange=$('cine').onchange=$('living').onchange=()=>{lens.reset();if(projectValid)draw(+$('seek').value)};
@@ -77,7 +76,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='Kamera 5.3.41';
+$('engineVersion').textContent='Kamera 5.3.41.1';
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){lens.reset();const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
@@ -161,10 +160,10 @@ if(plan)q=plan.project;
 else if(q.crowd!==undefined)throw Error('Crowd requires classroom');
 
 validateLook(q);
-const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(compileStory(reviseCatch(q)))))));next.shots.forEach(validateFocus);validateDance(next);const planned=planMotion(next);next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);console.info('HAFIZ geometry',optimizeGeometry(objects));
-const candidate=new Map();let nextTracks,nextAttachments,nextLocations;const nextActor=next.universe?hafizChibi(next.outfit):character({articulated:next.motionRig==="articulated"});
+const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(migrateCharacters(compileStory(reviseCatch(q))))))));next.shots.forEach(validateFocus);validateDance(next);const planned=planMotion(next);next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);console.info('HAFIZ geometry',optimizeGeometry(objects));
+const candidate=new Map();let nextTracks,nextAttachments,nextLocations;const nextActor=hafizChibi(next.outfit);
 try{
-  for(const style of next.cast??[]){const a=next.universe?hafizChibi(style.outfit,identity(style.identity)):character({...style,articulated:next.motionRig==="articulated"});candidate.set(style.id,{actor:a,reset:snapshotPose(a)})}
+  for(const style of next.cast??[]){const a=hafizChibi(style.outfit,identity(style.identity));candidate.set(style.id,{actor:a,reset:snapshotPose(a)})}
   const castActors=new Map([...candidate].map(([id,e])=>[id,e.actor]));
   nextTracks=compileTracks(next.tracks,objects,nextActor,next.duration,castActors);
   const allActors=new Map([['hafiz',nextActor],...castActors]);
@@ -315,3 +314,5 @@ if(ab){
 }
 const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarget(),video:{codec:'avc',width,height},...(ab?{audio:{codec:audioCodec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels}}:{}),fastStart:'in-memory'});let err;enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(config);if(ab){const cfg={codec:audioCodec==='aac'?'mp4a.40.2':'opus',sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:128000};ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure(cfg);for(let i=0;i<ab.length;i+=1024){const len=Math.min(1024,ab.length-i),data=new Float32Array(len*ab.numberOfChannels);for(let c=0;c<ab.numberOfChannels;c++)data.set(ab.getChannelData(c).subarray(i,i+len),c*len);const a=new AudioData({format:'f32-planar',sampleRate:ab.sampleRate,numberOfFrames:len,numberOfChannels:ab.numberOfChannels,timestamp:Math.round(i*1e6/ab.sampleRate),data});ae.encode(a);a.close();while(ae.encodeQueueSize>20&&!err)await new Promise(resolve=>setTimeout(resolve,1));if(err)throw err}await ae.flush()}for(let i=0;i<n;i++){if(err)throw err;draw(i/fps);const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();if(enc.encodeQueueSize>5)await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • Motion 5.2.5'+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase():''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false)}};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
 
+
+function migrateCharacters(p){if(p.universe!==undefined)return p;const used=new Set();const pool=registry.filter(c=>c.id!=="HAFIZ_001");const cast=(p.cast??[]).map(c=>{const key=c.id.toLowerCase().replace(/[^a-z0-9]/g,"");const v=pool.find(x=>!used.has(x.id)&&x.name.toLowerCase().replace(/[^a-z0-9]/g,"")===key)??pool.find(x=>!used.has(x.id));if(!v)throw Error("Character limit exceeded");used.add(v.id);return {id:c.id,identity:v.id,outfit:c.outfit??"default"}});return {...p,universe:"hafiz-v1",motionRig:"articulated",cast};}

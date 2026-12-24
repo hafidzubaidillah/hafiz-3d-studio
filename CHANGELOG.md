@@ -1,3 +1,9 @@
+## V5.3.41.1 - Character Unification
+
+- Removed legacy character model.
+- Unified renderer with latest chibi characters.
+- Added automatic legacy project migration.
+
 # Changelog
 
 ## 2026-12-23 — Audio cleanup
