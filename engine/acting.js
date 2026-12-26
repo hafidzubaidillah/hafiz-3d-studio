@@ -4,6 +4,12 @@ const {sin,cos,PI}=Math;
 export function validateActing(project){
  if(project.acting!==undefined&&project.acting!=='expressive'&&project.acting!=='legacy')throw Error('Invalid acting mode');
  for(const c of project.performance??[]){
+  if(c.pose!==undefined){
+   if(!c.pose||typeof c.pose!=='object'||Array.isArray(c.pose)||!Object.keys(c.pose).length||
+      !['idle','talk','sit'].includes(c.action)||c.locomotion||c.to||
+      Object.entries(c.pose).some(([k,v])=>!UPPER_JOINTS.includes(k)||!Array.isArray(v)||v.length!==3||
+       v.some(x=>!Number.isFinite(x)||Math.abs(x)>(k==='spine'?.42:k==='head'?.85:2.4))))throw Error('Invalid stationary pose');
+  }
   if(c.actingGesture!==undefined&&!ACTING_GESTURES.includes(c.actingGesture))throw Error('Invalid acting gesture');
   if(c.intensity!==undefined&&(!Number.isFinite(c.intensity)||c.intensity<0||c.intensity>1))
    throw Error('Acting intensity must be between 0 and 1');
@@ -186,5 +192,22 @@ export function expressiveAct(actors,owners,t,attachments=[],cue=null,shot={}){
   }
   b.position.add(pivot).sub(pivot.set(0,1,0).applyQuaternion(b.quaternion));
   a.emote?.({brow:v.brow*w,eyes:v.eye*w,mouth:v.mouth*w,gaze:c?.lookAt?undefined:v.gaze*w,blink:1-.92*pulse(local,Math.min(.12,d*.14),.052)*w});
+ }
+}
+
+// Sparse target poses on stationary clips. Sample from the current base pose on each seek.
+export function applyPoseTargets(actors,owners,t,attachments=[]){
+ for(const [id,info] of owners){
+  const c=info.clip,a=actors.get(id);
+  if(!c?.pose||!a?.root.visible||actingBlocked(id,info,t,attachments))continue;
+  const fade=Math.min(.25,(c.end-c.start)*.32);
+  const w=smooth((t-c.start)/fade)*smooth((c.end-t)/fade);
+  for(const [key,angles] of Object.entries(c.pose)){
+   if(c.lookAt&&(key==='head'||key==='spine'))continue;
+   const node=a.joints[key],r=node.rotation;
+   const pivot=key==='spine'?node.position.clone().set(0,1,0).applyQuaternion(node.quaternion):null;
+   r.set(...angles.map((v,i)=>mix(r[['x','y','z'][i]],v,w)));
+   if(pivot)node.position.add(pivot).sub(pivot.set(0,1,0).applyQuaternion(node.quaternion));
+  }
  }
 }

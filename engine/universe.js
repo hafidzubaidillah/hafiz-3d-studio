@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {identity} from './registry.js?v=4.6.0';
+import {identity} from './registry.js?v=5.3.46';
 // A curved cuboid made by projecting a subdivided box onto an inset box plus radius.
 function rounded(w,h,d,r){
  r=Math.min(r,w*.49,h*.49,d*.49);

@@ -3,9 +3,17 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.9.5 preview
+# HAFIZ 3D Director — v1.9.6 preview
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
+
+## Studio 5.3.46 preview — wardrobe, NPCs and pose targets
+
+Use the existing HAFIZ_001 actor, registered identities for recurring family and friends, and extra actors with unique aliases for other roles. Set universe "hafiz-v1" and motionRig "articulated". Never rebuild the lead from primitives. Example in examples/wardrobe-546.json.
+
+- For Hafiz set project-level `"wardrobe":{"style":"blazer","top":"#163856","trim":"#326482","pants":"#223040","shoes":"#422E29"}`. Supporting actors use their own wardrobe field. Choose wardrobe OR legacy outfit. Styles: shirt, hoodie, blazer, apron. Colors optional, six-digit hex. Clothing persists across scenes. No cloth simulation.
+- In cast, choose either a registered identity or a procedural NPC, e.g. `{"id":"seller","npc":{"cut":"hijab","scarf":"#216857","glasses":true},"wardrobe":{"style":"apron","trim":"#9A342C"}}`. Cuts: crop, part, curl, spike, bob, bun, hijab. Optional NPC skin and hijab scarf colors use hex, height scale .8–1.15, glasses boolean. Hair remains black. The 30 supporting actor limit includes registered characters. Use fewer simultaneous actors on low-memory devices. Each visible alias needs a shot.cast entry. Stagger reactions.
+- In idle, talk or sit performance clips use `"pose":{"head":[0,-0.25,0.08],"rightArm":[-0.85,0,1.15],"rightElbow":[-1.2,0,0.12]}`. Sparse absolute local XYZ radians blend in/out over up to .25s. Per-axis limits: head .85, spine .42, left/right Arm, Elbow and Hand 2.4. No travel, pivot, leg or root pose targets. LookAt owns head and spine. Active attachments suppress targets. Joint tracks are applied last. Inspect hands and clothing in the renderer for intersections.
 
 ## Studio 5.3.45 preview — expressive acting
 
@@ -39,7 +47,7 @@ For an explicit camera path, put "orbit":{"actor":"hafiz","from":0,"to":360,"hei
 
 - **Classroom 360**. For a registered Hafiz classroom crowd, use [classroom.json](examples/classroom.json) directly as project.json. Default to landscape. The renderer creates the room, seating, student movement and teacher. Follow the Classroom section in [engine-reference.md](references/engine-reference.md). Classroom is one complete project. Skip the regular shot, cast, performance, object and dialogue schemas for this route. For a detailed multi-scene story use the normal format and explain that automatic classroom crowds are exclusive to Classroom 360. Confirm the user has a build with the Kelas button before claiming compatibility.
 
-- **Hafiz universe (default):** Use the permanent registered cast. Hafiz is the curious, confident, resourceful lead. Keep each character's identity and signature design consistent, changing only the supported outfit. Use version 1 for a single location; use `hafiz-story-v1` for multiple locations.
+- **Hafiz universe (default):** Use the permanent registered cast. Hafiz is the curious, confident, resourceful lead. Keep each character's identity and signature design consistent, using the supported outfit or wardrobe. Use version 1 for a single location; use `hafiz-story-v1` for multiple locations.
 - **Independent universe:** If the user requests their own characters/world, use `hafiz-custom-v1` with supplied original GLB files or original primitive groups. Do not inject Hafiz, force the built-in cast, fabricate models, or recreate an existing game/character exactly.
 - Default to portrait 9:16 for short social videos unless the user specifies a different aspect. Keep each scene clear and proportional. Respect requested duration.
 

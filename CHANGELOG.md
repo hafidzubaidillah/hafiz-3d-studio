@@ -1,3 +1,9 @@
+## 5.3.46 — Wardrobe and pose targets (preview)
+
+- Four project-wide wardrobe styles with independent top, trim, pants and shoe colors. Reuses the articulated chibi rig and fixed cast profiles.
+- Up to 30 supporting actors with individual NPC profiles, seven cuts and independent motion. No adaptive LOD or general cloth collision.
+- Stationary sparse pose targets on the spine, head and arms, with waist pivot and attachment protection. Director 1.9.6 includes a three-character example.
+
 ## 5.3.45 — Expressive Acting (preview)
 
 - Opt-in expressive mode for locked built-in characters: asymmetric phrase gestures, body lean, head tilt, gaze, eyebrow, blink and reaction mouth; eight gesture styles and time-local dialogue cues. Previous projects keep legacy behavior.

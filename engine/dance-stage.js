@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {registry} from './registry.js?v=4.7.0';
+import {registry} from './registry.js?v=5.3.46';
 export function danceProject({count=1,bpm=120,offset=0,duration=960/bpm,style='mix',aspect='landscape',lead='HAFIZ_001'}={}){
  const team=count===3,portrait=aspect==='portrait',ids=team?['HAFIZ_001','RAKA_006','NAUFAL_007']:[lead];
  const p={version:1,character:'HAFIZ_001',universe:'hafiz-v1',motionRig:'articulated',title:'Senja • '+bpm+' BPM',duration,aspect,stage:'sunset',cast:[],performance:[],shots:[]};

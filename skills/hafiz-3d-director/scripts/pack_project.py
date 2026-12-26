@@ -107,6 +107,12 @@ def timeline(p,d,actors,ids,seen):
         require(window(a,d) and a.get("actor") in actors and a.get("action") in ACTIONS and vector(a.get("position")),"Invalid performance")
         require(number(a.get("intensity",0)) and 0<=a.get("intensity",0)<=1,"Invalid intensity")
         require(a.get("actingGesture","auto") in {"auto","explain","shrug","recoil","laugh","insist","think","celebrate","listen"},"Invalid acting gesture")
+        if "pose" in a:
+            pose=a["pose"]
+            require(isinstance(pose,dict) and pose and a["action"] in {"idle","talk","sit"} and not a.get("locomotion") and not a.get("to"),"Invalid stationary pose")
+            for joint,v in pose.items():
+                limit={"head":.85,"spine":.42}.get(joint,2.4)
+                require(joint in "head spine leftArm rightArm leftElbow rightElbow leftHand rightHand".split() and vector(v) and max(map(abs,v))<=limit,"Invalid pose joint")
         if "gait" in a: require(a["gait"]=="natural" and a.get("locomotion")=="grounded","Invalid gait")
         if "contact" in a:
             require(a["contact"] in ("check","avoid") and (a.get("locomotion")=="grounded" or (a["contact"]=="check" and "to" not in a)),"Invalid contact mode")
@@ -153,6 +159,12 @@ def safe_asset(root,name):
     path=root.joinpath(*p.parts)
     require(path.is_file() and path.resolve().is_relative_to(root.resolve()) and not path.is_symlink(),"Missing/unsafe asset: "+name)
     return path
+def clothing(c):
+    require(c.get("outfit","default") in {"default","school","sleep","sport"},"Invalid outfit")
+    if "wardrobe" not in c: return
+    w=c["wardrobe"]
+    require("outfit" not in c and isinstance(w,dict) and set(w)<={"style","top","pants","trim","shoes"} and w.get("style") in {"shirt","blazer","apron","hoodie"},"Invalid wardrobe")
+    require(all(isinstance(v,str) and re.fullmatch(r"#[0-9a-fA-F]{6}",v) for k,v in w.items() if k!="style"),"Invalid wardrobe color")
 def validate(p,root):
     ids=set(); seen=set(); models=[]
     require(p.get("acting","legacy") in {"legacy","expressive"},"Invalid acting mode")
@@ -187,11 +199,22 @@ def validate(p,root):
     else:
         require(p.get("universe")=="hafiz-v1" and p.get("motionRig")=="articulated","Use registered Hafiz universe")
         actors={"hafiz"}; identities={"HAFIZ_001"}
+        clothing(p)
+        require(len(p.get("cast",[]))<=30,"Too many supporting actors")
         for c in p.get("cast",[]):
             a,i=c.get("id"),c.get("identity")
-            require(isinstance(a,str) and re.fullmatch(r"[a-z][a-z0-9_]{0,31}",a) and a not in actors and i in CAST-identities and set(c)<={"id","identity","outfit"},"Invalid/duplicate cast")
-            require(c.get("outfit","default") in {"default","school","sleep","sport"},"Invalid outfit")
-            actors.add(a); identities.add(i)
+            require(isinstance(a,str) and re.fullmatch(r"[a-z][a-z0-9_]{0,31}",a) and a not in actors,"Invalid/duplicate cast")
+            clothing(c)
+            if "npc" in c:
+                n=c["npc"]
+                require(set(c)<={"id","npc","wardrobe","outfit"} and isinstance(n,dict) and set(n)<={"cut","skin","scarf","height","glasses"} and n.get("cut") in {"crop","part","curl","spike","bob","bun","hijab"},"Invalid NPC")
+                require(number(n.get("height",1)) and .8<=n.get("height",1)<=1.15 and type(n.get("glasses",False)) is bool and ("scarf" not in n or n["cut"]=="hijab"),"Invalid NPC profile")
+                for k in ("skin","scarf"):
+                    if k in n: require(isinstance(n[k],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",n[k]),"Invalid NPC color")
+            else:
+                require(i in CAST-identities and set(c)<={"id","identity","outfit","wardrobe"},"Invalid/duplicate identity")
+                identities.add(i)
+            actors.add(a)
         if p.get("format")=="hafiz-story-v1":
             locations={}
             for l in p.get("locations",[]):

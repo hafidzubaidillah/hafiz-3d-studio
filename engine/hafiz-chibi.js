@@ -23,7 +23,7 @@ function lock(points,w,d,normal){
  for(let i=1;i<m-1;i++)indices.push(0,i+1,i);
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();return geo;
 }
-export function hafizChibi(outfit='default',c=null){
+export function hafizChibi(outfit='default',c=null,w=null){
  // Joint nodes stay addressable by the original project track names.
  const bones=[],garments=[];
  function bone(parent,name,x=0,y=0,z=0){
@@ -33,9 +33,9 @@ export function hafizChibi(outfit='default',c=null){
  const phaseShift=c?Number(c.id.slice(-3))*.357:0;
  if(c)root.scale.setScalar(c.height);
  root.userData.identity=c?.id||'HAFIZ_001';root.name=root.userData.identity;root.userData.design='chibi-c';
- const skin=c?.skin||'#eea16c',navy=({school:'#f7f2e6',sleep:'#7796d0',sport:'#235386'})[outfit]||c?.shirt||'#202c56',
- trim=({school:'#d9dfee',sleep:'#536eaa',sport:'#193a62'})[outfit]||c?.accent||'#171f41',
- pants=outfit==='sleep'?'#435783':'#38323e',mint=c?.accent||'#37dfde',cream='#fffbeb',ink='#25151d';
+ const skin=c?.skin||'#eea16c',navy=w?.top||({school:'#f7f2e6',sleep:'#7796d0',sport:'#235386'})[outfit]||c?.shirt||'#202c56',
+ trim=w?.trim||({school:'#d9dfee',sleep:'#536eaa',sport:'#193a62'})[outfit]||c?.accent||'#171f41',
+ pants=w?.pants||(outfit==='sleep'?'#435783':'#38323e'),mint=w?.trim||c?.accent||'#37dfde',cream='#fffbeb',ink='#25151d';
  const palette=new Map(),ball=new T.SphereGeometry(1,24,18);
  function mesh(parent,geo,color,x=0,y=0,z=0){
   if(!palette.has(color))palette.set(color,new T.MeshStandardMaterial({color,roughness:.72}));
@@ -73,18 +73,18 @@ export function hafizChibi(outfit='default',c=null){
   // Dynamic vertices have no fixed rest-pose bounding sphere.
   shell.frustumCulled=false;root.add(shell);garments.push({shell,upper});
  }
- const jacket=outfit==='default';
+ const jacket=w?w.style==='hoodie':outfit==='default';
  palette.set(navy,new T.MeshStandardMaterial({color:navy,roughness:.72}));
  palette.set(pants,new T.MeshStandardMaterial({color:pants,roughness:.72}));
  garment(body,hips,navy,[[.84,0],[.88,.32],[.97,.385],[1.07,.417],[1.33,.386],[1.49,.399],[1.61,.32],[1.65,.15],[1.65,0]],.79,1.01,.16,'shirt');
  form(body,trim,[[.855,0],[.86,.355],[.886,.38],[.95,.38],[.96,.36],[.96,0]],.81);
  oval(body,skin,0,1.65,0,.18,.2,.17);
- if(jacket&&!c){
+ if(jacket&&(!c||w)){
   oval(body,navy,0,1.487,-.28,.459,.287,.247);
   line(body,trim,[[-.32,1.52,.066],[-.39,1.615,-.12],[0,1.69,-.31],[.39,1.615,-.12],[.32,1.52,.066]],.095);
   line(body,'#303f72',[[0,1.727,-.41],[0,1.568,-.521],[0,1.387,-.515],[0,1.249,-.419]],.009);
   line(body,trim,[[-.397,1.446,-.394],[-.244,1.306,-.42],[0,1.238,-.413],[.244,1.306,-.42],[.397,1.446,-.394]],.022);
-  oval(body,'#24315c',0,1.09,.287,.28,.137,.055);
+  oval(body,w?navy:'#24315c',0,1.09,.287,.28,.137,.055);
   for(const s of [-1,1]){
    line(body,trim,[[s*.15,1.203,.317],[s*.199,1.135,.33],[s*.263,1.07,.313]],.009);
    line(body,mint,[[s*.075,1.574,.224],[s*.083,1.48,.303],[s*.095,1.31,.322]],.014);
@@ -94,6 +94,28 @@ export function hafizChibi(outfit='default',c=null){
  if(outfit==='school')line(body,'#a62a3c',[[0,1.58,.234],[0,1.45,.301],[0,1.24,.32]],.039);
  if(outfit==='sleep')for(let i=0;i<3;i++)oval(body,cream,0,1.14+i*.14,.32,.022,.022,.012);
  if(outfit==='sport')line(body,mint,[[-.34,1.29,.161],[0,1.29,.313],[.34,1.29,.161]],.026);
+ if(w&&w.style!=='hoodie'){
+  const panel=(name,col,x,y,z,width,height,angle=0)=>{
+   const part=mesh(body,new T.BoxGeometry(width,height,.027),col,x,y,z);
+   part.name='wear_'+name;part.rotation.z=angle;return part;
+  };
+  if(w.style==='apron'){
+   oval(body,trim,0,1.16,.259,.348,.328,.1);
+   for(const s of [-1,1])line(body,trim,[[s*.22,1.57,.15],[s*.19,1.44,.294],[s*.164,1.32,.327]],.034);
+   panel('pocket',navy,0,1.075,.359,.30,.14);
+   panel('seam',cream,0,1.132,.377,.29,.012);
+  }else{
+   const formal=w.style==='blazer';
+   if(formal)oval(body,cream,0,1.4,.282,.17,.204,.045);
+   for(const s of [-1,1]){
+    const lapel=panel('collar',formal?trim:cream,s*.104,formal?1.395:1.502,.322,.092,formal?.39:.155,-s*.54);
+    lapel.rotation.y=s*.22;
+   }
+   if(formal)line(body,'#b63c42',[[0,1.556,.32],[0,1.47,.344],[0,1.30,.347]],.032);
+   for(let i=0;i<3;i++)oval(body,formal?'#e9b45d':trim,0,1.03+i*(formal?.085:.135),.329,.022,.022,.014);
+   panel('pocket',trim,-.224,1.335,.258,.126,.036).rotation.y=-.55;
+  }
+ }
  if(!c){const emblem=group(body,.213,1.42,.26);emblem.rotation.y=.426;
  for(const s of [-1,1])line(emblem,mint,[[s*.042,-.061,0],[s*.042,.061,0]],.014);
  line(emblem,mint,[[-.043,0,0],[.043,0,0]],.013);
@@ -119,7 +141,7 @@ export function hafizChibi(outfit='default',c=null){
   garment(leg,knee,pants,[[-.732,0],[-.696,.142],[-.648,.164],[-.593,.15],[-.543,.165],[-.469,.16],[-.405,.162],[-.35,.164],[-.28,.175],[-.12,.19],[.011,.184],[.052,0]],1.20,-.403,.194,k+'Trouser');
   form(knee,trim,[[-.35,0],[-.34,.139],[-.281,.145],[-.27,0]],1.15);
   oval(foot,cream,0,-.079,.072,.187,.066,.302);
-  oval(foot,c?.shirt||'#273459',0,-.005,.057,.181,.113,.279);
+  oval(foot,w?.shoes||c?.shirt||'#273459',0,-.005,.057,.181,.113,.279);
   oval(foot,cream,0,-.036,.215,.164,.077,.137);
   line(foot,mint,[[s*.161,.023,.044],[s*.151,.039,-.071],[s*.082,.055,-.163],[0,.06,-.18]],.018);
   for(let j=0;j<3;j++)line(foot,cream,[[-.085,.068-.013*j,.109+j*.041],[0,.093-.014*j,.111+j*.041],[.085,.068-.013*j,.109+j*.041]],.012);
@@ -238,7 +260,7 @@ export function hafizChibi(outfit='default',c=null){
   const o=mesh(g,lock(local,w,d,axis),shades[index%4]);o.material.roughness=.51;
   if(spring)tips.push({g,spring});return g;
  }
- if(c)dress(c,{head,body,oval,line,form,mesh,lockStrand:strand,cream,ink,jacket});else{
+ if(c)dress(c,{head,body,oval,line,form,mesh,lockStrand:strand,cream,ink,jacket:jacket&&!w});else{
  for(let i=0;i<15;i++){
   const a=1.05+i*(2*pi-2.10)/14,s=sin(a),c=cos(a),edge=Math.abs(cos(a/2));
   strand([[.18*s,.72,.18*c],[.75*s,.68,.72*c-.055],[.95*s,.045,.92*c-.064],[.72*s,-.45+.36*edge+.046*cos(i*3),.7*c-.07]],.207,.103,i,[s,0,c]);

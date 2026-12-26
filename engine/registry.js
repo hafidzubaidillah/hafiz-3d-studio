@@ -24,13 +24,42 @@ export function checkRoster(p){
    return p;
  }
  if(p.universe!=='hafiz-v1'||p.motionRig!=='articulated')throw Error('Use hafiz-v1 with articulated rig');
+ wardrobe(p.wardrobe);
+ if(p.wardrobe&&p.outfit!==undefined)throw Error('Choose wardrobe or outfit');
  const used=new Set();
  for(const c of [{identity:'HAFIZ_001',outfit:p.outfit},...(p.cast??[])]){
+   wardrobe(c.wardrobe);
+   if(c.wardrobe&&c.outfit!==undefined)throw Error('Choose wardrobe or outfit');
+   if(c.npc!==undefined){
+    if(!fields(c,['id','npc','wardrobe','outfit'])||typeof c.id!=='string')throw Error('NPC requires independent id');
+    castProfile(c);
+    if(c.outfit!==undefined&&!['default','school','sleep','sport'].includes(c.outfit))throw Error('Unknown outfit');
+    continue;
+   }
    identity(c.identity);
    if(used.has(c.identity))throw Error('Duplicate identity '+c.identity);
    used.add(c.identity);
-   if(Object.keys(c).some(k=>!['identity','outfit','id'].includes(k)))throw Error('Character identity is locked. Use outfit.');
+   if(Object.keys(c).some(k=>!['identity','outfit','id','wardrobe'].includes(k)))throw Error('Character identity is locked. Use outfit.');
    if(c.outfit!==undefined&&!['default','school','sleep','sport'].includes(c.outfit))throw Error('Unknown outfit');
  }
  return p;
+}
+
+const color=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+const fields=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k));
+function wardrobe(w){
+ if(w===undefined)return;
+ if(!fields(w,['style','top','trim','pants','shoes'])||!['shirt','blazer','apron','hoodie'].includes(w.style)||
+    Object.entries(w).some(([k,v])=>k!=='style'&&!color(v)))throw Error('Invalid wardrobe');
+}
+export function castProfile(c){
+ if(c.npc===undefined)return identity(c.identity);
+ const n=c.npc;
+ if(!fields(n,['cut','skin','scarf','height','glasses'])||!['crop','part','curl','spike','bob','bun','hijab'].includes(n.cut)||
+  (n.skin!==undefined&&!color(n.skin))||(n.scarf!==undefined&&(n.cut!=='hijab'||!color(n.scarf)))||
+  (n.height!==undefined&&(!Number.isFinite(n.height)||n.height<.8||n.height>1.15))||
+  (n.glasses!==undefined&&typeof n.glasses!=='boolean'))throw Error('Invalid NPC profile');
+ const seed=Array.from(c.id).reduce((s,ch)=>(s*31+ch.charCodeAt(0))%997,0);
+ return Object.freeze({id:'NPC_'+c.id+'_'+String(seed).padStart(3,'0'),name:c.id,detail:n.glasses?'round':'guest',
+  cut:n.cut,skin:n.skin??'#df9d6a',hair:n.scarf??'#467b82',height:n.height??1,shirt:c.wardrobe?.top??'#386584',accent:c.wardrobe?.trim??'#ffcd80'});
 }

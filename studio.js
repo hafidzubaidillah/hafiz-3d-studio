@@ -1,5 +1,5 @@
 import {planContacts,roundedPathClear} from './engine/contact.js?v=5.3.43.1';
-import {act,expressiveAct,actingBlocked,validateActing} from './engine/acting.js?v=5.3.45';
+import {act,applyPoseTargets,expressiveAct,actingBlocked,validateActing} from './engine/acting.js?v=5.3.46';
 import {titleLayer,orbitAt,validateDirection} from './engine/opening.js?v=5.3.42';
 import {atmosphere} from './engine/atmosphere.js?v=536';
 import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.34-text1';
@@ -17,10 +17,10 @@ import {planMotion,stridePose} from './engine/locomotion.js?v=5.3.44';
 let motionPlan=new Map();
 import {dancePose,validateDance} from './engine/dance.js?v=5.3.41.6';
 import {makeBeat,detectBeat,wav} from './engine/rhythm.js?v=1';
-import {danceProject,sunset} from './engine/dance-stage.js?v=1';
-import {registry} from './engine/registry.js?v=4.7.0';
+import {danceProject,sunset} from './engine/dance-stage.js?v=5.3.46';
+import {registry} from './engine/registry.js?v=5.3.46';
 let stage52=null;
-import {classroomDemo,classroomPlan,makeClassroom} from './engine/classroom.js?v=5.3.45';
+import {classroomDemo,classroomPlan,makeClassroom} from './engine/classroom.js?v=5.3.46';
 let classroom=null;
 import {renderLook,validateLook} from './engine/looks.js?v=528';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -29,13 +29,13 @@ import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
 import {buildObjects,disposeObjects,optimizeGeometry} from './engine/geometry-builder.js?v=5.3.35-geometry1';
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.7';
 import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41.5';
-import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=4.7.0';
+import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=5.3.46';
 import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.41.6';
 import {applyPoseFrame} from './engine/motion-pipeline.js?v=5.3.41.6';
-import {compileStory,compileLocations} from './engine/story.js?v=5.3.45';
-import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.45';
+import {compileStory,compileLocations} from './engine/story.js?v=5.3.46';
+import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.46';
 
-import {checkRoster,identity} from './engine/registry.js?v=4.7.0';
+import {checkRoster,castProfile} from './engine/registry.js?v=5.3.46';
 import {bedroom} from './engine/bedroom.js?v=4.7.0';
 import {world} from './engine/world.js?v=4.7.0';
 import {demo,validate,shotAt} from './engine/project.js?v=4.7.0';
@@ -81,7 +81,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='HAFIZ 5.3.45 preview';
+$('engineVersion').textContent='HAFIZ 5.3.46 preview';
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){lens.reset();const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
@@ -120,7 +120,7 @@ r.setRenderTarget(null);r.clear();r.render(insert,cam);return true
 function finishFrame(t){const shot=shotAt(p,t);poseSupporting(supporting,shot,t,level(t));const clips=p.performance??[];const castActors=new Map([["hafiz",actor],...[...supporting].map(([id,e])=>[id,e.actor])]);const owners=applyPoseFrame({actors:castActors,clips,motionPlan,t,duration:p.duration,fallbackAction:id=>id==="hafiz"?shot.motion:shot.cast?.[id]?.motion,applyPerformance,secondary:(id,a,info)=>(id==="hafiz"||a.root.visible)&&a.secondary?.(t,info.action),stridePose,dancePose});
 const cue=dialogueAt(p.dialogue??[],t,p.duration);
 if(!classroom){if(p.acting==='expressive')expressiveAct(castActors,owners,t,p.attachments,cue,shot);else act(castActors,owners,t,p.attachments);}
-if(p.dialogue?.length){for(const [id,a] of castActors){const active=id===cue?.actor;const mouthLevel=active?(buffer?level(t):.25+.65*Math.abs(Math.sin(t*13))):0;if(a.speak)a.speak(mouthLevel);else a.joints.mouth.scale.y=.025+.09*mouthLevel}}attachments.reset();applyTracks(tracks,t,(id,target)=>actingBlocked(id,owners.get(id),t,p.attachments)||(target.endsWith('.head')&&owners.get(id)?.clip?.lookAt));const activeAttachments=attachments.apply(t);
+if(p.dialogue?.length){for(const [id,a] of castActors){const active=id===cue?.actor;const mouthLevel=active?(buffer?level(t):.25+.65*Math.abs(Math.sin(t*13))):0;if(a.speak)a.speak(mouthLevel);else a.joints.mouth.scale.y=.025+.09*mouthLevel}}if(!classroom)applyPoseTargets(castActors,owners,t,p.attachments);attachments.reset();applyTracks(tracks,t,(id,target)=>actingBlocked(id,owners.get(id),t,p.attachments)||(target.endsWith('.head')&&owners.get(id)?.clip?.lookAt));const activeAttachments=attachments.apply(t);
 if(classroom){
  for(const [id,a] of castActors)if(id!=='guru'){for(const side of ['left','right']){a.joints[side+'Arm'].rotation.x=-1.36;a.joints[side+'Elbow'].rotation.x=-.52}}
  const guru=castActors.get('guru');guru.speak(.22+.54*Math.abs(Math.sin(t*8)));
@@ -171,11 +171,11 @@ else if(q.crowd!==undefined)throw Error('Crowd requires classroom');
 validateLook(q);
 const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(migrateCharacters(compileStory(reviseCatch(q))))))));next.shots.forEach(validateFocus);validateDance(next);validateActing(next);validateDirection(next);planMotion({...next,motionTransitions:'off'});
 next.performance=next.performance?.map(c=>({...c}));
-const contacts=planContacts(next,id=>id==='hafiz'?1:identity(next.cast.find(a=>a.id===id).identity).height);
-const planned=planMotion(next,{pathClear:(c,path)=>roundedPathClear(next,c,path,c.actor==='hafiz'?1:identity(next.cast.find(a=>a.id===c.actor).identity).height)});next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);console.info('HAFIZ geometry',optimizeGeometry(objects));
-const candidate=new Map();let nextTracks,nextAttachments,nextLocations;const nextActor=hafizChibi(next.outfit);
+const contacts=planContacts(next,id=>id==='hafiz'?1:castProfile(next.cast.find(a=>a.id===id)).height);
+const planned=planMotion(next,{pathClear:(c,path)=>roundedPathClear(next,c,path,c.actor==='hafiz'?1:castProfile(next.cast.find(a=>a.id===c.actor)).height)});next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);console.info('HAFIZ geometry',optimizeGeometry(objects));
+const candidate=new Map();let nextTracks,nextAttachments,nextLocations;const nextActor=hafizChibi(next.outfit,null,next.wardrobe);
 try{
-  for(const style of next.cast??[]){const a=hafizChibi(style.outfit,identity(style.identity));candidate.set(style.id,{actor:a,reset:snapshotPose(a)})}
+  for(const style of next.cast??[]){const a=hafizChibi(style.outfit,castProfile(style),style.wardrobe);candidate.set(style.id,{actor:a,reset:snapshotPose(a)})}
   const castActors=new Map([...candidate].map(([id,e])=>[id,e.actor]));
   nextTracks=compileTracks(next.tracks,objects,nextActor,next.duration,castActors);
   const allActors=new Map([['hafiz',nextActor],...castActors]);
@@ -324,7 +324,7 @@ if(ab){
     audioCodec='opus';
   }
 }
-const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarget(),video:{codec:'avc',width,height},...(ab?{audio:{codec:audioCodec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels}}:{}),fastStart:'in-memory'});let err;enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(config);if(ab){const cfg={codec:audioCodec==='aac'?'mp4a.40.2':'opus',sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:128000};ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure(cfg);for(let i=0;i<ab.length;i+=1024){const len=Math.min(1024,ab.length-i),data=new Float32Array(len*ab.numberOfChannels);for(let c=0;c<ab.numberOfChannels;c++)data.set(ab.getChannelData(c).subarray(i,i+len),c*len);const a=new AudioData({format:'f32-planar',sampleRate:ab.sampleRate,numberOfFrames:len,numberOfChannels:ab.numberOfChannels,timestamp:Math.round(i*1e6/ab.sampleRate),data});ae.encode(a);a.close();while(ae.encodeQueueSize>20&&!err)await new Promise(resolve=>setTimeout(resolve,1));if(err)throw err}await ae.flush()}for(let i=0;i<n;i++){if(err)throw err;draw(i/fps);const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();if(enc.encodeQueueSize>5)await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.45 preview'+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase():''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false)}};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
+const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarget(),video:{codec:'avc',width,height},...(ab?{audio:{codec:audioCodec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels}}:{}),fastStart:'in-memory'});let err;enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(config);if(ab){const cfg={codec:audioCodec==='aac'?'mp4a.40.2':'opus',sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:128000};ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure(cfg);for(let i=0;i<ab.length;i+=1024){const len=Math.min(1024,ab.length-i),data=new Float32Array(len*ab.numberOfChannels);for(let c=0;c<ab.numberOfChannels;c++)data.set(ab.getChannelData(c).subarray(i,i+len),c*len);const a=new AudioData({format:'f32-planar',sampleRate:ab.sampleRate,numberOfFrames:len,numberOfChannels:ab.numberOfChannels,timestamp:Math.round(i*1e6/ab.sampleRate),data});ae.encode(a);a.close();while(ae.encodeQueueSize>20&&!err)await new Promise(resolve=>setTimeout(resolve,1));if(err)throw err}await ae.flush()}for(let i=0;i<n;i++){if(err)throw err;draw(i/fps);const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();if(enc.encodeQueueSize>5)await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.46 preview'+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase():''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false)}};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
 
 
-function migrateCharacters(p){if(p.universe!==undefined)return p;const used=new Set();const pool=registry.filter(c=>c.id!=="HAFIZ_001");const cast=(p.cast??[]).map(c=>{const key=c.id.toLowerCase().replace(/[^a-z0-9]/g,"");const v=pool.find(x=>!used.has(x.id)&&x.name.toLowerCase().replace(/[^a-z0-9]/g,"")===key)??pool.find(x=>!used.has(x.id));if(!v)throw Error("Character limit exceeded");used.add(v.id);return {id:c.id,identity:v.id,outfit:c.outfit??"default"}});return {...p,universe:"hafiz-v1",motionRig:"articulated",cast};}
+function migrateCharacters(p){if(p.universe!==undefined)return p;if(p.cast?.some(c=>c.npc||c.wardrobe))throw Error('Use universe: hafiz-v1 for NPCs and wardrobe');const used=new Set();const pool=registry.filter(c=>c.id!=="HAFIZ_001");const cast=(p.cast??[]).map(c=>{const key=c.id.toLowerCase().replace(/[^a-z0-9]/g,"");const v=pool.find(x=>!used.has(x.id)&&x.name.toLowerCase().replace(/[^a-z0-9]/g,"")===key)??pool.find(x=>!used.has(x.id));if(!v)throw Error("Character limit exceeded");used.add(v.id);return {id:c.id,identity:v.id,outfit:c.outfit??"default"}});return {...p,universe:"hafiz-v1",motionRig:"articulated",cast};}
