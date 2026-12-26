@@ -1,3 +1,9 @@
+## 5.3.48 — Facial accents and timeline effects (includes 5.3.47)
+
+- Optional faceIntensity for performance clips. Expression-specific brow, mouth, eye, tear and sweat accents keep the original character rig.
+- Instanced puddles, ripples, splash, rain, dust, steam and sparkles. Scene-local time for stories, fixed world positions, deterministic seeks. No automatic physical interaction.
+- Director 1.9.7 includes the six-second example and packer checks.
+
 ## 5.3.46 — Wardrobe and pose targets (preview)
 
 - Four project-wide wardrobe styles with independent top, trim, pants and shoe colors. Reuses the articulated chibi rig and fixed cast profiles.

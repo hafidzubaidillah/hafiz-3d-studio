@@ -82,7 +82,18 @@ def tracks(rows,d,targets,seen,upper=None):
             group=windows.setdefault(target,[])
             require(not any(a<y and x<b for x,y in group),"Overlapping additive track")
             group.append((a,b))
+def particle_count(e):
+    return 1 if e["type"]=="puddle" else e.get("count",3 if e["type"]=="ripple" else 32)
+def check_effects(rows):
+    require(isinstance(rows,list) and len(rows)<=128,"Invalid effects list")
+    for e in rows:
+        require(isinstance(e,dict) and e.get("type") in {"puddle","ripple","splash","rain","steam","dust","sparkle"} and vector(e.get("position")),"Invalid effect")
+        require(type(e.get("count",1)) is int and 1<=e.get("count",1)<=256 and number(e.get("size",1)) and .05<=e.get("size",1)<=20,"Invalid effect size/count")
+        if "color" in e: require(isinstance(e["color"],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",e["color"]),"Invalid effect color")
+    require(sum(map(particle_count,rows))<=4096,"Too many particles")
 def timeline(p,d,actors,ids,seen):
+    check_effects(p.get("effects",[]))
+    for e in p.get("effects",[]): require(window(e,d),"Invalid effect interval")
     last=0
     for s in p.get("shots",[]):
         require(window(s,d) and abs(s["start"]-last)<=1e-6, "Shot gap/overlap")
@@ -106,6 +117,7 @@ def timeline(p,d,actors,ids,seen):
     for a in p.get("performance",[]):
         require(window(a,d) and a.get("actor") in actors and a.get("action") in ACTIONS and vector(a.get("position")),"Invalid performance")
         require(number(a.get("intensity",0)) and 0<=a.get("intensity",0)<=1,"Invalid intensity")
+        require(number(a.get("faceIntensity",0)) and 0<=a.get("faceIntensity",0)<=1,"Invalid face intensity")
         require(a.get("actingGesture","auto") in {"auto","explain","shrug","recoil","laugh","insist","think","celebrate","listen"},"Invalid acting gesture")
         if "pose" in a:
             pose=a["pose"]
@@ -221,6 +233,8 @@ def validate(p,root):
                 require(l["id"] not in locations,"Duplicate location");locations[l["id"]]=l
                 require(all(o.get("id") for o in l["objects"]),"Location objects require ID");objects(l["objects"],ids)
             d=0; scenes=set()
+            require("effects" not in p,"Put effects in individual scenes")
+            check_effects([e for sc in p.get("scenes",[]) for e in sc.get("effects",[])])
             all_tracks=[t for sc in p.get("scenes",[]) for t in sc.get("tracks",[])]
             require(len(all_tracks)<=800 and sum(t.get("mode")!="additive" for t in all_tracks)<=200,"Too many story tracks")
             for s in p.get("scenes",[]):

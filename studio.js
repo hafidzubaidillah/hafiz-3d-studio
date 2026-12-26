@@ -1,5 +1,7 @@
+import {createEffects,validateEffects} from './engine/effects.js?v=5.3.48';
+let effects;
 import {planContacts,roundedPathClear} from './engine/contact.js?v=5.3.43.1';
-import {act,applyPoseTargets,expressiveAct,actingBlocked,validateActing} from './engine/acting.js?v=5.3.46';
+import {act,applyPoseTargets,expressiveAct,actingBlocked,validateActing} from './engine/acting.js?v=5.3.48';
 import {titleLayer,orbitAt,validateDirection} from './engine/opening.js?v=5.3.42';
 import {atmosphere} from './engine/atmosphere.js?v=536';
 import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.34-text1';
@@ -20,7 +22,7 @@ import {makeBeat,detectBeat,wav} from './engine/rhythm.js?v=1';
 import {danceProject,sunset} from './engine/dance-stage.js?v=5.3.46';
 import {registry} from './engine/registry.js?v=5.3.46';
 let stage52=null;
-import {classroomDemo,classroomPlan,makeClassroom} from './engine/classroom.js?v=5.3.46';
+import {classroomDemo,classroomPlan,makeClassroom} from './engine/classroom.js?v=5.3.48';
 let classroom=null;
 import {renderLook,validateLook} from './engine/looks.js?v=528';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -32,8 +34,8 @@ import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41.5'
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=5.3.46';
 import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.41.6';
 import {applyPoseFrame} from './engine/motion-pipeline.js?v=5.3.41.6';
-import {compileStory,compileLocations} from './engine/story.js?v=5.3.46';
-import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.46';
+import {compileStory,compileLocations} from './engine/story.js?v=5.3.48';
+import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.48';
 
 import {checkRoster,castProfile} from './engine/registry.js?v=5.3.46';
 import {bedroom} from './engine/bedroom.js?v=4.7.0';
@@ -81,7 +83,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='HAFIZ 5.3.46 preview';
+$('engineVersion').textContent='HAFIZ 5.3.48 preview';
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){lens.reset();const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
@@ -121,6 +123,8 @@ function finishFrame(t){const shot=shotAt(p,t);poseSupporting(supporting,shot,t,
 const cue=dialogueAt(p.dialogue??[],t,p.duration);
 if(!classroom){if(p.acting==='expressive')expressiveAct(castActors,owners,t,p.attachments,cue,shot);else act(castActors,owners,t,p.attachments);}
 if(p.dialogue?.length){for(const [id,a] of castActors){const active=id===cue?.actor;const mouthLevel=active?(buffer?level(t):.25+.65*Math.abs(Math.sin(t*13))):0;if(a.speak)a.speak(mouthLevel);else a.joints.mouth.scale.y=.025+.09*mouthLevel}}if(!classroom)applyPoseTargets(castActors,owners,t,p.attachments);attachments.reset();applyTracks(tracks,t,(id,target)=>actingBlocked(id,owners.get(id),t,p.attachments)||(target.endsWith('.head')&&owners.get(id)?.clip?.lookAt));const activeAttachments=attachments.apply(t);
+for(const [id,{clip}] of owners)if(clip?.faceIntensity&&castActors.get(id).root.visible)castActors.get(id).accent(t,clip);
+effects?.draw(t);
 if(classroom){
  for(const [id,a] of castActors)if(id!=='guru'){for(const side of ['left','right']){a.joints[side+'Arm'].rotation.x=-1.36;a.joints[side+'Elbow'].rotation.x=-.52}}
  const guru=castActors.get('guru');guru.speak(.22+.54*Math.abs(Math.sin(t*8)));
@@ -169,7 +173,7 @@ if(plan)q=plan.project;
 else if(q.crowd!==undefined)throw Error('Crowd requires classroom');
 
 validateLook(q);
-const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(migrateCharacters(compileStory(reviseCatch(q))))))));next.shots.forEach(validateFocus);validateDance(next);validateActing(next);validateDirection(next);planMotion({...next,motionTransitions:'off'});
+const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(migrateCharacters(compileStory(reviseCatch(q))))))));next.shots.forEach(validateFocus);validateDance(next);validateActing(next);validateEffects(next);validateDirection(next);planMotion({...next,motionTransitions:'off'});
 next.performance=next.performance?.map(c=>({...c}));
 const contacts=planContacts(next,id=>id==='hafiz'?1:castProfile(next.cast.find(a=>a.id===id)).height);
 const planned=planMotion(next,{pathClear:(c,path)=>roundedPathClear(next,c,path,c.actor==='hafiz'?1:castProfile(next.cast.find(a=>a.id===c.actor)).height)});next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);console.info('HAFIZ geometry',optimizeGeometry(objects));
@@ -189,7 +193,7 @@ if(classroom){scene.add(classroom.root);classroom.count=plan.seats.length}
 disposeObjects(actor.root);actor=nextActor;resetPose=snapshotPose(actor);scene.add(actor.root);for(const e of supporting.values())disposeObjects(e.actor.root);
 supporting=candidate;for(const e of supporting.values())scene.add(e.actor.root);attachments=nextAttachments;locations=nextLocations;
 scenery?.dispose();tracks=nextTracks;clearPhoneScreens();disposeObjects(dynamic);dynamic=objects;scene.add(dynamic);p=next;lens.reset();motionPlan=planned;
-scenery=livingSets(scene,p,dynamic,plan);direct=prepareDirection(p,dynamic);
+effects?.dispose();effects=createEffects(scene,p);scenery=livingSets(scene,p,dynamic,plan);direct=prepareDirection(p,dynamic);
 if(p.aspect==='portrait'||p.aspect==='landscape'){$('ratio').value=p.aspect==='portrait'?'tall':'wide';size()}
 $('seek').max=p.duration;$('seek').value=0;preparePhoneScreens(q.phoneScreens);draw(0);projectValid=true;$('render').disabled=false;status('Ready • '+p.duration+' seconds • '+tracks.length+' tracks • '+(classroom?classroom.count+' siswa + 1 guru':(stage52&&p.performance?new Set(p.performance.map(c=>c.actor)).size:supporting.size+1)+' cast')+(contacts.length?' • '+contacts.join(' • '):''))}
 async function decode(blob){if(!ctx)ctx=new AudioContext({sampleRate:48000});return ctx.decodeAudioData(await blob.arrayBuffer())}
@@ -205,7 +209,7 @@ if(/\.zip$/i.test(f.name)){
  if(Object.values(z.files).reduce((n,e)=>n+(e.dir?0:e._data.uncompressedSize),0)>150*1024*1024)throw Error('Expanded ZIP exceeds 150 MiB');const entry=z.file('project.json');if(!entry)throw Error('ZIP needs project.json');q=JSON.parse(await entry.async('string'));let a=z.file('audio/narration.mp3')||z.file('audio/narration.wav');if(!a){a=z.file('audio/soundtrack.mp3')||z.file('audio/soundtrack.wav');role='soundtrack'}if(a)b=await decode(await a.async('blob'))}else q=JSON.parse(await f.text());if(q.format==='hafiz-custom-v1'){
  const {customScene}=await import('./engine/custom.js?v=4.7.7');
  validateLook(q);const candidate=await customScene(q,z);
- stage52?.dispose();stage52=null;classroom?.dispose();classroom=null;independent?.dispose();scenery?.dispose();scenery=null;independent=candidate;p=q;tracks=candidate.tracks;
+ stage52?.dispose();stage52=null;classroom?.dispose();classroom=null;independent?.dispose();scenery?.dispose();scenery=null;effects?.dispose();effects=null;independent=candidate;p=q;tracks=candidate.tracks;
  $('ratio').value=p.aspect==='portrait'?'tall':'wide';size();
  $('seek').max=p.duration;$('seek').value=0;
  projectValid=true;$('render').disabled=false;status('Ready • Custom 3D • '+p.duration+' seconds');
@@ -324,7 +328,7 @@ if(ab){
     audioCodec='opus';
   }
 }
-const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarget(),video:{codec:'avc',width,height},...(ab?{audio:{codec:audioCodec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels}}:{}),fastStart:'in-memory'});let err;enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(config);if(ab){const cfg={codec:audioCodec==='aac'?'mp4a.40.2':'opus',sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:128000};ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure(cfg);for(let i=0;i<ab.length;i+=1024){const len=Math.min(1024,ab.length-i),data=new Float32Array(len*ab.numberOfChannels);for(let c=0;c<ab.numberOfChannels;c++)data.set(ab.getChannelData(c).subarray(i,i+len),c*len);const a=new AudioData({format:'f32-planar',sampleRate:ab.sampleRate,numberOfFrames:len,numberOfChannels:ab.numberOfChannels,timestamp:Math.round(i*1e6/ab.sampleRate),data});ae.encode(a);a.close();while(ae.encodeQueueSize>20&&!err)await new Promise(resolve=>setTimeout(resolve,1));if(err)throw err}await ae.flush()}for(let i=0;i<n;i++){if(err)throw err;draw(i/fps);const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();if(enc.encodeQueueSize>5)await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.46 preview'+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase():''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false)}};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
+const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarget(),video:{codec:'avc',width,height},...(ab?{audio:{codec:audioCodec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels}}:{}),fastStart:'in-memory'});let err;enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(config);if(ab){const cfg={codec:audioCodec==='aac'?'mp4a.40.2':'opus',sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:128000};ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure(cfg);for(let i=0;i<ab.length;i+=1024){const len=Math.min(1024,ab.length-i),data=new Float32Array(len*ab.numberOfChannels);for(let c=0;c<ab.numberOfChannels;c++)data.set(ab.getChannelData(c).subarray(i,i+len),c*len);const a=new AudioData({format:'f32-planar',sampleRate:ab.sampleRate,numberOfFrames:len,numberOfChannels:ab.numberOfChannels,timestamp:Math.round(i*1e6/ab.sampleRate),data});ae.encode(a);a.close();while(ae.encodeQueueSize>20&&!err)await new Promise(resolve=>setTimeout(resolve,1));if(err)throw err}await ae.flush()}for(let i=0;i<n;i++){if(err)throw err;draw(i/fps);const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();if(enc.encodeQueueSize>5)await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.48 preview'+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase():''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false)}};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
 
 
 function migrateCharacters(p){if(p.universe!==undefined)return p;if(p.cast?.some(c=>c.npc||c.wardrobe))throw Error('Use universe: hafiz-v1 for NPCs and wardrobe');const used=new Set();const pool=registry.filter(c=>c.id!=="HAFIZ_001");const cast=(p.cast??[]).map(c=>{const key=c.id.toLowerCase().replace(/[^a-z0-9]/g,"");const v=pool.find(x=>!used.has(x.id)&&x.name.toLowerCase().replace(/[^a-z0-9]/g,"")===key)??pool.find(x=>!used.has(x.id));if(!v)throw Error("Character limit exceeded");used.add(v.id);return {id:c.id,identity:v.id,outfit:c.outfit??"default"}});return {...p,universe:"hafiz-v1",motionRig:"articulated",cast};}

@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "aspect": "landscape",
+  "character": "HAFIZ_001",
+  "title": "Hafiz Kena Ciprat",
+  "duration": 6,
+  "acting": "expressive",
+  "objects": [
+    {
+      "id": "paving",
+      "type": "box",
+      "size": [
+        30,
+        0.2,
+        30
+      ],
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "color": "#6e8797"
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 2,
+      "environment": "custom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "camera": "wide",
+      "orbit": {
+        "actor": "hafiz",
+        "height": 1.49,
+        "aim": 1.49,
+        "radius": 6.15,
+        "from": 0,
+        "to": 0
+      }
+    },
+    {
+      "start": 2,
+      "end": 6,
+      "environment": "custom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "camera": "wide",
+      "orbit": {
+        "actor": "hafiz",
+        "height": 2.15,
+        "aim": 2.15,
+        "radius": 3.4,
+        "from": 0,
+        "to": 0
+      }
+    }
+  ],
+  "performance": [
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 0,
+      "end": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "expression": "happy",
+      "faceIntensity": 1
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 1,
+      "end": 2,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "expression": "surprised",
+      "faceIntensity": 1
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 2,
+      "end": 3,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "expression": "confused",
+      "faceIntensity": 1
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 3,
+      "end": 4,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "expression": "angry",
+      "faceIntensity": 1
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 4,
+      "end": 5,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "expression": "panic",
+      "faceIntensity": 1
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 5,
+      "end": 6,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "expression": "laugh",
+      "faceIntensity": 1
+    }
+  ],
+  "effects": [
+    {
+      "type": "puddle",
+      "start": 0,
+      "end": 2,
+      "position": [
+        0,
+        0,
+        0.3
+      ],
+      "size": 1.53,
+      "count": 1
+    },
+    {
+      "type": "ripple",
+      "start": 0,
+      "end": 2,
+      "position": [
+        0,
+        0,
+        0.32
+      ],
+      "size": 1.13,
+      "count": 3
+    },
+    {
+      "type": "splash",
+      "start": 0.9,
+      "end": 1.98,
+      "position": [
+        -0.48,
+        0,
+        0.54
+      ],
+      "size": 1.23,
+      "count": 46
+    },
+    {
+      "type": "splash",
+      "start": 1,
+      "end": 2,
+      "position": [
+        0.56,
+        0,
+        0.52
+      ],
+      "size": 1.18,
+      "count": 38
+    },
+    {
+      "type": "rain",
+      "start": 0,
+      "end": 2,
+      "position": [
+        0,
+        0,
+        -0.6
+      ],
+      "size": 4,
+      "count": 103
+    }
+  ]
+}

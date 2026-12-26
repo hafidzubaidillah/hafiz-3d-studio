@@ -177,7 +177,8 @@ export function hafizChibi(outfit='default',c=null,w=null){
   const level=Math.round(Math.max(faceState.level,faceState.reactionMouth??0)*4)/4,blink=Math.round(faceState.blink*4)/4,yaw=Math.round(faceState.yaw*4)/4,pitch=Math.round(faceState.pitch*4)/4;
   const brow=Math.round((faceState.brow??0)*4)/4,eye=Math.round((faceState.eye??0)*4)/4;
   const reaction=Math.round((faceState.reactionMouth??0)*4)/4;
-  const key=[expr,level,blink,yaw,pitch,brow,eye,reaction].join(':');if(key===faceKey)return;faceKey=key;
+  const power=faceState.power??0,beat=faceState.beat??0;
+  const key=[expr,level,blink,yaw,pitch,brow,eye,reaction,power,beat].join(':');if(key===faceKey)return;faceKey=key;
   if(faceCache.has(key)){const cached=faceCache.get(key);faceCache.delete(key);faceCache.set(key,cached);ctx.putImageData(cached,0,0);texture.needsUpdate=true;return;}
   ctx.fillStyle=skin;ctx.fillRect(0,0,1024,512);
   const styles=["happy","neutral","sad","excited","laugh","smirk","angry","sleepy","dizzy","annoyed","pout","furious","surprised","blush","shy","worried","content","panic","giggle","scold","love","confused","awkward","blank"];
@@ -186,13 +187,14 @@ export function hafizChibi(outfit='default',c=null,w=null){
   const stroke=(col,w,draw)=>{ctx.beginPath();draw();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()};
   ctx.save();
   for(const sign of [-1,1]){
-   const x=256+sign*62,y=264,h=Math.max(2,40*blink*(shock?1.12:angry?.72:1)*(1+eye*.25));
+   const x=256+sign*62,y=264,h=Math.max(2,40*blink*(shock?1.12:angry?.72:1)*(1+eye*.25)*(1+power*(n===21?sign*.29:n===5||n===9?-.52:angry?-.29:shock?.25:sad?-.18:0)));
    const shape=()=>{ctx.moveTo(x-39,y+3);ctx.bezierCurveTo(x-35,y-h,x-8,y-h*1.2,x+12,y-h*.91);ctx.quadraticCurveTo(x+39,y-h*.65,x+39,y+7);ctx.quadraticCurveTo(x+9,y+h*.95,x-20,y+h*.65);ctx.quadraticCurveTo(x-35,y+h*.4,x-39,y+3);ctx.closePath()};
    if(n===8){stroke('#59352d',5,()=>{for(let i=0;i<=64;i++){const a=i/64*4*pi,r=25*(1-i/64);ctx[i?'lineTo':'moveTo'](x+r*cos(a),y+r*sin(a))}})}
    else if(closed||blink<.16){stroke('#39232b',7,()=>{ctx.moveTo(x-32,y);ctx.quadraticCurveTo(x,y+(smile?-24:17),x+32,y)});}
    else{
     ctx.beginPath();shape();ctx.fillStyle='#fffaf2';ctx.fill();ctx.save();ctx.clip();
-    const px=x+8*Math.tanh(yaw*2),py=y+4*Math.tanh(pitch*2),g=ctx.createLinearGradient(0,py-29,0,py+29);g.addColorStop(0,'#34212b');g.addColorStop(.5,'#a65a28');g.addColorStop(1,'#ffd178');
+    const px=x+8*Math.tanh(yaw*2)+power*(n===5||n===9?10:n===17?beat*10:0),py=y+4*Math.tanh(pitch*2)+power*(sad?7:n===21?-5:0),g=ctx.createLinearGradient(0,py-29,0,py+29);g.addColorStop(0,'#34212b');g.addColorStop(.5,'#a65a28');g.addColorStop(1,'#ffd178');
+    if(n===17&&power){ellipse(px,py,10,17,ink);ellipse(px-3,py-5,3,5,cream)}
     if(n!==17){ellipse(px,py,shock?17:25,33,'#38232c');ellipse(px,py,shock?15:23,31,g);
     ctx.save();ctx.beginPath();ctx.ellipse(px,py,shock?15:23,31,0,0,2*pi);ctx.clip();
     for(let k=0;k<24;k++){const a=k*pi/12,rx=shock?15:21;stroke(k%3===0?'rgba(255,224,139,.55)':'rgba(83,35,27,.38)',.65,()=>{ctx.moveTo(px+rx*.57*cos(a),py+16*sin(a));ctx.quadraticCurveTo(px+rx*.78*cos(a+.07),py+23*sin(a+.07),px+rx*.97*cos(a),py+27*sin(a))})}
@@ -203,12 +205,40 @@ export function hafizChibi(outfit='default',c=null,w=null){
     for(let j=0;j<4;j++){const lx=x+sign*(28-j*6),ly=y-h*.55-j*3;ctx.beginPath();ctx.moveTo(lx-sign*3,ly+4);ctx.quadraticCurveTo(lx+sign*8,ly-2,lx+sign*(13-j),ly-10);ctx.quadraticCurveTo(lx+sign*4,ly+5,lx-sign*3,ly+4);ctx.fillStyle='#30202a';ctx.fill()}
     stroke('#a76660',1.6,()=>{ctx.moveTo(x-25,y-h-5);ctx.quadraticCurveTo(x,y-h-13,x+24,y-h-3)});
    }
-   const by=(shock?200:214)-brow*14,tilt=angry?sign*13:sad?-sign*11:0;
+   const by=(shock?200:214)-brow*14+power*(n===21?-sign*19:n===5?sign*14:angry?5:shock?-9:-4)+beat*power*4;
+   const tilt=(angry?sign*13:sad?-sign*11:0)+power*(angry?-sign*31:sad?sign*26:n===21?8:0);
    ctx.beginPath();ctx.moveTo(x-32,by-tilt);ctx.quadraticCurveTo(x-5,by-13,x+31,by+tilt);ctx.quadraticCurveTo(x+3,by-5,x-32,by-tilt+6);ctx.closePath();ctx.fillStyle='#38232a';ctx.fill();
+   if(power){
+    ctx.save();ctx.globalAlpha=power;
+    if(smile||n===4)ellipse(x+sign*13,312,22,9,'rgba(255,100,100,.40)');
+    if(n===4||n===2||n===17){
+     const tx=x+sign*34,ty=(n===4?280:296)+beat*5;
+     ellipse(tx,ty,9,n===2?18:10,'#48bce9');ellipse(tx-2,ty-4,4,5,'#e4fcff');
+    }
+    if(sign===1&&[17,21,22].includes(n)){
+     const y0=224+beat*9;ctx.fillStyle='#55cdf7';ctx.beginPath();ctx.moveTo(379,y0-22);
+     ctx.bezierCurveTo(370,y0-4,356,y0+13,376,y0+17);ctx.bezierCurveTo(395,y0+17,388,y0-3,379,y0-22);ctx.fill();ellipse(374,y0+6,3,5,'white');
+    }
+    if(sign===1&&angry)for(const dx of [-1,1])for(const dy of [-1,1])stroke('#d52b32',5,()=>{ctx.moveTo(355+dx*18,201+dy*4);ctx.quadraticCurveTo(355+dx*4,201+dy*4,355+dx*4,201+dy*18)});
+    ctx.restore();
+   }
    if([13,14,20,22].includes(n)){const bx=256+sign*85;const g=ctx.createRadialGradient(bx,316,1,bx,316,24);g.addColorStop(0,'rgba(225,77,99,.65)');g.addColorStop(1,'rgba(225,77,99,0)');ellipse(bx,316,24,13,g);for(let j=-1;j<=1;j++)stroke('#c86c73',2,()=>{ctx.moveTo(bx+j*6,313);ctx.lineTo(bx+j*6-2,320)})}
   }
   stroke('#9d5b48',3,()=>{ctx.moveTo(255,307);ctx.quadraticCurveTo(263,314,255,320)});
-  if(level>.06||[0,3,4,8,11,12,13,17,18,19,21,22].includes(n)){const h=shock?13+reaction*7:8+level*12;ellipse(256,344,shock?10:24,h,'#6a2936');if(!shock){ellipse(256,340,17,3,'#fff5e8');ellipse(256,349,12,4,'#ef8492')}}
+  if(power&&n!==1){
+   const width=18+power*(n===21?3:shock?6:smile?25:15),h=4+level*12+power*(n===4?22:n===17?27:shock?17:angry?10:smile?11:2);
+   const skew=power*(n===5?16:n===21?-9:0),y=345;
+   ctx.save();ctx.translate(256,y);ctx.rotate(-skew*.016);
+   if(sad&&n!==17&&level<.1)stroke('#703136',5,()=>{ctx.moveTo(-width,7);ctx.quadraticCurveTo(0,-16,width,7)});
+   else if(shock&&n!==21){ellipse(0,0,width*.75,h,'#552032');ellipse(0,h*.5,width*.45,h*.25,'#f58292')}
+   else{
+    ctx.beginPath();ctx.moveTo(-width,smile?-7:3);ctx.quadraticCurveTo(0,smile?-2:-h,width,smile?-7:3);
+    ctx.bezierCurveTo(width*.68,h*1.5,-width*.68,h*1.5,-width,smile?-7:3);ctx.fillStyle='#632136';ctx.fill();ctx.clip();
+    if(smile||angry)ellipse(0,-5,width,angry?10:9,cream);
+    ellipse(0,h*.95,width*.68,h*.46,'#f67f94');
+   }
+   ctx.restore();
+  }else if(level>.06||[0,3,4,8,11,12,13,17,18,19,21,22].includes(n)){const h=shock?13+reaction*7:8+level*12;ellipse(256,344,shock?10:24,h,'#6a2936');if(!shock){ellipse(256,340,17,3,'#fff5e8');ellipse(256,349,12,4,'#ef8492')}}
   else if([6,15].includes(n)){ellipse(256,344,20,7,'#65303a');ellipse(256,344,17,4,'#fff4e9')}
   else stroke('#71323a',4,()=>{ctx.moveTo(239,343);ctx.quadraticCurveTo(256,sad||angry?332:smile?355:344,275,n===5?338:343)});
   ctx.restore();if(faceCache.size>=faceCacheLimit)faceCache.delete(faceCache.keys().next().value);faceCache.set(key,ctx.getImageData(0,0,1024,512));texture.needsUpdate=true;
@@ -312,6 +342,13 @@ export function hafizChibi(outfit='default',c=null,w=null){
   mouth.visible=shock;mouth.scale.set(shock?.058:.123,shock?.065:.085,.035);
   tongue.visible=teeth.visible=false;happyMouth.forEach(m=>m.visible=happy);speak(level);
  }
+ function accent(t,c){
+  const d=c.end-c.start,u=t-c.start,f=Math.min(.17,d*.25);
+  const w=clamp(u/f)*clamp((d-u)/f);
+  faceState.power=Math.round(c.faceIntensity*w*w*(3-2*w)*8)/8;
+  faceState.beat=faceState.power?Math.round(3*sin(u*8))/3:0;
+  paintFace();
+ }
  function emote({brow,eyes,gaze,blink,mouth}){
   faceState.brow=brow;faceState.eye=eyes;faceState.reactionMouth=mouth;faceState.blink=Math.min(faceState.blink,blink);
   if(gaze!==undefined)faceState.yaw=gaze;paintFace();
@@ -409,7 +446,7 @@ export function hafizChibi(outfit='default',c=null,w=null){
    hull.name='toon-outline';hull.castShadow=false;hull.receiveShadow=false;o.add(hull);
   }
  }
- return {root,joints,face,pose,speak,gaze,emote,secondary,skeleton,follow};
+ return {root,joints,face,pose,speak,gaze,emote,accent,secondary,skeleton,follow};
 }
 
 // Supporting cast shares the lead's joints, expressions and costume slots.

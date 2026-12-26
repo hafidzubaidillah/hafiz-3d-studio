@@ -4,6 +4,7 @@ const {sin,cos,PI}=Math;
 export function validateActing(project){
  if(project.acting!==undefined&&project.acting!=='expressive'&&project.acting!=='legacy')throw Error('Invalid acting mode');
  for(const c of project.performance??[]){
+  if(c.faceIntensity!==undefined&&(!Number.isFinite(c.faceIntensity)||c.faceIntensity<0||c.faceIntensity>1))throw Error('Invalid face intensity');
   if(c.pose!==undefined){
    if(!c.pose||typeof c.pose!=='object'||Array.isArray(c.pose)||!Object.keys(c.pose).length||
       !['idle','talk','sit'].includes(c.action)||c.locomotion||c.to||

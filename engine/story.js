@@ -5,6 +5,7 @@ const list=(v,name)=>{if(!Array.isArray(v))throw Error(name+' must be an array')
 const window=(x,d,name)=>{if(!record(x)||!Number.isFinite(x.start)||!Number.isFinite(x.end)||x.start<0||x.end<=x.start||x.end>d+1e-7)throw Error('Invalid local '+name+' time')};
 export function compileStory(input){
   if(input?.format!=='hafiz-story-v1')return input;
+  if(input.effects!==undefined)throw Error('Put effects in individual scenes');
   if(typeof input.title!=='string'||!input.title.trim()||input.title.length>100)throw Error('Invalid story title');
   const locations=list(input.locations,'locations'),scenes=list(input.scenes,'scenes');
   if(!locations.length||locations.length>20||!scenes.length||scenes.length>100)throw Error('Story size limit');
@@ -20,7 +21,7 @@ export function compileStory(input){
     for(const o of list(loc.objects,'location objects')){if(!o?.id)throw Error('Each location object requires an id');checkObject(o);ids.push(o.id);objects.push(o)}
     storyLocations.push({id:loc.id,objects:ids});
   }
-  const shots=[],performance=[],dialogue=[],attachments=[],tracks=[],sceneIds=new Set(),trackIds=new Set();let offset=0;
+  const effects=[],shots=[],performance=[],dialogue=[],attachments=[],tracks=[],sceneIds=new Set(),trackIds=new Set();let offset=0;
   for(const s of scenes){
     if(!record(s)||!id(s.id)||sceneIds.has(s.id)||!locationIds.has(s.location)||!Number.isFinite(s.duration)||s.duration<=0)throw Error('Invalid story scene');
     sceneIds.add(s.id);
@@ -31,7 +32,7 @@ export function compileStory(input){
       last=shot.end;shots.push({...shot,start:shot.start+offset,end:shot.end+offset,environment:'custom',location:s.location,sceneTitle:title});
     }
     if(Math.abs(last-d)>1e-7)throw Error('Scene shots must cover whole scene');
-    for(const [name,out] of [['performance',performance],['dialogue',dialogue],['attachments',attachments]]){
+    for(const [name,out] of [['effects',effects],['performance',performance],['dialogue',dialogue],['attachments',attachments]]){
       for(const x of list(s[name]??[],name)){window(x,d,name);out.push({...x,start:x.start+offset,end:x.end+offset})}
     }
     for(const tr of list(s.tracks??[],'tracks')){
@@ -47,7 +48,7 @@ export function compileStory(input){
     offset+=d;
     if(offset>600)throw Error('Story duration exceeds 600 seconds');
   }
-  return {acting:input.acting,motionTransitions:input.motionTransitions,version:1,character:'HAFIZ_001',title:input.title,universe:input.universe,wardrobe:input.wardrobe,outfit:input.outfit,aspect:input.aspect??'landscape',motionRig:input.motionRig??'articulated',cast:input.cast??[],duration:offset,objects,storyLocations,shots,performance,dialogue,attachments,tracks};
+  return {effects,acting:input.acting,motionTransitions:input.motionTransitions,version:1,character:'HAFIZ_001',title:input.title,universe:input.universe,wardrobe:input.wardrobe,outfit:input.outfit,aspect:input.aspect??'landscape',motionRig:input.motionRig??'articulated',cast:input.cast??[],duration:offset,objects,storyLocations,shots,performance,dialogue,attachments,tracks};
 }
 export function compileLocations(project,root){
   if(!project.storyLocations)return {select(){}};
