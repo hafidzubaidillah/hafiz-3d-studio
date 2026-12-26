@@ -1,4 +1,5 @@
-export const ENGINE_VERSION = '4.7.6';
+export const ENGINE_VERSION = '4.7.7';
+const upper=new Set(['head','leftArm','rightArm','leftElbow','rightElbow','leftHand','rightHand']);
 const props = ['position', 'rotation', 'scale'];
 
 export function snapshotPose(actor) {
@@ -13,7 +14,7 @@ export function snapshotPose(actor) {
 }
 
 export function compileTracks(tracks=[], objects, actor, duration, supporting = new Map()) {
-  if (!Array.isArray(tracks) || tracks.length > 200) throw Error('Invalid tracks');
+  if (!Array.isArray(tracks) || tracks.length > 800 || tracks.filter(t=>t?.mode!=='additive').length>200) throw Error('Invalid tracks');
   const nodes = new Map();
   objects.traverse(n => {
     if (n.name) {
@@ -21,15 +22,19 @@ export function compileTracks(tracks=[], objects, actor, duration, supporting = 
       nodes.set(n.name,n);
     }
   });
-  for (const [k,v] of Object.entries(actor.joints)) nodes.set('hafiz.'+k,v);
-  for (const [id, other] of supporting) for(const [k,v] of Object.entries(other.joints)) nodes.set(id+'.'+k,v);
-  const used = new Set();
-  return tracks.map(track => {
+  const jointOwners=new Map();
+  for(const [id,a] of [['hafiz',actor],...supporting])for(const [k,v] of Object.entries(a.joints)){
+   const name=id+'.'+k;nodes.set(name,v);if(upper.has(k))jointOwners.set(name,id);
+  }
+  const used = new Set(),windows=new Map();
+  const compiled=tracks.map(track => {
     if (!track || typeof track !== 'object') throw Error('Invalid track');
-    const {target, property, easing, keys} = track;
+    const {target, property, easing, keys, mode} = track;
+    const additive=mode==='additive';
+    if(mode!==undefined&&!additive&&mode!=='absolute')throw Error('Invalid track mode');
     const node = nodes.get(target), key = target+':'+property;
-    if (!node || !props.includes(property) || used.has(key)) throw Error('Invalid track '+key);
-    used.add(key);
+    if (!node || !props.includes(property) || (!additive&&used.has(key))) throw Error('Invalid track '+key);
+    if(!additive)used.add(key);
     if (!Array.isArray(keys) || !keys.length || keys.length > 1000) throw Error('Invalid keys '+key);
     let last = -1;
     for (const k of keys) {
@@ -38,8 +43,16 @@ export function compileTracks(tracks=[], objects, actor, duration, supporting = 
           (property==='scale' && k.value.some(v=>v<=0))) throw Error('Invalid key '+key);
       last=k.time;
     }
-    return {node,target,property,keys,easing};
+    if(additive){
+     if(!jointOwners.has(target)||property!=='rotation'||keys.length<3||keys[0].value.some(v=>v!==0)||keys.at(-1).value.some(v=>v!==0)||keys.some(k=>k.value.some(v=>Math.abs(v)>.75)))throw Error('Invalid additive track '+key);
+     const start=keys[0].time,end=keys.at(-1).time,intervals=windows.get(key)??[];
+     if(intervals.some(([a,b])=>start<b&&a<end))throw Error('Overlapping additive track '+key);
+     intervals.push([start,end]);windows.set(key,intervals);
+    }
+    return {node,target,property,keys,easing: additive?'smooth':easing,mode,actorId:jointOwners.get(target)};
   });
+  for(const track of compiled)if(track.mode==='additive')track.overridden=used.has(track.target+':rotation');
+  return compiled;
 }
 
 export function sampleTrack(track,t) {
@@ -54,8 +67,12 @@ export function sampleTrack(track,t) {
   return a.value.map((v,i)=>v+(b.value[i]-v)*q);
 }
 
-export function applyTracks(tracks,t) {
-  for(const track of tracks) track.node[track.property].set(...sampleTrack(track,t));
+export function applyTracks(tracks,t,blocked=()=>false) {
+  for(const track of tracks)if(track.mode==='additive'&&!track.overridden&&!blocked(track.actorId,track.target)&&t>track.keys[0].time&&t<track.keys.at(-1).time){
+   const [x,y,z]=sampleTrack(track,t),r=track.node.rotation;
+   r.set(r.x+x,r.y+y,r.z+z);
+  }
+  for(const track of tracks)if(track.mode!=='additive')track.node[track.property].set(...sampleTrack(track,t));
 }
 
 export function describeTracks(tracks,t) {

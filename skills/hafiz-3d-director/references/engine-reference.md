@@ -218,3 +218,7 @@ Pilih satu efek per adegan. Gunakan off untuk mematikan efek. Pada mode Otomatis
 - Gunakan hujan dan daun pada adegan luar ruangan. Partikel mengikuti waktu proyek dan memakai ketinggian tanah standar. Efek belum mendeteksi atap, benturan, genangan atau permukaan yang basah.
 - Pengaturan ini berlaku pada jalur render Studio, di luar mode GLB mandiri. Jika pemutaran lambat, gunakan mode Ringan atau matikan Atmosfer.
 
+
+### Expressive acting (5.3.45)
+
+Opt-in project `acting: "expressive"`. Performance `actingGesture`: auto/explain/shrug/recoil/laugh/insist/think/celebrate/listen. Existing expression and intensity still apply; default stationary intensity .91, stride/wave .65, zero disables. Deterministic phrase targets plus face blink/brow/gaze/reaction-mouth accents. Additive actor upper-joint rotation tracks require zero endpoints, three or more keys, bounded ±.75 rad, no overlapping windows per joint; absolute rotation tracks override. Total tracks ≤800 with ≤200 absolute. No mesh collision solver or cue-level phoneme analysis.

@@ -1,3 +1,9 @@
+## 5.3.45 — Expressive Acting (preview)
+
+- Opt-in expressive mode for locked built-in characters: asymmetric phrase gestures, body lean, head tilt, gaze, eyebrow, blink and reaction mouth; eight gesture styles and time-local dialogue cues. Previous projects keep legacy behavior.
+- Supports disjoint additive upper-joint rotation track windows across scenes; protects contact, explicit gaze, reach, pickups and solver-owned dance/pivot; absolute tracks remain authoritative.
+- Updated director v1.9.5, validator and diagnostic ZIP source. Automated tests exercise all registered rigs and timeline/track ownership. No general limb mesh collision or phoneme analysis.
+
 ## 5.3.44 — Advanced Body Mechanics (preview)
 
 - Natural grounded walk/run uses deterministic time-sampled speed and acceleration and path curvature to control forward pitch, braking lean, inward banking, small pelvis weight shifts, counterbalanced arms, wrist follow-through and head anticipation.

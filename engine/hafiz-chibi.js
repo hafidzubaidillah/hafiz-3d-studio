@@ -152,8 +152,10 @@ export function hafizChibi(outfit='default',c=null){
  faceGeo.addEventListener('dispose',()=>faceCache.clear());
  function paintFace(){
   const {expr}=faceState;
-  const level=Math.round(faceState.level*4)/4,blink=Math.round(faceState.blink*4)/4,yaw=Math.round(faceState.yaw*4)/4,pitch=Math.round(faceState.pitch*4)/4;
-  const key=[expr,level,blink,yaw,pitch].join(':');if(key===faceKey)return;faceKey=key;
+  const level=Math.round(Math.max(faceState.level,faceState.reactionMouth??0)*4)/4,blink=Math.round(faceState.blink*4)/4,yaw=Math.round(faceState.yaw*4)/4,pitch=Math.round(faceState.pitch*4)/4;
+  const brow=Math.round((faceState.brow??0)*4)/4,eye=Math.round((faceState.eye??0)*4)/4;
+  const reaction=Math.round((faceState.reactionMouth??0)*4)/4;
+  const key=[expr,level,blink,yaw,pitch,brow,eye,reaction].join(':');if(key===faceKey)return;faceKey=key;
   if(faceCache.has(key)){const cached=faceCache.get(key);faceCache.delete(key);faceCache.set(key,cached);ctx.putImageData(cached,0,0);texture.needsUpdate=true;return;}
   ctx.fillStyle=skin;ctx.fillRect(0,0,1024,512);
   const styles=["happy","neutral","sad","excited","laugh","smirk","angry","sleepy","dizzy","annoyed","pout","furious","surprised","blush","shy","worried","content","panic","giggle","scold","love","confused","awkward","blank"];
@@ -162,7 +164,7 @@ export function hafizChibi(outfit='default',c=null){
   const stroke=(col,w,draw)=>{ctx.beginPath();draw();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()};
   ctx.save();
   for(const sign of [-1,1]){
-   const x=256+sign*62,y=264,h=Math.max(2,40*blink*(shock?1.12:angry?.72:1));
+   const x=256+sign*62,y=264,h=Math.max(2,40*blink*(shock?1.12:angry?.72:1)*(1+eye*.25));
    const shape=()=>{ctx.moveTo(x-39,y+3);ctx.bezierCurveTo(x-35,y-h,x-8,y-h*1.2,x+12,y-h*.91);ctx.quadraticCurveTo(x+39,y-h*.65,x+39,y+7);ctx.quadraticCurveTo(x+9,y+h*.95,x-20,y+h*.65);ctx.quadraticCurveTo(x-35,y+h*.4,x-39,y+3);ctx.closePath()};
    if(n===8){stroke('#59352d',5,()=>{for(let i=0;i<=64;i++){const a=i/64*4*pi,r=25*(1-i/64);ctx[i?'lineTo':'moveTo'](x+r*cos(a),y+r*sin(a))}})}
    else if(closed||blink<.16){stroke('#39232b',7,()=>{ctx.moveTo(x-32,y);ctx.quadraticCurveTo(x,y+(smile?-24:17),x+32,y)});}
@@ -179,12 +181,12 @@ export function hafizChibi(outfit='default',c=null){
     for(let j=0;j<4;j++){const lx=x+sign*(28-j*6),ly=y-h*.55-j*3;ctx.beginPath();ctx.moveTo(lx-sign*3,ly+4);ctx.quadraticCurveTo(lx+sign*8,ly-2,lx+sign*(13-j),ly-10);ctx.quadraticCurveTo(lx+sign*4,ly+5,lx-sign*3,ly+4);ctx.fillStyle='#30202a';ctx.fill()}
     stroke('#a76660',1.6,()=>{ctx.moveTo(x-25,y-h-5);ctx.quadraticCurveTo(x,y-h-13,x+24,y-h-3)});
    }
-   const by=shock?200:214,tilt=angry?sign*13:sad?-sign*11:0;
+   const by=(shock?200:214)-brow*14,tilt=angry?sign*13:sad?-sign*11:0;
    ctx.beginPath();ctx.moveTo(x-32,by-tilt);ctx.quadraticCurveTo(x-5,by-13,x+31,by+tilt);ctx.quadraticCurveTo(x+3,by-5,x-32,by-tilt+6);ctx.closePath();ctx.fillStyle='#38232a';ctx.fill();
    if([13,14,20,22].includes(n)){const bx=256+sign*85;const g=ctx.createRadialGradient(bx,316,1,bx,316,24);g.addColorStop(0,'rgba(225,77,99,.65)');g.addColorStop(1,'rgba(225,77,99,0)');ellipse(bx,316,24,13,g);for(let j=-1;j<=1;j++)stroke('#c86c73',2,()=>{ctx.moveTo(bx+j*6,313);ctx.lineTo(bx+j*6-2,320)})}
   }
   stroke('#9d5b48',3,()=>{ctx.moveTo(255,307);ctx.quadraticCurveTo(263,314,255,320)});
-  if(level>.06||[0,3,4,8,11,12,13,17,18,19,21,22].includes(n)){const h=shock?13:8+level*12;ellipse(256,344,shock?10:24,h,'#6a2936');if(!shock){ellipse(256,340,17,3,'#fff5e8');ellipse(256,349,12,4,'#ef8492')}}
+  if(level>.06||[0,3,4,8,11,12,13,17,18,19,21,22].includes(n)){const h=shock?13+reaction*7:8+level*12;ellipse(256,344,shock?10:24,h,'#6a2936');if(!shock){ellipse(256,340,17,3,'#fff5e8');ellipse(256,349,12,4,'#ef8492')}}
   else if([6,15].includes(n)){ellipse(256,344,20,7,'#65303a');ellipse(256,344,17,4,'#fff4e9')}
   else stroke('#71323a',4,()=>{ctx.moveTo(239,343);ctx.quadraticCurveTo(256,sad||angry?332:smile?355:344,275,n===5?338:343)});
   ctx.restore();if(faceCache.size>=faceCacheLimit)faceCache.delete(faceCache.keys().next().value);faceCache.set(key,ctx.getImageData(0,0,1024,512));texture.needsUpdate=true;
@@ -288,6 +290,10 @@ export function hafizChibi(outfit='default',c=null){
   mouth.visible=shock;mouth.scale.set(shock?.058:.123,shock?.065:.085,.035);
   tongue.visible=teeth.visible=false;happyMouth.forEach(m=>m.visible=happy);speak(level);
  }
+ function emote({brow,eyes,gaze,blink,mouth}){
+  faceState.brow=brow;faceState.eye=eyes;faceState.reactionMouth=mouth;faceState.blink=Math.min(faceState.blink,blink);
+  if(gaze!==undefined)faceState.yaw=gaze;paintFace();
+ }
  function gaze(yaw,pitch){faceState.yaw=yaw;faceState.pitch=pitch;paintFace();pupils.forEach((p,i)=>{p.position.x=(i?-1:1)*.012+.028*Math.tanh(yaw*2);p.position.y= .004-.019*Math.tanh(pitch*2);});}
  function pose(t,motion,expr,level=0){
   if(c)root.position.y=0;
@@ -381,7 +387,7 @@ export function hafizChibi(outfit='default',c=null){
    hull.name='toon-outline';hull.castShadow=false;hull.receiveShadow=false;o.add(hull);
   }
  }
- return {root,joints,face,pose,speak,gaze,secondary,skeleton,follow};
+ return {root,joints,face,pose,speak,gaze,emote,secondary,skeleton,follow};
 }
 
 // Supporting cast shares the lead's joints, expressions and costume slots.

@@ -36,8 +36,8 @@ export function compileStory(input){
     }
     for(const tr of list(s.tracks??[],'tracks')){
       const key=tr.target+':'+tr.property;
-      if(trackIds.has(key))throw Error('Repeated story track: '+key+'; use one location-specific object or a performance clip');
-      trackIds.add(key);
+      if(tr.mode!=='additive'&&trackIds.has(key))throw Error('Repeated story track: '+key+'; use one location-specific object or a performance clip');
+      if(tr.mode!=='additive')trackIds.add(key);
       const keys=list(tr.keys,'track keys').map(k=>{
         if(!record(k)||!Number.isFinite(k.time)||k.time<0||k.time>d)throw Error('Invalid local track time');
         return {...k,time:k.time+offset};
@@ -47,7 +47,7 @@ export function compileStory(input){
     offset+=d;
     if(offset>600)throw Error('Story duration exceeds 600 seconds');
   }
-  return {motionTransitions:input.motionTransitions,version:1,character:'HAFIZ_001',title:input.title,universe:input.universe,outfit:input.outfit,aspect:input.aspect??'landscape',motionRig:input.motionRig??'articulated',cast:input.cast??[],duration:offset,objects,storyLocations,shots,performance,dialogue,attachments,tracks};
+  return {acting:input.acting,motionTransitions:input.motionTransitions,version:1,character:'HAFIZ_001',title:input.title,universe:input.universe,outfit:input.outfit,aspect:input.aspect??'landscape',motionRig:input.motionRig??'articulated',cast:input.cast??[],duration:offset,objects,storyLocations,shots,performance,dialogue,attachments,tracks};
 }
 export function compileLocations(project,root){
   if(!project.storyLocations)return {select(){}};

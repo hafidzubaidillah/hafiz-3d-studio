@@ -58,17 +58,30 @@ def no_overlap(rows, key):
     for g in groups.values():
         g.sort(key=lambda r:r["start"])
         require(all(a["end"]<=b["start"]+1e-8 for a,b in zip(g,g[1:])), "Overlapping time windows")
-def tracks(rows,d,targets,seen):
+def tracks(rows,d,targets,seen,upper=None):
+    require(len(rows)<=800 and sum(t.get("mode")!="additive" for t in rows)<=200,"Too many tracks")
+    windows={}
     for tr in rows:
+        mode=tr.get("mode","absolute")
+        require(mode in {"absolute","additive"},"Invalid track mode")
+        additive=mode=="additive"
         target,prop=tr.get("target"),tr.get("property")
         require(target in targets and prop in {"position","rotation","scale"}, "Invalid track target/property: "+str(target))
-        require((target,prop) not in seen and tr.get("easing","linear") in {"linear","smooth"}, "Duplicate track or invalid easing")
-        seen.add((target,prop)); last=-1
-        require(tr.get("keys"), "Empty track")
+        require((additive or (target,prop) not in seen) and tr.get("easing","linear") in {"linear","smooth"}, "Duplicate track or invalid easing")
+        if not additive: seen.add((target,prop))
+        last=-1
+        require(tr.get("keys") and len(tr["keys"])<=1000, "Empty or excessive track keys")
         for k in tr["keys"]:
             t=k.get("time")
             require(number(t) and last<t<=d and t>=0 and vector(k.get("value"),prop=="scale"), "Invalid track key")
             last=t
+        if additive:
+            keys=tr["keys"]
+            require(upper and target in upper and prop=="rotation" and len(keys)>=3 and all(v==0 for v in keys[0]["value"]+keys[-1]["value"]) and all(abs(v)<=.75 for k in keys for v in k["value"]),"Invalid additive track")
+            a,b=keys[0]["time"],keys[-1]["time"]
+            group=windows.setdefault(target,[])
+            require(not any(a<y and x<b for x,y in group),"Overlapping additive track")
+            group.append((a,b))
 def timeline(p,d,actors,ids,seen):
     last=0
     for s in p.get("shots",[]):
@@ -93,6 +106,7 @@ def timeline(p,d,actors,ids,seen):
     for a in p.get("performance",[]):
         require(window(a,d) and a.get("actor") in actors and a.get("action") in ACTIONS and vector(a.get("position")),"Invalid performance")
         require(number(a.get("intensity",0)) and 0<=a.get("intensity",0)<=1,"Invalid intensity")
+        require(a.get("actingGesture","auto") in {"auto","explain","shrug","recoil","laugh","insist","think","celebrate","listen"},"Invalid acting gesture")
         if "gait" in a: require(a["gait"]=="natural" and a.get("locomotion")=="grounded","Invalid gait")
         if "contact" in a:
             require(a["contact"] in ("check","avoid") and (a.get("locomotion")=="grounded" or (a["contact"]=="check" and "to" not in a)),"Invalid contact mode")
@@ -120,8 +134,8 @@ def timeline(p,d,actors,ids,seen):
     for a in p.get("attachments",[]):
         require(window(a,d) and a.get("actor") in actors and a.get("object") in ids and a.get("joint") in {"leftHand","rightHand"},"Invalid attachment")
     no_overlap(p.get("attachments",[]),lambda r:r["object"])
-    joints="root head leftArm rightArm leftLeg rightLeg mouth leftElbow rightElbow leftKnee rightKnee leftHand rightHand".split()
-    tracks(p.get("tracks",[]),d,ids|{a+"."+j for a in actors for j in joints},seen)
+    joints="root spine pelvis head leftFoot rightFoot leftArm rightArm leftLeg rightLeg mouth leftElbow rightElbow leftKnee rightKnee leftHand rightHand".split()
+    tracks(p.get("tracks",[]),d,ids|{a+"."+j for a in actors for j in joints},seen,{a+"."+j for a in actors for j in "head leftArm rightArm leftElbow rightElbow leftHand rightHand".split()})
 def glb_check(path):
     with path.open("rb") as f:
         h=f.read(20)
@@ -141,6 +155,7 @@ def safe_asset(root,name):
     return path
 def validate(p,root):
     ids=set(); seen=set(); models=[]
+    require(p.get("acting","legacy") in {"legacy","expressive"},"Invalid acting mode")
     require(p.get("aspect","landscape") in {"landscape","portrait"},"Invalid aspect")
     if p.get("environment")=="classroom":
         d=duration(p.get("duration",9))
@@ -183,6 +198,8 @@ def validate(p,root):
                 require(l["id"] not in locations,"Duplicate location");locations[l["id"]]=l
                 require(all(o.get("id") for o in l["objects"]),"Location objects require ID");objects(l["objects"],ids)
             d=0; scenes=set()
+            all_tracks=[t for sc in p.get("scenes",[]) for t in sc.get("tracks",[])]
+            require(len(all_tracks)<=800 and sum(t.get("mode")!="additive" for t in all_tracks)<=200,"Too many story tracks")
             for s in p.get("scenes",[]):
                 require(s["id"] not in scenes and s["location"] in locations,"Invalid scene");scenes.add(s["id"])
                 span=duration(s["duration"]);timeline(s,span,actors,ids,seen);d+=span

@@ -2,7 +2,9 @@
 const smooth=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));
 const {sin,cos,PI}=Math;
 export function validateActing(project){
+ if(project.acting!==undefined&&project.acting!=='expressive'&&project.acting!=='legacy')throw Error('Invalid acting mode');
  for(const c of project.performance??[]){
+  if(c.actingGesture!==undefined&&!ACTING_GESTURES.includes(c.actingGesture))throw Error('Invalid acting gesture');
   if(c.intensity!==undefined&&(!Number.isFinite(c.intensity)||c.intensity<0||c.intensity>1))
    throw Error('Acting intensity must be between 0 and 1');
  }
@@ -77,5 +79,112 @@ export function act(actors,owners,t,attachments=[]){
   b.rotation.x+=pitch*w;b.rotation.y+=turn*w;b.rotation.z+=roll*w;
   b.position.add(pivot).sub(pivot.set(0,1,0).applyQuaternion(b.quaternion));
   if(!c.lookAt){h.x+=nod*w;h.z+=tilt*w;h.y+=yaw*w}
+ }
+}
+
+// Expressive mode is opt-in; all poses are sampled from time, never from the previous frame.
+export const ACTING_GESTURES=['auto','explain','shrug','recoil','laugh','insist','think','celebrate','listen'];
+export const UPPER_JOINTS=['head','spine','leftArm','rightArm','leftElbow','rightElbow','leftHand','rightHand'];
+export function actingBlocked(id,info,t,attachments=[]){
+ return ['dance','pivot'].includes(info?.owner)||['reach','pickUp'].includes(info?.action)||
+  attachments.some(p=>p.start<=t&&t<p.end&&(p.actor===id||p.to?.actor===id));
+}
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const pulse=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
+const mix=(a,b,w)=>a+(b-a)*w;
+const choose=(expr,speaking)=>({
+ surprised:'recoil',panic:'recoil',confused:'shrug',awkward:'shrug',worried:'think',
+ laugh:'laugh',giggle:'laugh',angry:'insist',furious:'insist',scold:'insist',excited:'celebrate',
+ sad:'listen',sleepy:'listen',shy:'think',happy:speaking?'explain':'celebrate'
+}[expr]??(speaking?'explain':'listen'));
+
+// Targets are upper-body angles in radians, with separate shoulder/elbow/wrist channels.
+// Wide gestures point away from the torso; no foot, pelvis or root ownership is changed.
+function phrasePose(style,t,d,side){
+ const u=clamp(t/d,0,1),b=t*5.2,beat=.5+.5*sin(b),other=.5+.5*sin(b*.77-1.2);
+ const first=pulse(u,.24,.15),second=pulse(u,.68,.17);
+ let spine=[0,0,0],head=[0,0,0],l=[-.17,0,-.22],r=[-.17,0,.22],el=[-.16,0,0],er=[-.16,0,0],wl=[0,0,0],wr=[0,0,0],brow=0,eye=0,gaze=0,mouth=0;
+ switch(style){
+  case 'explain':
+   spine=[.035+.07*first,-.13*(first-second),-.05*(first-second)];
+   head=[-.045+.09*first,.07*(first-second),.11*(second-first)];
+   l=[-.30-.48*second,.12,-.32-.42*second];r=[-.36-.65*first,-.17,.38+.37*first];
+   el=[-.42-.68*second,0,.11];er=[-.56-.48*first,0,-.12];wl=[0,.14,.16];wr=[0,-.23,-.20];
+   brow=.6*first-.24*second;eye=.25*first;gaze=.20*(first-second);break;
+  case 'shrug':
+   spine=[-.065,.10*sin(b*.55),.115];head=[-.14,.23*sin(b*.65),-.31];
+   l=[-.65,.24,-1.21];r=[-.40,-.22,.94];el=[-1.30,0,.13];er=[-1.16,0,-.18];
+   wl=[-.13,.34,.21];wr=[-.14,-.31,-.21];brow=.64;eye=.2;gaze=.36*cos(b*.65);break;
+  case 'recoil':{
+   const hit=pulse(u,.24,.15),settle=.62+.38*hit;
+   spine=[-.13-.25*hit,.04,-.085];head=[.13+.08*hit,-.075,.08];
+   l=[-.80*settle,.18,-1.20*settle];r=[-.92*settle,-.13,1.12*settle];
+   el=[-1.1*settle,0,.1];er=[-1.2*settle,0,-.12];wl=[.18,0,.2];wr=[.19,0,-.2];brow=.95*settle;eye=.85*settle;mouth=.75*settle;break;}
+  case 'laugh':
+   spine=[.22+.12*sin(t*14),.10*sin(b*.6),.13*cos(b*.55)];
+   head=[-.30+.13*sin(t*14-.65),.04,-.13];l=[-.64,.08,-.40];r=[-.45,-.12,.95];
+   el=[-.96,0,.10];er=[-.81-.21*beat,0,-.12];wl=[.05,0,.1];wr=[0,0,-.19];brow=-.15;eye=-.25;mouth=.76+.23*beat;break;
+  case 'insist':{
+   const jab=Math.max(first,second*.84);
+   spine=[.12+.12*jab,-.19*jab,.07*jab];head=[-.04+.14*jab,.05,.07];
+   l=[-.23,.11,-.45];r=[-.48-1.02*jab,-.18,.38];
+   el=[-.62,0,.16];er=[-1.13+.87*jab,0,-.08];wl=[0,.1,.1];wr=[-.1,0,-.14];brow=-.51;eye=-.28;break;}
+  case 'think':
+   spine=[.025,.05,.07];head=[-.16,.24*sin(b*.35),-.20];
+   l=[-.15,.12,-.24];r=[-.52,-.2,.56];el=[-.2,0,0];er=[-1.28,0,-.12];wr=[-.12,-.16,-.13];
+   brow=.34;eye=-.24;gaze=.56;break;
+  case 'celebrate':
+   spine=[-.06+.035*sin(b),.09*sin(b*.5),.075*cos(b*.6)];
+   head=[-.12,.09*sin(b*.57),-.12*sin(b*.8)];l=[-.62,.18,-.87-.26*beat];r=[-.66,-.14,.87+.23*other];
+   el=[-.76-.21*other,0,.15];er=[-.7-.16*beat,0,-.1];wl=[.08,0,.24];wr=[.08,0,-.24];brow=.53;eye=.3;break;
+  default:
+   spine=[.018*sin(b*.45),.035*sin(b*.37),.025*cos(b*.45)];
+   head=[.055*sin(b*.57),.09*sin(b*.45),.055*cos(b*.39)];
+   l=[-.13-.08*beat,0,-.23];r=[-.13-.08*other,0,.22];el=[-.20-.1*beat,0,0];er=[-.23-.1*other,0,0];
+   brow=.18*sin(b*.4);eye=-.10;gaze=.26*sin(b*.41);
+ }
+ // Alternate the leading hand between phrases, mirroring the entire pose, not just arms.
+ if(side<0){const mirror=v=>[v[0],-v[1],-v[2]];[l,r]=[mirror(r),mirror(l)];[el,er]=[mirror(er),mirror(el)];[wl,wr]=[mirror(wr),mirror(wl)];spine=mirror(spine);head=mirror(head);gaze=-gaze;}
+ return {angles:{spine,head,leftArm:l,rightArm:r,leftElbow:el,rightElbow:er,leftHand:wl,rightHand:wr},brow,eye,gaze,mouth};
+}
+export function expressiveAct(actors,owners,t,attachments=[],cue=null,shot={}){
+ for(const [id,info] of owners){
+  const a=actors.get(id),c=info.clip,j=a?.joints;
+  if(!a?.root.visible||!j?.spine||actingBlocked(id,info,t,attachments)||c?.intensity===0)continue;
+  // Keep stride and wave mechanics authoritative, with the existing additive accents.
+  if(info.owner==='stride'||info.action==='wave'){
+   if(c)act(actors,new Map([[id,{...info,clip:{...c,intensity:c.intensity??.65}}]]),t,attachments);
+   continue;
+  }
+  if(!['shot','procedural'].includes(info.owner)||!['idle','talk',undefined].includes(info.action))continue;
+  const speech=cue?.actor===id,expr=c?.expression??(id==='hafiz'?shot.expression:shot.cast?.[id]?.expression)??'neutral';
+  if(info.owner==='shot'&&!speech)continue;
+  const start=c?.start??(speech?Math.max(shot.start??0,cue.start):shot.start??0);
+  const end=c?.end??(speech?Math.min(shot.end??cue.end,cue.end):shot.end??start);
+  if(end<=start)continue;
+  const local=t-start,d=end-start,fade=Math.min(.15,d*.23),w=(c?.intensity??.91)*smooth(local/fade)*smooth((d-local)/fade);
+  if(w<=0)continue;
+  const explicit=c?.actingGesture,style=explicit&&explicit!=='auto'?explicit:choose(expr,info.action==='talk'||(!c&&speech));
+  const seed=Array.from(id).reduce((a,b)=>a+b.charCodeAt(0),0)+Math.round(start*10),side=seed%2?1:-1;
+  const v=phrasePose(style,local,d,side);
+  // A dialogue window embedded in an idle clip fades into the speaking gesture
+  // instead of changing the gesture clock and snapping at the cue boundary.
+  if(c&&speech&&info.action==='idle'&&(!explicit||explicit==='auto')){
+   const spoken=choose(expr,true);
+   if(spoken!==style){
+    const f=Math.min(.16,(cue.end-cue.start)*.25),q=smooth((t-cue.start)/f)*smooth((cue.end-t)/f);
+    const next=phrasePose(spoken,t-cue.start,cue.end-cue.start,side);
+    for(const k of Object.keys(v.angles))v.angles[k]=v.angles[k].map((x,i)=>mix(x,next.angles[k][i],q));
+    for(const k of ['brow','eye','gaze','mouth'])v[k]=mix(v[k],next[k],q);
+   }
+  }
+  const b=j.spine,pivot=b.position.clone().set(0,1,0).applyQuaternion(b.quaternion);
+  for(const [key,ang] of Object.entries(v.angles)){
+   if(!j[key]||(key==='head'&&c?.lookAt))continue;
+   const rr=j[key].rotation;
+   rr.set(mix(rr.x,ang[0],w),mix(rr.y,ang[1],w),mix(rr.z,ang[2],w));
+  }
+  b.position.add(pivot).sub(pivot.set(0,1,0).applyQuaternion(b.quaternion));
+  a.emote?.({brow:v.brow*w,eyes:v.eye*w,mouth:v.mouth*w,gaze:c?.lookAt?undefined:v.gaze*w,blink:1-.92*pulse(local,Math.min(.12,d*.14),.052)*w});
  }
 }

@@ -3,9 +3,13 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.9.4 preview
+# HAFIZ 3D Director — v1.9.5 preview
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
+
+## Studio 5.3.45 preview — expressive acting
+
+Set project-level `"acting":"expressive"` for built-in / hafiz-story-v1 projects. Keep permanent HAFIZ_001 and the registered supporting cast. Use idle or talk performance clips with expression and optional `"actingGesture":"explain"`; choices auto, explain, shrug, recoil, laugh, insist, think, celebrate, listen. Choose gestures from actual story beats, not random constant motion. Default intensity .91 for stationary clips; 0 disables. Dialogue can drive gestures on a shot without a performance clip. Dialogue timings are not phoneme or speech-prosody analysis. For exact timed accents use upper-joint tracks with `"mode":"additive"`, rotation only, at least three keys, start and end [0,0,0], offsets within ±.75 radians. Disjoint windows may repeat the same target across scenes. Valid joints: head, leftArm/rightArm, leftElbow/rightElbow, leftHand/rightHand. Authored absolute tracks win; attachments, reach/pickUp, dance/pivot and lookAt head ownership prevent conflicting additive accents. Never use offsets for feet/root. Review screenshots and render; the engine does not guarantee mesh-level collision. See examples/acting-545.json. Omit acting to preserve legacy projects.
 
 ## Studio 5.3.44 preview — body mechanics
 
