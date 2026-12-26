@@ -1,3 +1,7 @@
+## Current grounded locomotion (5.3.44 preview)
+
+When using "gait":"natural" on grounded walk/run, the 5.3.44 engine automatically applies movement-driven body pitch, banking and head/arm counterbalance. Existing clips without gait retain legacy poses. Compatible contiguous natural clips may round corners automatically in 5.3.43.1+. Set "motionTransitions":"continuous" to opt in for other grounded clips, or "off" to disable. Very tight or obstructed joins may still pivot; explicit curves are appropriate for U-turns. The static box collision system does not simulate every limb or prop. See the current SKILL.md and example body-544.json; these notes supersede older limitations below where applicable.
+
 ## Advanced Motion 5.2.1
 For version 1, universe hafiz-v1, motionRig articulated, use performance clips with action walk or run, locomotion "grounded", position and to on the same level. Each clip needs at least 0.25 s and nonzero distance. Aim for 1–1.5 units/s walking and 2–3 running (max average 6). Omit yaw and yawEnd. The path sets facing. Use identical end/start times and endpoints in consecutive clips traveling in the same direction for continuous steps. Use a separate turning clip when changing direction. A stationary clip after movement should start at the arrival position and yaw atan2(dx,dz). Optionally add gesture "wave" for a left-handed greeting during a moving clip. Avoid overriding leg or root tracks. No collision or terrain detection. Existing projects without locomotion retain their original gait.
 

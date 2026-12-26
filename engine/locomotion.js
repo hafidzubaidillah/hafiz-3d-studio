@@ -140,6 +140,37 @@ export function distanceAt(r,t){
  const speed=b=>b?2*r.speed*b.speed/(r.speed+b.speed):0;
  return r.start+r.D*ease(u)+r.dt*u*(1-u)*((1-u)*speed(r.prev)-u*speed(r.next));
 }
+// Kinematic body mechanics: deterministic centered time samples, across linked
+// segments, not frame history. Distance remains owned by the contact solver.
+const clamp=(x,lo,hi)=>max(lo,min(hi,x));
+export function motionDynamics(r,t,scale=1){
+ const chain=r.steps,first=chain[0],last=chain.at(-1),total=last.start+last.D;
+ const travel=time=>{
+  if(time<=first.c.start)return 0;
+  if(time>=last.c.end)return total;
+  const row=chain.find(b=>time<=b.c.end)??last;
+  return distanceAt(row,time);
+ };
+ const d=travel(t),h=.15;
+ const before=travel(t-h),after=travel(t+h);
+ const speed=(after-before)/(2*h);
+ const acceleration=(after+before-2*d)/(h*h);
+ const path=l=>{
+  const row=chain.find(b=>l<=b.start+b.D)??last;
+  return rowSample(row,clamp(l-row.start,0,row.D));
+ };
+ // Average curvature over a body-sized distance to avoid reacting to discrete
+ // baked-path samples. Banking is proportional to centripetal acceleration.
+ const span=max(.24*scale,min(.65*scale,speed*.23));
+ const lo=max(0,d-span),hi=min(total,d+span);
+ const curvature=hi-lo>1e-6?angleDiff(path(hi).yaw,path(lo).yaw)/(hi-lo):0;
+ const lateral=speed*speed*curvature;
+ const look=angleDiff(path(min(total,d+max(.16*scale,speed*.20))).yaw,path(d).yaw);
+ return {speed,acceleration,lateral,look,
+  pitch:clamp(.038*speed/scale+.065*acceleration/scale,-.16,.24),
+  bank:-clamp(.072*lateral/scale,-.23,.23),
+  lead:clamp(.62*look,-.35,.35)};
+}
 export function stridePose(a,r,t){
  if(r.entryTurn&&t<=r.c.start)return pivotPose(a,r.entryTurn,t);
  if(r.exitTurn&&t>=r.c.end)return pivotPose(a,r.exitTurn,t);
@@ -176,7 +207,9 @@ export function stridePose(a,r,t){
  const drive=natural*fade;
  // Flight is symmetric around contact transfer. Never move a planted ankle.
  const flight=.058*drive*run*ease(1-min(u,1-u)/.16);
- const stride=sin(PI*phase),sway=-stride*fade*(.065-.038*run+.013*natural*walk),twist=.105*fade*cos(PI*phase);
+ const dynamics=natural>0?motionDynamics(r,t,scale):null;
+ const stride=sin(PI*phase),sway=-stride*fade*(.065-.038*run+.013*natural*walk)
+  -(dynamics?.bank??0)*.10*drive,twist=.105*fade*cos(PI*phase);
  const sample=l=>{
   const b=r.steps.find(step=>l<=step.start+step.D)??r.steps.at(-1);
   const local=max(0,min(b.D,l-b.start));
@@ -221,9 +254,11 @@ export function stridePose(a,r,t){
   const wave=!i&&r.c.gesture==='wave'?ease(min(t-r.c.start,r.c.end-t)/.36):0;
   const swing=-s*cos(PI*phase-mix(.18-.79*natural,-.785,walk));
   const armBase=run*(.16+.31*run-.18*natural);
-  j[side+'Arm'].rotation.set(mix(fade*(swing*(.42+.28*run)+armBase),-.31,wave),0,s*mix(.08+.07*fade,1.64,wave),'XYZ');
+  // The outside arm widens slightly while the inside arm stays closer.
+  const counter=drive*max(0,s*(dynamics?.bank??0))*.55;
+  j[side+'Arm'].rotation.set(mix(fade*(swing*(.42+.28*run)+armBase),-.31,wave),0,s*mix(.08+.07*fade+counter,1.64,wave),'XYZ');
   j[side+'Elbow'].rotation.set(mix(-fade*(.31+.79*run+swing*mix(-.16,.12,run)),-.48,wave),0,s*wave*(.78+.32*sin(10*t)));
-  j[side+'Hand'].rotation.set(.13*fade*swing,0,s*.27*wave*sin(10*t-.6));
+  j[side+'Hand'].rotation.set(.13*fade*swing+.075*drive*sin(PI*phase-.5)*s*(1-wave),0,s*.27*wave*sin(10*t-.6));
  }
  // Ease the independent personality layer into a neutral pose at each pivot.
  const blendIn=r.steps[0].entryTurn?ease((t-r.steps[0].c.start)/.26):1;
@@ -234,11 +269,18 @@ export function stridePose(a,r,t){
  const behind=sample(max(0,d-.45*scale)).yaw;
  const turn=atan2(sin(ahead-behind),cos(ahead-behind));
  const brake=last.exitTurn?ease((t-last.c.end+.45)/.28)*ease((last.c.end-t)/.17):0;
- const lean=fade*(.047+.145*run)-.085*brake;
- body.rotation.set(lean,-1.8*twist,-.44*sway-fade*max(-.16,min(.16,turn*(.12+.09*run))));
+ const oldLean=fade*(.047+.145*run)-.085*brake;
+ // Forward pitch on acceleration, upright/back on braking, lean into turns.
+ // Legacy clips retain the original pose exactly.
+ const lean=mix(oldLean,fade*((dynamics?.pitch??0)+.045*run)-.085*brake,natural);
+ const oldRoll=-.44*sway-fade*max(-.16,min(.16,turn*(.12+.09*run)));
+ const roll=mix(oldRoll,-.44*sway+fade*(dynamics?.bank??0),natural);
+ body.rotation.set(lean,-1.8*twist+drive*.25*(dynamics?.lead??0),roll);
  body.position.set(0,-1,0).applyQuaternion(body.quaternion);body.position.y+=1;
  j.head.rotation.x+=fade*.036*sin(2*PI*phase-.48)-lean*.62;
- j.head.rotation.y+=.7*twist+fade*.65*atan2(sin(ahead-center.yaw),cos(ahead-center.yaw));j.head.rotation.z+=.4*sway;
+ j.head.rotation.y+=.7*twist+mix(fade*.65*atan2(sin(ahead-center.yaw),cos(ahead-center.yaw)),fade*(dynamics?.lead??0),natural);
+ // Counter-rotate the head against bank to keep the gaze readable.
+ j.head.rotation.z+=.4*sway-drive*.62*(dynamics?.bank??0);
  a.follow(t,fade*1.3*cos(PI*phase-.35));
  return feet;
 }

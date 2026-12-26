@@ -1,3 +1,11 @@
+## 5.3.44 — Advanced Body Mechanics (preview)
+
+- Natural grounded walk/run uses deterministic time-sampled speed and acceleration and path curvature to control forward pitch, braking lean, inward banking, small pelvis weight shifts, counterbalanced arms, wrist follow-through and head anticipation.
+- Preserves the existing contact solver and authored timestamps; fallback pivots and the legacy gait remain unchanged. No new JSON fields or dependencies.
+- Adds dynamic-body regression tests (both turning directions, acceleration/braking, planted contact, endpoint fidelity and random-access pose evaluation across all 12 registered rigs).
+- Updates AI Director v1.9.4 and includes a linked walk/run/corner diagnostic scene.
+- Local verification: 55 tests and all motion tools passed; 1,176 sampled legacy poses identical to 5.3.43.1. Kinematic motion only; full physics, jump/seat transitions, clothing and limb collision are not included.
+
 ## 5.3.43.1 — Continuous Turning (preview)
 
 - Rounded compatible grounded walk/run joins, keeping motion continuous at ordinary corners and preserving planted contacts, clip timing and chain endpoints. Natural gait enables this by default; "motionTransitions":"continuous" opts in for legacy grounded gait.
