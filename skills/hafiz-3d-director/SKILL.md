@@ -3,9 +3,27 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.9
+# HAFIZ 3D Director — v1.9.3 preview
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
+
+## Studio 5.3.43.1 preview — continuous turns
+
+Use contiguous grounded walk/run clips with matching endpoints and timestamps and "gait":"natural" on both. The engine rounds the corner while moving and preserves foot planting. Set project-level "motionTransitions":"continuous" explicitly to opt in for all grounded gait clips; omit it for natural-to-natural only. "off" disables automatic transitions. See examples/continuous-5431.json. For a U-turn, author two connected curved paths with matching tangents and adequate room, rather than reversing an exact straight segment. Tight, unsafe or near-reversal corners may use the planted pivot fallback. Do not promise mesh-level collision. Review turns in the actual renderer.
+
+## Studio 5.3.43.1 preview — continuous turns
+
+Use contiguous grounded walk/run clips with matching endpoints and timestamps and "gait":"natural" on both. The engine rounds the corner while moving and preserves foot planting. Set project-level "motionTransitions":"continuous" explicitly to opt in for all grounded gait clips; omit it for natural-to-natural only. "off" disables automatic transitions. See examples/continuous-5431.json. For a U-turn, author two connected curved paths with matching tangents and adequate room, rather than reversing an exact straight segment. Tight, unsafe or near-reversal corners may use the planted pivot fallback. Do not promise mesh-level collision. Review turns in the actual renderer.
+
+## Studio 5.3.43 preview
+
+For grounded walk/run add "gait":"natural" to use the new stride. See examples/contact-543.json. The engine plans static obstacle avoidance at load time. Set "collider":"solid" only on upright top-level box objects with a unique id, explicit size, and no tracks or attachment. The floor and decorative parts need no collider. For a stationary performance use "contact":"check" to report a conflict in the Ready status. For grounded travel use "contact":"avoid" to detour, or "contact":"check" to only report. Keep clips within one location. Avoid manually tracked actor roots, crowded paths or blocked endpoints. Allow room for the head and hands. Inspect the whole shot after rendering. This is not a full mesh or limb simulation.
+
+## Studio 5.3.42 and later
+
+For built-in cast or story scenes start the action immediately. Optionally put "opening":["Kota yang","Mendadak Kaya"] on the first shot. Use two nonempty lines of up to 32 characters each. The animated overlay runs from 0.08 to 2.8 seconds or the shot end. Reserve headroom and keep the first shot at least 3 seconds long.
+Add "intensity":0.85 to an idle, talk, wave or grounded walk/run performance. Range 0–1, default 0. Choose surprised, confused, laugh or angry for a distinct response. Protect hands by using attachments. Authored joint tracks take precedence.
+For an explicit camera path, put "orbit":{"actor":"hafiz","from":0,"to":360,"height":2.25,"radius":6.8,"aim":1.55} on a shot. Angles are degrees. Height and aim are vertical offsets from the actor root. Use a clear path, avoid cinematic.camera on that shot, and preview the entire turn. See examples/acting-542.json.
 
 ## Choose the project route
 

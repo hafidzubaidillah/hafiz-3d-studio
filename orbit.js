@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {hafizChibi} from './engine/hafiz-chibi.js?v=5.1';
+import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.42';
 import {registry} from './engine/registry.js?v=4.7.0';
 const $=id=>document.getElementById(id), stage=$('stage'), select=$('who'),range=$('deg'),run=$('run');
 const r=new T.WebGLRenderer({antialias:true,alpha:true}), scene=new T.Scene(),cam=new T.OrthographicCamera(-6,6,6,-6,.1,50);

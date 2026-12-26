@@ -28,7 +28,7 @@ def window(row, d):
 def duration(v):
     require(number(v) and 0<v<=600, "Duration must be 0–600 seconds")
     return v
-def objects(rows, ids):
+def objects(rows, ids, nested=False):
     for item in rows:
         typ=item.get("type")
         require(typ in {"group","box","sphere","cone","cylinder","text"}, "Unsupported object type")
@@ -38,7 +38,10 @@ def objects(rows, ids):
             ids.add(ident)
         for k in ("position","rotation"):
             if k in item: require(vector(item[k]), "Invalid object "+k)
-        if typ=="group": objects(item.get("children",[]),ids)
+        if item.get("collider")=="solid":
+            rot=item.get("rotation",[0,0,0])
+            require(not nested and typ=="box" and ident and rot[0]==rot[2]==0,"Solid requires named upright top-level box")
+        if typ=="group": objects(item.get("children",[]),ids, True)
         elif typ=="text":
             size=item.get("size")
             require(vector(size,True) and .125<=size[0]/size[1]<=16, "Invalid label size")
@@ -71,6 +74,12 @@ def timeline(p,d,actors,ids,seen):
     for s in p.get("shots",[]):
         require(window(s,d) and abs(s["start"]-last)<=1e-6, "Shot gap/overlap")
         require(s.get("motion") in MOTIONS and s.get("camera") in {"wide","close","orbit"}, "Invalid shot motion/camera")
+        if "opening" in s:
+            lines=s["opening"]
+            require(isinstance(lines,list) and len(lines)==2 and all(isinstance(x,str) and x.strip() and len(x.encode("utf-16-le"))<=64 for x in lines),"Invalid opening")
+        if "orbit" in s:
+            o=s["orbit"]
+            require(isinstance(o,dict) and o.get("actor") in actors and all(number(o.get(k)) for k in ("from","to","height","aim","radius")) and .5<=o["radius"]<=100 and max(abs(o["from"]),abs(o["to"]))<=3600 and max(abs(o["height"]),abs(o["aim"]))<=100 and "camera" not in s.get("cinematic",{}),"Invalid orbit")
         last=s["end"]
         for a,c in s.get("cast",{}).items():
             require(a in actors-{"hafiz"} and vector(c.get("position")) and c.get("motion","idle") in MOTIONS, "Invalid shot cast")
@@ -83,6 +92,10 @@ def timeline(p,d,actors,ids,seen):
     require(abs(last-d)<=1e-6,"Shots must cover duration")
     for a in p.get("performance",[]):
         require(window(a,d) and a.get("actor") in actors and a.get("action") in ACTIONS and vector(a.get("position")),"Invalid performance")
+        require(number(a.get("intensity",0)) and 0<=a.get("intensity",0)<=1,"Invalid intensity")
+        if "gait" in a: require(a["gait"]=="natural" and a.get("locomotion")=="grounded","Invalid gait")
+        if "contact" in a:
+            require(a["contact"] in ("check","avoid") and (a.get("locomotion")=="grounded" or (a["contact"]=="check" and "to" not in a)),"Invalid contact mode")
         if a["action"]=="dance":
             bpm=a.get("bpm",120);offset=a.get("offset",0)
             require(number(bpm) and 60<=bpm<=200 and number(offset) and abs(offset)<=10,"Invalid BPM or offset")

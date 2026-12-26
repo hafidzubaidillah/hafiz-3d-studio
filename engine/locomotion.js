@@ -24,9 +24,72 @@ export function sampleCurve(curve,d){
  const p=a[lo],q=a[hi],u=(d-p.d)/(q.d-p.d);
  return {x:mix(p.x,q.x,u),z:mix(p.z,q.z,u),yaw:p.yaw+atan2(sin(q.yaw-p.yaw),cos(q.yaw-p.yaw))*u};
 }
-export function planMotion(p){
+// Round connected paths before contact distances are generated. A shared cubic
+// spans the corner, split at its midpoint so the two authored time windows stay intact.
+const angleDiff=(a,b)=>atan2(sin(a-b),cos(a-b));
+function rowSample(r,d){
+ if(r.curve)return sampleCurve(r.curve,d);
+ return {x:r.c.position[0]+sin(r.yaw)*d,z:r.c.position[2]+cos(r.yaw)*d,yaw:r.yaw};
+}
+function baked(points){
+ let length=0;
+ const result=points.filter((p,i)=>!i||hypot(p.x-points[i-1].x,p.z-points[i-1].z)>1e-8)
+   .map((p,i,a)=>{if(i)length+=hypot(p.x-a[i-1].x,p.z-a[i-1].z);return {...p,d:length}});
+ return {length,points:result};
+}
+function corner(a,b){
+ const delta=abs(angleDiff(b.yaw,a.endYaw));
+ // Exact reversals have no available inside corner. Author a U-shaped path or pivot.
+ if(delta<1e-5||delta>PI*.86)return null;
+ const trim=min(.43*a.D,.43*b.D, max(.65,min(1.7,(a.speed+b.speed)*.32)));
+ if(trim<.28)return null;
+ const P=rowSample(a,a.D-trim),Q=rowSample(b,trim);
+ const k=trim*.64, C={x:P.x+k*sin(P.yaw),z:P.z+k*cos(P.yaw)},
+ D={x:Q.x-k*sin(Q.yaw),z:Q.z-k*cos(Q.yaw)};
+ const pts=[];
+ for(let i=0;i<=64;i++){
+  const t=i/64,u=1-t;
+  const x=u**3*P.x+3*u*u*t*C.x+3*u*t*t*D.x+t**3*Q.x;
+  const z=u**3*P.z+3*u*u*t*C.z+3*u*t*t*D.z+t**3*Q.z;
+  const dx=3*(u*u*(C.x-P.x)+2*u*t*(D.x-C.x)+t*t*(Q.x-D.x));
+  const dz=3*(u*u*(C.z-P.z)+2*u*t*(D.z-C.z)+t*t*(Q.z-D.z));
+  if(hypot(dx,dz)<.01)return null;
+  pts.push({x,z,yaw:atan2(dx,dz)});
+ }
+ return {trim,first:pts.slice(0,33),second:pts.slice(32)};
+}
+function roundedPaths(p,pathClear){
+ const original=planMotion({...p,motionTransitions:'off'}),prev=new Map(),joins=new Map();
+ const assemble=(r,entry,exit)=>{
+  const lo=entry?.trim??0,hi=r.D-(exit?.trim??0),points=[];
+  if(entry)points.push(...entry.second);
+  const steps=Math.max(1,Math.ceil((hi-lo)/.025));
+  for(let i=0;i<=steps;i++)points.push(rowSample(r,mix(lo,hi,i/steps)));
+  if(exit)points.push(...exit.first);
+  return baked(points);
+ };
+ const loc=(c)=>new Set((p.shots??[]).filter(s=>s.start<c.end&&s.end>c.start).map(s=>s.location??s.environment??'default'));
+ for(const r of original.values()){
+  const a=prev.get(r.c.actor);prev.set(r.c.actor,r);
+  if(!a||!r.D||!a.D||(p.motionTransitions!=='continuous'&&(a.c.gait!=='natural'||r.c.gait!=='natural'))||a.c.end!==r.c.start||!a.c.to.every((x,i)=>x===r.c.position[i]))continue;
+  const l=loc(a.c),m=loc(r.c);
+  if(l.size!==m.size||[...l].some(v=>!m.has(v))||l.size>1)continue;
+  if((a.c.contact||r.c.contact)&&!pathClear)continue;
+  const q=corner(a,r);if(!q)continue;
+  const A=assemble(a,joins.get(a)?.entry,q),B=assemble(r,q,null);
+  if(A.length>6*a.dt||B.length>6*r.dt)continue;
+  if(pathClear&&(!pathClear(a.c,A)||!pathClear(r.c,B)))continue;
+  joins.set(a,{...joins.get(a),exit:q});joins.set(r,{entry:q});
+ }
+ const result=new Map();
+ for(const [r,j] of joins)result.set(r.c,assemble(r,j.entry,j.exit));
+ return result;
+}
+export function planMotion(p,{pathClear}={}){
+ const rounded=p.motionTransitions==='continuous'||(p.motionTransitions===undefined&&(p.performance??[]).some(c=>c.gait==='natural'))?roundedPaths(p,pathClear):new Map();
  const plans=new Map(),last=new Map();
  for(const c of [...(p.performance??[])].sort((a,b)=>a.start-b.start)){
+  if(c.gait!==undefined&&(c.gait!=='natural'||c.locomotion!=='grounded'))throw Error('Natural gait requires grounded locomotion');
   if(c.locomotion==='pivot'){
    const delta=c.yawEnd-c.yaw,count=1+Math.ceil(Math.abs(delta)/(PI/4)-1e-9);
    if(p.universe!=='hafiz-v1'||p.motionRig!=='articulated'||c.action!=='idle'||
@@ -36,8 +99,8 @@ export function planMotion(p){
      throw Error('Pivot requires idle, signed yaw change up to 180 degrees and 0.2s per step');
    plans.set(c,{c,delta,count});last.delete(c.actor);continue;
   }
-  if(c.locomotion===undefined&&c.gesture===undefined&&c.curve===undefined)continue;
-  const v=c.position,w=c.to,curve=c.curve!==undefined&&w?curvePath(v,w,c.curve):null,D=curve?curve.length:w&&hypot(w[0]-v[0],w[2]-v[2]),dt=c.end-c.start;
+  if(c.locomotion===undefined&&c.gesture===undefined&&c.curve===undefined){last.delete(c.actor);continue;}
+  const v=c.position,w=c.to,curve=rounded.get(c)??(c.curve!==undefined&&w?curvePath(v,w,c.curve):null),D=curve?curve.length:w&&hypot(w[0]-v[0],w[2]-v[2]),dt=c.end-c.start;
   if(p.universe!=='hafiz-v1'||p.motionRig!=='articulated'||c.locomotion!=='grounded'||
    !['walk','run'].includes(c.action)||!D||v[1]!==w[1]||D>6*dt||dt<.25||
    c.yaw!==undefined||c.yawEnd!==undefined||(c.gesture!==undefined&&c.gesture!=='wave'))
@@ -105,7 +168,15 @@ export function stridePose(a,r,t){
  if(r.prev)run=mix((r.prev.run+r.run)/2,run,ease((t-r.c.start)/min(.32,r.dt*.5)));
  if(r.next)run=mix((r.next.run+r.run)/2,run,ease((r.c.end-t)/min(.32,r.dt*.5)));
  const walk=1-run;
- const stride=sin(PI*phase),sway=-stride*fade*(.065-.038*run),twist=.105*fade*cos(PI*phase);
+ // Blend the extra movement at changes of gait without changing the planned timestamps.
+ let natural=+(r.c.gait==='natural');
+ const weight=row=>+(row.c.gait==='natural');
+ if(r.prev)natural=mix((weight(r.prev)+weight(r))/2,natural,ease((t-r.c.start)/min(.25,r.dt*.4)));
+ if(r.next)natural=mix((weight(r.next)+weight(r))/2,natural,ease((r.c.end-t)/min(.25,r.dt*.4)));
+ const drive=natural*fade;
+ // Flight is symmetric around contact transfer. Never move a planted ankle.
+ const flight=.058*drive*run*ease(1-min(u,1-u)/.16);
+ const stride=sin(PI*phase),sway=-stride*fade*(.065-.038*run+.013*natural*walk),twist=.105*fade*cos(PI*phase);
  const sample=l=>{
   const b=r.steps.find(step=>l<=step.start+step.D)??r.steps.at(-1);
   const local=max(0,min(b.D,l-b.start));
@@ -120,17 +191,19 @@ export function stridePose(a,r,t){
  // the path tangent right at each join to keep root velocity continuous.
  const joinWindow=min(.18,r.dt*.5);
  const joinGap=min(r.prev?abs(t-r.c.start):joinWindow,r.next?abs(r.c.end-t):joinWindow);
- const center=sample(mix(d,walkRoot,walk*ease(joinGap/joinWindow))),x=cos(center.yaw),z=sin(center.yaw);
+ const center=sample(mix(d,walkRoot,(walk+natural*run)*ease(joinGap/joinWindow))),x=cos(center.yaw),z=sin(center.yaw);
  j.root.position.set(center.x,r.origin[1],center.z);
  j.root.rotation.set(0,center.yaw,0);
  let y=.006*(1-fade)-fade*(.015+.020*run+(.012+.018*run)*cos(2*PI*phase));
  // Walk height comes from the stance leg's reach constraint, not a fixed cosine crouch.
  y=mix(y,.006*(1-fade)+fade*.012,walk);
+ y+=flight+drive*run*(.034+.033*cos(2*PI*phase));
  const feet=[-1,1].map((s,i)=>{
   const planted=i===k%2,world=planted?at(k):mix(at(k-1),at(k+1),ease(u));
-  const h=planted?0:fade*(.09+.33*run+.05*walk)*sin(PI*Math.pow(u,1-.28*run))**2;
+  const lift=mix(.14+.28*run,.105+.315*run,natural);
+  const h=flight+(planted?0:fade*lift*sin(PI*Math.pow(u,1-.28*run-.035*drive))**2);
   const contact=l=>{const p=sample(l);return {x:p.x+s*.19*scale*cos(p.yaw),z:p.z-s*.19*scale*sin(p.yaw),yaw:p.yaw}};
-  const A=contact(d>=total-1e-9?total:planted?at(k):at(k-1)),B=contact(d>=total-1e-9?total:planted?at(k):at(k+1)),q=planted?0:ease(u);
+  const A=contact(d>=total-1e-9?total:planted?at(k):at(k-1)),B=contact(d>=total-1e-9?total:planted?at(k):at(k+1)),q=planted?0:ease(u-drive*(.048+.095*run)*sin(PI*u)**2);
   const wx=mix(A.x,B.x,q),wz=mix(A.z,B.z,q),heading=A.yaw+atan2(sin(B.yaw-A.yaw),cos(B.yaw-A.yaw))*q;
   const dx=(wx-center.x)/scale,dz=(wz-center.z)/scale;
   const fx=dx*x-dz*z-sway,fz=dx*z+dz*x;
@@ -138,16 +211,16 @@ export function stridePose(a,r,t){
   // Keep a slight knee flex in stance instead of locking or over-bending the leg.
   const reach=.786-.003*walk*fade;
   y=min(y,h-.78+sqrt(max(0,reach**2-X*X-Z*Z)));
-  return {X,Z,h,world,planted,heading,wx,wz};
+  return {X,Z,h,world,planted:planted&&flight===0,heading,wx,wz};
  });
  hip.position.set(sway,y,0);hip.rotation.set(0,twist,0);
  for(const [i,side] of ['left','right'].entries()){
   const s=i?1:-1;
   const footPitch=feet[i].planted?0:mix(feet[i].h*(1.9*cos(PI*u)-.5),fade*(.24-.08*u)*sin(2*PI*u),walk);
-  solveFoot(j,side,feet[i],y,center.yaw,u,footPitch);
+  solveFoot(j,side,feet[i],y,center.yaw,u,footPitch+drive*run*(i===k%2?0:.25*sin(2*PI*u)*sin(PI*u)));
   const wave=!i&&r.c.gesture==='wave'?ease(min(t-r.c.start,r.c.end-t)/.36):0;
-  const swing=-s*cos(PI*phase-mix(.18,-.785,walk));
-  const armBase=run*(.16+.31*run);
+  const swing=-s*cos(PI*phase-mix(.18-.79*natural,-.785,walk));
+  const armBase=run*(.16+.31*run-.18*natural);
   j[side+'Arm'].rotation.set(mix(fade*(swing*(.42+.28*run)+armBase),-.31,wave),0,s*mix(.08+.07*fade,1.64,wave),'XYZ');
   j[side+'Elbow'].rotation.set(mix(-fade*(.31+.79*run+swing*mix(-.16,.12,run)),-.48,wave),0,s*wave*(.78+.32*sin(10*t)));
   j[side+'Hand'].rotation.set(.13*fade*swing,0,s*.27*wave*sin(10*t-.6));

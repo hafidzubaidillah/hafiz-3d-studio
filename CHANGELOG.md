@@ -1,3 +1,11 @@
+## 5.3.43.1 — Continuous Turning (preview)
+
+- Rounded compatible grounded walk/run joins, keeping motion continuous at ordinary corners and preserving planted contacts, clip timing and chain endpoints. Natural gait enables this by default; "motionTransitions":"continuous" opts in for legacy grounded gait.
+- Retained planted pivot fallback for sharp reversals, insufficient turning room, or unsafe rounded paths. Explicit curves support U-turns.
+- Integrated the preceding 5.3.42 acting, opening titles and orbit camera controls and 5.3.43 opt-in natural gait and static solid-contact checks/detours. Static contact is not full mesh, limb, camera or dynamic collision simulation.
+- Updated the AI Director package, project schema preflight, diagnostic scenes and module cache versions.
+- Local validation: 53 tests passed; motion suite passed; comparison and 8-second 1280x720/30 FPS project exported in Chromium.
+
 ## V5.3.41.2 - Camera Stabilization
 
 - Added stationary subject framing stabilization.

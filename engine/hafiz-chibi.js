@@ -143,7 +143,7 @@ export function hafizChibi(outfit='default',c=null){
  const faceShell=mesh(head,faceGeo,skin);
  const features=group(head);features.visible=false;
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
- const ctx=canvas.getContext('2d'),texture=new T.CanvasTexture(canvas);texture.anisotropy=2;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;texture.colorSpace=T.SRGBColorSpace;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true}),texture=new T.CanvasTexture(canvas);texture.anisotropy=2;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;texture.colorSpace=T.SRGBColorSpace;
  faceShell.material=faceShell.material.clone();faceShell.material.color.set('#ffffff');faceShell.material.map=texture;
  faceGeo.addEventListener('dispose',()=>texture.dispose());
  let faceState={expr:'neutral',level:0,blink:1,yaw:0,pitch:0},faceKey='';
