@@ -1,1 +1,80 @@
-# hafiz-3d-studio
+# HAFIZ 3D Studio
+
+Buat cerita pendek empat adegan dengan Hafiz, lalu ekspor video MP4 di browser. Kamu bisa mulai dari contoh atau menulis naskah sendiri. Tidak perlu memasang aplikasi atau mengunduh seluruh repositori.
+
+**[Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html)** · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) · [Analisis audio](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html)
+
+## 1. Pilih cara memulai
+
+### Belum punya tema
+
+1. Buka [Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html) dan pilih **Belum punya tema**.
+2. Pilih salah satu cerita dan tekan **Pakai contoh ini**. Naskah, ekspresi dan waktu tiap bagian akan terisi. Simpan naskah lama sebelum berganti contoh.
+3. Ubah judul atau bagian yang kamu inginkan. Untuk langsung mencoba, unduh salah satu ZIP di bawah lalu lanjut ke langkah 3.
+
+| Contoh | Durasi | Proyek siap render | Versi yang bisa disunting di editor teks |
+|---|---:|---|---|
+| Alarm Hari Minggu | 18 detik | [ZIP](https://hafidzubaidillah.github.io/hafiz-3d-studio/templates/cerita-1.zip) | [JSON](templates/cerita-1.json) |
+| Paket Misterius | 21 detik | [ZIP](https://hafidzubaidillah.github.io/hafiz-3d-studio/templates/cerita-2.zip) | [JSON](templates/cerita-2.json) |
+| Rahasia Grup Kelas | 19 detik | [ZIP](https://hafidzubaidillah.github.io/hafiz-3d-studio/templates/cerita-3.zip) | [JSON](templates/cerita-3.json) |
+
+[Template untuk mencari ide cerita](templates/01-tanpa-tema.txt)
+
+### Sudah punya tema atau naskah
+
+Buka [Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html), pilih **Sudah punya tema**, lalu isi formulir berikut. Jika naskah sudah tersedia, bagi menjadi empat ucapan. Jika baru punya judul, gunakan pertanyaan di tiap kotak untuk menyusun alurnya.
+
+```text
+Judul singkat
+Format video
+Waktu atau suasana
+
+1. Pembuka — apa yang bikin penasaran?
+Kalimat Hafiz
+Ekspresi dan durasi
+
+2. Kejadian — apa yang Hafiz lakukan?
+Kalimat Hafiz
+Ekspresi dan durasi
+
+3. Kejutan — apa yang baru dia sadari?
+Kalimat Hafiz
+Ekspresi dan durasi
+
+4. Penutup — apa akibatnya?
+Kalimat Hafiz
+Ekspresi dan durasi
+```
+
+[Template tema sendiri](templates/02-tema-sendiri.txt) · [Template naskah dan waktu audio](templates/03-naskah-audio.txt)
+
+## 2. Siapkan teks dan suara
+
+- **Judul** maksimal 32 karakter. Judul tampil di adegan awal saat cerita sudah berjalan.
+- **Format** 9:16 untuk Shorts atau 16:9 untuk layar lebar. Pilih cahaya pagi, siang, sore atau malam.
+- **Narasi** maksimal 120 karakter per bagian. Atur durasi setiap bagian dari 1 hingga 60 detik dengan ketelitian 0,1 detik.
+- **Tanpa rekaman** tekan **Unduh ZIP** atau **Unduh JSON**. Proyek bisa diputar dengan teks dan gerakan tanpa suara.
+- **Dengan rekaman** tekan **Unduh naskah TXT** untuk panduan rekaman. Jika audionya sudah ada, samakan waktu bagian dengan rekaman. Misalnya batas ucapan di detik 0, 4, 9, 13 dan 18 berarti durasinya 4, 5, 4 dan 5 detik. Setelah mengubah waktu, unduh ulang proyek.
+
+Formulir membuat monolog Hafiz di satu kamar dengan empat sudut kamera, ekspresi dan teks. Naskah tidak otomatis menghasilkan suara, properti, latar baru atau tokoh tambahan. Isi formulir tidak disimpan setelah halaman ditutup.
+
+## 3. Render menjadi MP4
+
+1. Buka [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html).
+2. Di **Animation project**, pilih **Choose JSON or ZIP**. Pilih satu file proyek. ZIP proyek berisi `project.json` di tingkat teratas.
+3. Jika ada rekaman, masukkan berkas audio asli pada **Narration / dialogue**. JSON analisis audio hanya untuk memeriksa waktu. Simpan rekaman asli bersama proyek.
+4. Periksa **Aspect ratio**. Pilih **Ringan** untuk pratinjau atau **Sinematik** untuk efek cahaya tambahan bila perangkat mendukungnya.
+5. Tekan **Preview / Stop**. Periksa perpindahan kamera, keterbacaan teks dan kesesuaian rekaman. Untuk video vertikal, aktifkan **Safe zone Shorts**.
+6. Tekan **Export MP4**. Biarkan tab terbuka hingga selesai dan putar hasil unduhan untuk memeriksa gambar serta suara.
+
+## Jika ada kendala
+
+| Masalah | Langkah perbaikan |
+|---|---|
+| ZIP tidak bisa dibuat | Gunakan **Unduh JSON**. Render Studio menerima kedua format. |
+| Proyek gagal dibuka | Pilih ZIP satu cerita atau JSON proyek. Hindari memasukkan paket kumpulan template, MP4, TXT atau JSON analisis audio. |
+| Suara tidak ada | Muat ulang rekaman asli di **Narration / dialogue**. |
+| Timing tidak cocok | Koreksi durasi di formulir, unduh ulang, lalu muat proyek dan audio kembali. |
+| Render tersendat | Gunakan **Ringan**, tutup tab berat dan coba satu cerita pendek. Dukungan ekspor video tergantung browser dan perangkat. |
+
+Contoh lanjutan untuk penyunting proyek 3D tersedia di [dokumentasi kamera](docs/Kamera.md), [pencahayaan](docs/Cahaya.md) dan [material](docs/Material.md).

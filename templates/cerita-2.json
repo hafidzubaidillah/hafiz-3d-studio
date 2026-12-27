@@ -1,0 +1,847 @@
+{
+  "version": 1,
+  "universe": "hafiz-v1",
+  "character": "HAFIZ_001",
+  "motionRig": "articulated",
+  "acting": "expressive",
+  "aspect": "portrait",
+  "title": "Paket Misterius",
+  "objects": [
+    {
+      "id": "paving",
+      "type": "box",
+      "size": [
+        30,
+        0.2,
+        30
+      ],
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "color": "#ba9170"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        -3.22
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        -2.7600000000000002
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        -2.3000000000000003
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        -1.84
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        -1.3800000000000001
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        -0.92
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        -0.46
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        0
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        0.46
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        0.92
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        1.3800000000000001
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        1.84
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        2.3000000000000003
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        2.7600000000000002
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        15,
+        0.002,
+        0.009
+      ],
+      "position": [
+        0,
+        0.001,
+        3.22
+      ],
+      "color": "#966445"
+    },
+    {
+      "type": "box",
+      "size": [
+        18,
+        5.2,
+        0.2
+      ],
+      "position": [
+        0,
+        2.6,
+        -2.7
+      ],
+      "color": "#678888"
+    },
+    {
+      "type": "box",
+      "size": [
+        18,
+        0.2,
+        0.1
+      ],
+      "position": [
+        0,
+        0.1,
+        -2.55
+      ],
+      "color": "#493f42"
+    },
+    {
+      "type": "box",
+      "size": [
+        2.64,
+        2.54,
+        0.09
+      ],
+      "position": [
+        1.7,
+        2.2,
+        -2.57
+      ],
+      "color": "#ffdda2"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.09,
+        2.6,
+        0.12
+      ],
+      "position": [
+        0.4,
+        2.2,
+        -2.47
+      ],
+      "color": "#815234"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.09,
+        2.6,
+        0.12
+      ],
+      "position": [
+        1.7,
+        2.2,
+        -2.47
+      ],
+      "color": "#815234"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.09,
+        2.6,
+        0.12
+      ],
+      "position": [
+        3,
+        2.2,
+        -2.47
+      ],
+      "color": "#815234"
+    },
+    {
+      "type": "box",
+      "size": [
+        2.7,
+        0.09,
+        0.12
+      ],
+      "position": [
+        1.7,
+        0.94,
+        -2.46
+      ],
+      "color": "#784728"
+    },
+    {
+      "type": "box",
+      "size": [
+        2.7,
+        0.09,
+        0.12
+      ],
+      "position": [
+        1.7,
+        2.55,
+        -2.46
+      ],
+      "color": "#784728"
+    },
+    {
+      "type": "box",
+      "size": [
+        2.7,
+        0.09,
+        0.12
+      ],
+      "position": [
+        1.7,
+        3.46,
+        -2.46
+      ],
+      "color": "#784728"
+    },
+    {
+      "type": "box",
+      "size": [
+        2.86,
+        0.12,
+        0.36
+      ],
+      "position": [
+        1.7,
+        0.88,
+        -2.37
+      ],
+      "color": "#9c6e4d"
+    },
+    {
+      "type": "box",
+      "size": [
+        2.35,
+        0.14,
+        1
+      ],
+      "position": [
+        -2.1,
+        0.95,
+        -1.65
+      ],
+      "color": "#b7875a"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.12,
+        0.9,
+        0.12
+      ],
+      "position": [
+        -3.1,
+        0.45,
+        -2
+      ],
+      "color": "#533e33"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.12,
+        0.9,
+        0.12
+      ],
+      "position": [
+        -3.1,
+        0.45,
+        -1.31
+      ],
+      "color": "#533e33"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.12,
+        0.9,
+        0.12
+      ],
+      "position": [
+        -1.1,
+        0.45,
+        -2
+      ],
+      "color": "#533e33"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.12,
+        0.9,
+        0.12
+      ],
+      "position": [
+        -1.1,
+        0.45,
+        -1.31
+      ],
+      "color": "#533e33"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.15,
+        0.6,
+        0.49
+      ],
+      "position": [
+        -2.77,
+        1.32,
+        -1.6
+      ],
+      "color": "#284265"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.15,
+        0.6699999999999999,
+        0.49
+      ],
+      "position": [
+        -2.6,
+        1.355,
+        -1.6
+      ],
+      "color": "#cf6649"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.15,
+        0.74,
+        0.49
+      ],
+      "position": [
+        -2.43,
+        1.3900000000000001,
+        -1.6
+      ],
+      "color": "#e4b743"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.15,
+        0.6,
+        0.49
+      ],
+      "position": [
+        -2.26,
+        1.32,
+        -1.6
+      ],
+      "color": "#446859"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.15,
+        0.6699999999999999,
+        0.49
+      ],
+      "position": [
+        -2.09,
+        1.355,
+        -1.6
+      ],
+      "color": "#bba581"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.7,
+        0.11,
+        0.52
+      ],
+      "position": [
+        -1.51,
+        1.075,
+        -1.5
+      ],
+      "color": "#456a80"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.7,
+        0.11,
+        0.52
+      ],
+      "position": [
+        -1.51,
+        1.19,
+        -1.5
+      ],
+      "color": "#eddbba"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.7,
+        0.11,
+        0.52
+      ],
+      "position": [
+        -1.51,
+        1.305,
+        -1.5
+      ],
+      "color": "#bf5642"
+    },
+    {
+      "type": "box",
+      "size": [
+        1.32,
+        1.07,
+        0.1
+      ],
+      "position": [
+        -1.65,
+        2.81,
+        -2.46
+      ],
+      "color": "#674132"
+    },
+    {
+      "type": "box",
+      "size": [
+        1.18,
+        0.93,
+        0.06
+      ],
+      "position": [
+        -1.65,
+        2.81,
+        -2.39
+      ],
+      "color": "#eac78d"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.25,
+        0.35,
+        0.04
+      ],
+      "position": [
+        -1.96,
+        2.76,
+        -2.345
+      ],
+      "color": "#e88663"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.25,
+        0.35,
+        0.04
+      ],
+      "position": [
+        -1.65,
+        2.76,
+        -2.345
+      ],
+      "color": "#f7f5d8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.25,
+        0.35,
+        0.04
+      ],
+      "position": [
+        -1.3399999999999999,
+        2.76,
+        -2.345
+      ],
+      "color": "#a4cbc0"
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 5,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "camera": "wide",
+      "environment": "custom",
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "contactFloor": 0,
+      "windowLight": {
+        "position": [
+          1.7,
+          2.2,
+          -2.38
+        ],
+        "width": 2.6,
+        "height": 2.52,
+        "yaw": 0
+      },
+      "orbit": {
+        "actor": "hafiz",
+        "from": -23,
+        "to": -15,
+        "radius": 7.6,
+        "height": 2.3200000000000003,
+        "aim": 2.14
+      },
+      "opening": [
+        "Paket",
+        "Misterius"
+      ]
+    },
+    {
+      "start": 5,
+      "end": 10,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "camera": "wide",
+      "environment": "custom",
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "contactFloor": 0,
+      "windowLight": {
+        "position": [
+          1.7,
+          2.2,
+          -2.38
+        ],
+        "width": 2.6,
+        "height": 2.52,
+        "yaw": 0
+      },
+      "orbit": {
+        "actor": "hafiz",
+        "from": 42,
+        "to": 36,
+        "radius": 6.3,
+        "height": 1.76,
+        "aim": 1.58
+      }
+    },
+    {
+      "start": 10,
+      "end": 14,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "camera": "wide",
+      "environment": "custom",
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "contactFloor": 0,
+      "windowLight": {
+        "position": [
+          1.7,
+          2.2,
+          -2.38
+        ],
+        "width": 2.6,
+        "height": 2.52,
+        "yaw": 0
+      },
+      "orbit": {
+        "actor": "hafiz",
+        "from": 10,
+        "to": 5,
+        "radius": 4.7,
+        "height": 2.18,
+        "aim": 2
+      }
+    },
+    {
+      "start": 14,
+      "end": 21,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "camera": "wide",
+      "environment": "custom",
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "contactFloor": 0,
+      "windowLight": {
+        "position": [
+          1.7,
+          2.2,
+          -2.38
+        ],
+        "width": 2.6,
+        "height": 2.52,
+        "yaw": 0
+      },
+      "orbit": {
+        "actor": "hafiz",
+        "from": -33,
+        "to": -26,
+        "radius": 5.9,
+        "height": 1.98,
+        "aim": 1.8
+      }
+    }
+  ],
+  "performance": [
+    {
+      "actor": "hafiz",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "start": 0,
+      "end": 5,
+      "action": "talk",
+      "expression": "neutral",
+      "intensity": 0.65,
+      "faceIntensity": 0.5
+    },
+    {
+      "actor": "hafiz",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "start": 5,
+      "end": 10,
+      "action": "talk",
+      "expression": "confused",
+      "intensity": 0.65,
+      "faceIntensity": 0.5
+    },
+    {
+      "actor": "hafiz",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "start": 10,
+      "end": 14,
+      "action": "talk",
+      "expression": "surprised",
+      "intensity": 0.65,
+      "faceIntensity": 0.5
+    },
+    {
+      "actor": "hafiz",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "start": 14,
+      "end": 21,
+      "action": "talk",
+      "expression": "smirk",
+      "intensity": 0.65,
+      "faceIntensity": 0.5
+    }
+  ],
+  "dialogue": [
+    {
+      "actor": "hafiz",
+      "text": "Pagi ini aku menerima paket yang sama sekali nggak kuingat.",
+      "start": 0,
+      "end": 5
+    },
+    {
+      "actor": "hafiz",
+      "text": "Di bungkusnya tertulis, “Jangan dibuka sebelum ulang tahun.”",
+      "start": 5,
+      "end": 10
+    },
+    {
+      "actor": "hafiz",
+      "text": "Aku cek nama pengirimnya. Kok namaku sendiri?",
+      "start": 10,
+      "end": 14
+    },
+    {
+      "actor": "hafiz",
+      "text": "Rupanya tahun lalu aku pesan hadiah buat diriku sendiri. Isinya buku cara mengatasi lupa.",
+      "start": 14,
+      "end": 21
+    }
+  ],
+  "duration": 21
+}

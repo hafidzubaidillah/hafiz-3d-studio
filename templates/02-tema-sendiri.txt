@@ -1,0 +1,30 @@
+HAFIZ STUDIO • SUDAH PUNYA TEMA
+
+Tema =
+Judul (maksimal 32 karakter) =
+Format (9:16 atau 16:9) =
+Cahaya (pagi, siang, sore, malam) =
+
+Isi setiap bagian dengan maksimal 120 karakter untuk satu ucapan.
+01 • Pembuka
+Ucapan Hafiz =
+Ekspresi =
+Durasi detik =
+
+02 • Kejadian
+Ucapan Hafiz =
+Ekspresi =
+Durasi detik =
+
+03 • Kejutan
+Ucapan Hafiz =
+Ekspresi =
+Durasi detik =
+
+04 • Penutup
+Ucapan Hafiz =
+Ekspresi =
+Durasi detik =
+
+Buka https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html
+Pilih Sudah punya tema. Pindahkan isi lembar ini ke formulir lalu unduh ZIP atau JSON.

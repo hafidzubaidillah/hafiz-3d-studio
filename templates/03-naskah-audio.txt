@@ -1,0 +1,18 @@
+HAFIZ STUDIO • NASKAH DAN WAKTU AUDIO
+
+Judul =
+Nama rekaman =
+Durasi total =
+
+Bagian | Awal | Akhir | Durasi | Ucapan persis dalam rekaman
+Pembuka | 0 | ... | ... | ...
+Kejadian | ... | ... | ... | ...
+Kejutan | ... | ... | ... | ...
+Penutup | ... | ... | ... | ...
+
+Durasi tiap bagian = waktu akhir dikurangi waktu awal.
+Masukkan jeda antarucapan ke bagian sebelumnya.
+Contoh batas 0 / 4 / 9 / 13 / 18 detik menghasilkan durasi 4 / 5 / 4 / 5.
+Pastikan jumlah seluruh durasi cocok dengan rekaman.
+Masukkan angka durasi ke formulir di https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html
+Unduh proyek, lalu pasangkan rekaman asli di Render Studio.
