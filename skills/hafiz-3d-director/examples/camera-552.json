@@ -1,0 +1,1109 @@
+{
+ "version": 1,
+ "universe": "hafiz-v1",
+ "motionRig": "articulated",
+ "aspect": "portrait",
+ "character": "HAFIZ_001",
+ "title": "Hafiz \u2022 Lihat lagi",
+ "duration": 10,
+ "acting": "expressive",
+ "objects": [
+  {
+   "id": "paving",
+   "type": "box",
+   "size": [
+    30,
+    0.2,
+    30
+   ],
+   "position": [
+    0,
+    -0.1,
+    0
+   ],
+   "color": "#6e8797"
+  },
+  {
+   "id": "hp",
+   "rotation": [
+    0.72,
+    0.21,
+    0
+   ],
+   "type": "group",
+   "children": [
+    {
+     "type": "box",
+     "size": [
+      0.225,
+      0.39,
+      0.052
+     ],
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "color": "#3260c0"
+    },
+    {
+     "type": "box",
+     "size": [
+      0.088,
+      0.134,
+      0.012
+     ],
+     "position": [
+      -0.052,
+      0.11,
+      0.032
+     ],
+     "color": "#17213b"
+    },
+    {
+     "type": "box",
+     "size": [
+      0.198,
+      0.36,
+      0.004
+     ],
+     "position": [
+      0,
+      0,
+      -0.028
+     ],
+     "color": "#152439"
+    },
+    {
+     "type": "sphere",
+     "size": [
+      0.048,
+      0.048,
+      0.016
+     ],
+     "position": [
+      -0.052,
+      0.14,
+      0.042
+     ],
+     "color": "#74aaff"
+    },
+    {
+     "type": "sphere",
+     "size": [
+      0.048,
+      0.048,
+      0.016
+     ],
+     "position": [
+      -0.052,
+      0.08,
+      0.042
+     ],
+     "color": "#74aaff"
+    },
+    {
+     "type": "text",
+     "position": [
+      0,
+      0.115,
+      -0.031
+     ],
+     "rotation": [
+      0,
+      3.14159265,
+      0
+     ],
+     "size": [
+      0.17,
+      0.055,
+      0.001
+     ],
+     "text": "06.30",
+     "color": "#f6ffff",
+     "background": "#152439"
+    },
+    {
+     "type": "text",
+     "position": [
+      0,
+      0.062,
+      -0.031
+     ],
+     "rotation": [
+      0,
+      3.14159265,
+      0
+     ],
+     "size": [
+      0.17,
+      0.035,
+      0.001
+     ],
+     "text": "MINGGU",
+     "color": "#90e6ff",
+     "background": "#152439"
+    },
+    {
+     "type": "text",
+     "position": [
+      0,
+      -0.025,
+      -0.031
+     ],
+     "rotation": [
+      0,
+      3.14159265,
+      0
+     ],
+     "size": [
+      0.164,
+      0.084,
+      0.001
+     ],
+     "text": "Alarm\nsekolah",
+     "color": "#14264c",
+     "background": "#f5f9ff"
+    },
+    {
+     "type": "text",
+     "position": [
+      0,
+      -0.118,
+      -0.031
+     ],
+     "rotation": [
+      0,
+      3.14159265,
+      0
+     ],
+     "size": [
+      0.137,
+      0.045,
+      0.001
+     ],
+     "text": "Matikan",
+     "color": "#14264c",
+     "background": "#76ebda"
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "size": [
+    20,
+    6,
+    0.15
+   ],
+   "position": [
+    0,
+    2.9,
+    -3
+   ],
+   "color": "#b5d8cd",
+   "id": "wall"
+  },
+  {
+   "type": "box",
+   "size": [
+    20,
+    0.22,
+    0.12
+   ],
+   "position": [
+    0,
+    0.11,
+    -2.87
+   ],
+   "color": "#426278"
+  },
+  {
+   "type": "box",
+   "size": [
+    4,
+    0.14,
+    1
+   ],
+   "position": [
+    -2.75,
+    0.83,
+    -1.8
+   ],
+   "color": "#aa714f"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.18,
+    0.84,
+    0.7
+   ],
+   "position": [
+    -1,
+    0.42,
+    -1.8
+   ],
+   "color": "#865838"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.16,
+    0.53,
+    0.45
+   ],
+   "position": [
+    -1.65,
+    1.165,
+    -1.8
+   ],
+   "color": "#ea935e"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.16,
+    0.6000000000000001,
+    0.45
+   ],
+   "position": [
+    -1.47,
+    1.2,
+    -1.8
+   ],
+   "color": "#325589"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.16,
+    0.67,
+    0.45
+   ],
+   "position": [
+    -1.29,
+    1.235,
+    -1.8
+   ],
+   "color": "#edcc5d"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.16,
+    0.74,
+    0.45
+   ],
+   "position": [
+    -1.1099999999999999,
+    1.27,
+    -1.8
+   ],
+   "color": "#f9efdf"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.12,
+    6,
+    14
+   ],
+   "position": [
+    3.5,
+    2.9,
+    0
+   ],
+   "color": "#f1d5ae"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.13,
+    2.4,
+    2.3
+   ],
+   "position": [
+    3.4,
+    2.3,
+    0.1
+   ],
+   "color": "#93624a"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.08,
+    1,
+    1
+   ],
+   "position": [
+    3.32,
+    1.78,
+    -0.43
+   ],
+   "color": "#9fdbf0"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.08,
+    1,
+    1
+   ],
+   "position": [
+    3.32,
+    2.86,
+    -0.43
+   ],
+   "color": "#9fdbf0"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.08,
+    1,
+    1
+   ],
+   "position": [
+    3.32,
+    1.78,
+    0.63
+   ],
+   "color": "#9fdbf0"
+  },
+  {
+   "type": "box",
+   "size": [
+    0.08,
+    1,
+    1
+   ],
+   "position": [
+    3.32,
+    2.86,
+    0.63
+   ],
+   "color": "#9fdbf0"
+  },
+  {
+   "id": "back",
+   "type": "box",
+   "position": [
+    0,
+    3,
+    8
+   ],
+   "size": [
+    20,
+    6,
+    0.12
+   ],
+   "color": "#edce9f"
+  },
+  {
+   "id": "trim",
+   "type": "box",
+   "position": [
+    0,
+    0.13,
+    7.89
+   ],
+   "size": [
+    20,
+    0.26,
+    0.12
+   ],
+   "color": "#75472b"
+  },
+  {
+   "id": "left",
+   "type": "box",
+   "position": [
+    -7,
+    3,
+    2
+   ],
+   "size": [
+    0.12,
+    6,
+    14
+   ],
+   "color": "#e7c8a5"
+  },
+  {
+   "id": "ceiling",
+   "type": "box",
+   "position": [
+    0,
+    6,
+    2
+   ],
+   "size": [
+    20,
+    0.2,
+    14
+   ],
+   "color": "#fff1cf"
+  },
+  {
+   "id": "door",
+   "type": "box",
+   "position": [
+    1.7,
+    1.9,
+    7.85
+   ],
+   "size": [
+    2.4,
+    3.8,
+    0.18
+   ],
+   "color": "#925535"
+  },
+  {
+   "type": "box",
+   "position": [
+    1.7,
+    1.86,
+    7.74
+   ],
+   "size": [
+    2.1,
+    3.55,
+    0.08
+   ],
+   "color": "#b5794d"
+  },
+  {
+   "type": "sphere",
+   "position": [
+    2.5,
+    1.8,
+    7.6
+   ],
+   "size": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "color": "#f2c169"
+  }
+ ],
+ "shots": [
+  {
+   "start": 0,
+   "end": 2,
+   "environment": "custom",
+   "position": [
+    0,
+    0,
+    2
+   ],
+   "motion": "idle",
+   "camera": "wide",
+   "cast": {
+    "papa": {
+     "position": [
+      0.25,
+      0,
+      5.6
+     ],
+     "yaw": 3.14,
+     "motion": "idle"
+    }
+   },
+   "rig": {
+    "actor": "hafiz",
+    "mode": "pan",
+    "eye": [
+     -0.7,
+     2.4,
+     5.35
+    ],
+    "blocks": [
+     "wall",
+     "left",
+     "back"
+    ],
+    "waitAt": [
+     -2.65,
+     1.4,
+     0
+    ],
+    "wait": 0.45,
+    "blend": 0.65,
+    "fov": 43
+   }
+  },
+  {
+   "start": 2,
+   "end": 4,
+   "environment": "custom",
+   "position": [
+    0,
+    0,
+    2
+   ],
+   "motion": "idle",
+   "camera": "wide",
+   "cast": {
+    "papa": {
+     "position": [
+      0.25,
+      0,
+      5.6
+     ],
+     "yaw": 3.14,
+     "motion": "idle"
+    }
+   },
+   "rig": {
+    "actor": "hafiz",
+    "mode": "track",
+    "eye": [
+     -4.8,
+     1.7,
+     1.2
+    ],
+    "blocks": [
+     "wall",
+     "left",
+     "back"
+    ],
+    "frameX": -0.06,
+    "fov": 49
+   }
+  },
+  {
+   "start": 4,
+   "end": 5.4,
+   "environment": "custom",
+   "position": [
+    0,
+    0,
+    2
+   ],
+   "motion": "idle",
+   "camera": "wide",
+   "cast": {
+    "papa": {
+     "position": [
+      0.25,
+      0,
+      5.6
+     ],
+     "yaw": 3.14,
+     "motion": "idle"
+    }
+   },
+   "rig": {
+    "actor": "hafiz",
+    "mode": "shoulder",
+    "eye": [
+     1.96,
+     2.38,
+     1.75
+    ],
+    "blocks": [
+     "wall",
+     "left",
+     "back"
+    ],
+    "subject": "papa",
+    "fov": 52,
+    "frameX": 0.13
+   }
+  },
+  {
+   "start": 5.4,
+   "end": 7.4,
+   "environment": "custom",
+   "position": [
+    0,
+    0,
+    2
+   ],
+   "motion": "idle",
+   "camera": "wide",
+   "cast": {
+    "papa": {
+     "position": [
+      0.25,
+      0,
+      5.6
+     ],
+     "yaw": 3.14,
+     "motion": "idle"
+    }
+   },
+   "pov": {
+    "actor": "hafiz",
+    "object": "hp",
+    "glance": {
+     "delay": 0.12,
+     "duration": 0.55,
+     "from": [
+      0.25,
+      2.1,
+      5.6
+     ]
+    },
+    "fov": 53
+   }
+  },
+  {
+   "start": 7.4,
+   "end": 8.7,
+   "environment": "custom",
+   "position": [
+    0,
+    0,
+    2
+   ],
+   "motion": "idle",
+   "camera": "wide",
+   "cast": {
+    "papa": {
+     "position": [
+      0.25,
+      0,
+      5.6
+     ],
+     "yaw": 3.14,
+     "motion": "idle"
+    }
+   },
+   "rig": {
+    "actor": "hafiz",
+    "mode": "track",
+    "eye": [
+     -1.2,
+     2.32,
+     3.8
+    ],
+    "blocks": [
+     "wall",
+     "left",
+     "back"
+    ],
+    "aim": 2.05,
+    "fov": 43
+   }
+  },
+  {
+   "start": 8.7,
+   "end": 10,
+   "environment": "custom",
+   "position": [
+    0,
+    0,
+    2
+   ],
+   "motion": "idle",
+   "camera": "wide",
+   "cast": {
+    "papa": {
+     "position": [
+      0.25,
+      0,
+      5.6
+     ],
+     "yaw": 3.14,
+     "motion": "idle"
+    }
+   },
+   "rig": {
+    "actor": "hafiz",
+    "mode": "track",
+    "eye": [
+     2.8,
+     3.7,
+     4.5
+    ],
+    "blocks": [
+     "wall",
+     "left",
+     "back"
+    ],
+    "aim": 1.45,
+    "fov": 44
+   }
+  }
+ ],
+ "attachments": [
+  {
+   "actor": "hafiz",
+   "joint": "rightHand",
+   "offset": [
+    -0.195,
+    -0.091,
+    0.042
+   ],
+   "object": "hp",
+   "start": 0,
+   "end": 10
+  }
+ ],
+ "performance": [
+  {
+   "actor": "hafiz",
+   "action": "idle",
+   "start": 4,
+   "end": 10,
+   "position": [
+    0,
+    0,
+    2
+   ],
+   "expression": "confused",
+   "faceIntensity": 0.52,
+   "poseKeys": [
+    {
+     "time": 0,
+     "pose": {
+      "head": [
+       0.06,
+       0.07,
+       0
+      ],
+      "rightArm": [
+       -0.43,
+       -0.16,
+       0.115
+      ],
+      "rightElbow": [
+       -0.19999999999999996,
+       0,
+       0
+      ],
+      "rightHand": [
+       0.12,
+       0,
+       0.04
+      ],
+      "leftArm": [
+       -0.015,
+       0,
+       -0.16
+      ],
+      "leftElbow": [
+       -0.24,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "time": 0.56,
+     "pose": {
+      "head": [
+       0.31,
+       0.19,
+       0
+      ],
+      "rightArm": [
+       -0.69,
+       -0.16,
+       0.115
+      ],
+      "rightElbow": [
+       -0.61,
+       0,
+       0
+      ],
+      "rightHand": [
+       0.12,
+       0,
+       0.04
+      ],
+      "leftArm": [
+       -0.08,
+       0,
+       -0.14
+      ],
+      "leftElbow": [
+       -0.24,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "time": 1.23,
+     "pose": {
+      "head": [
+       0.38,
+       0.24,
+       -0.04
+      ],
+      "rightArm": [
+       -1.15,
+       -0.16,
+       0.115
+      ],
+      "rightElbow": [
+       -0.9299999999999999,
+       0,
+       0
+      ],
+      "rightHand": [
+       0.12,
+       0,
+       0.04
+      ],
+      "leftArm": [
+       -0.08,
+       0,
+       -0.14
+      ],
+      "leftElbow": [
+       -0.24,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "time": 3.38,
+     "pose": {
+      "head": [
+       0.41,
+       0.22,
+       -0.07
+      ],
+      "rightArm": [
+       -1.18,
+       -0.16,
+       0.115
+      ],
+      "rightElbow": [
+       -0.94,
+       0,
+       0
+      ],
+      "rightHand": [
+       0.12,
+       0,
+       0.04
+      ],
+      "leftArm": [
+       -0.09,
+       0,
+       -0.14
+      ],
+      "leftElbow": [
+       -0.24,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "time": 3.92,
+     "pose": {
+      "head": [
+       0.15,
+       0.18,
+       0.045
+      ],
+      "rightArm": [
+       -1.0899999999999999,
+       -0.16,
+       0.115
+      ],
+      "rightElbow": [
+       -0.77,
+       0,
+       0
+      ],
+      "rightHand": [
+       0.12,
+       0,
+       0.04
+      ],
+      "leftArm": [
+       -0.12,
+       0,
+       -0.19
+      ],
+      "leftElbow": [
+       -0.24,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "time": 4.35,
+     "pose": {
+      "head": [
+       0.21,
+       0.19,
+       0.07
+      ],
+      "rightArm": [
+       -1.06,
+       -0.16,
+       0.115
+      ],
+      "rightElbow": [
+       -0.81,
+       0,
+       0
+      ],
+      "rightHand": [
+       0.12,
+       0,
+       0.04
+      ],
+      "leftArm": [
+       -0.09,
+       0,
+       -0.18
+      ],
+      "leftElbow": [
+       -0.24,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "time": 4.98,
+     "pose": {
+      "head": [
+       0.39,
+       0.23,
+       0.105
+      ],
+      "rightArm": [
+       -1.21,
+       -0.16,
+       0.115
+      ],
+      "rightElbow": [
+       -0.95,
+       0,
+       0
+      ],
+      "rightHand": [
+       0.12,
+       0,
+       0.04
+      ],
+      "leftArm": [
+       -0.05,
+       0,
+       -0.14
+      ],
+      "leftElbow": [
+       -0.24,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "time": 5.16,
+     "pose": {
+      "head": [
+       0.38,
+       0.23,
+       0.1
+      ],
+      "rightArm": [
+       -1.19,
+       -0.16,
+       0.115
+      ],
+      "rightElbow": [
+       -0.94,
+       0,
+       0
+      ],
+      "rightHand": [
+       0.12,
+       0,
+       0.04
+      ],
+      "leftArm": [
+       -0.05,
+       0,
+       -0.14
+      ],
+      "leftElbow": [
+       -0.24,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "time": 6,
+     "pose": {
+      "head": [
+       0.11,
+       0.1,
+       0.06
+      ],
+      "rightArm": [
+       -0.69,
+       -0.16,
+       0.115
+      ],
+      "rightElbow": [
+       -0.48,
+       0,
+       0
+      ],
+      "rightHand": [
+       0.12,
+       0,
+       0.04
+      ],
+      "leftArm": [
+       -0.02,
+       0,
+       -0.16
+      ],
+      "leftElbow": [
+       -0.24,
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "poseEase": "flow"
+  }
+ ],
+ "motionTransitions": "continuous",
+ "cast": [
+  {
+   "id": "papa",
+   "identity": "PAPA_003"
+  }
+ ],
+ "blocking": [
+  {
+   "actor": "hafiz",
+   "marks": [
+    [
+     0,
+     -3,
+     0
+    ],
+    [
+     2,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     2
+    ]
+   ]
+  }
+ ]
+}

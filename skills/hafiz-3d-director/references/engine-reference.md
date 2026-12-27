@@ -1,3 +1,22 @@
+## Studio 5.3.53 preview — smooth transitions
+
+See examples/camera-553.json. Add "cameraBlend":1.2 on the incoming shot to bridge the two camera angles from 0.6 seconds before the cut until 0.6 seconds after it. Use only when both shots have rig or pov with the same actor, environment, and location. Keep any subject visible on both sides. Duration in seconds must be positive and no longer than either shot. Omit on the first shot of each scene, intentional cuts, or location changes. Keep the same cast positions, light and props across the transition. Maintain a continuous blocking path. Inspect the full arc and foreground, especially vertical framing and obstacles at mid-turn.
+
+Rig to rig uses a shortest horizontal arc with eased height, radius, focus and field of view. Start with 1.2–2 seconds for larger angles. A POV boundary uses a live dissolve, usually 0.13–0.20 seconds to limit ghosting. Put "smooth":true inside rig for gently eased waitAt releases or inside pov for a gently eased glance. Never crossfade audio or stretch dialogue for these moves.
+
+## Studio 5.3.52 preview — blocking and motivated cameras
+
+Use only with 5.3.52 or newer. See examples/camera-552.json. Choose a destination for each action, then cut on movement. Let the viewer see the destination before the actor arrives. Keep a consistent screen direction across cuts. Use reactions only when information changes. Avoid moving an actor simply to fill time.
+
+For a level walk, use "blocking":[{"actor":"hafiz","marks":[[0,-3,0],[2,0,0],[4,0,2]]}] on a flat project or inside a story scene. Marks are [seconds,x,z], local to the scene. Use 2–64 marks, at least 0.25 s and 0.1 unit per leg, maximum 6 units/s. Keep the same path across cuts. Set motionTransitions to continuous at project level. Keep a clear route. For actor obstacle avoidance use explicit performance clips with contact instead. Do not overlap the generated walk with another performance for that actor. Resume at its final position.
+
+Use one camera owner per shot. Keep camera set to wide as fallback. Choose rig, pov, orbit or camera keys. All times below are relative to the shot. With rig, fov is vertical degrees (25–90), aim is height above root and frameX is horizontal screen shift (-0.32 to 0.32, positive right). Check the actual composition at the target aspect.
+- Wait and pan from a fixed world eye with "rig":{"actor":"hafiz","mode":"pan","eye":[-0.7,2.4,5.35],"waitAt":[-2.65,1.4,0],"wait":0.45,"blend":0.65}. Omit waitAt, wait and blend for immediate framing.
+- Track with world-axis offset "rig":{"actor":"hafiz","mode":"track","eye":[-4.8,1.7,1.2],"frameX":-0.06,"fov":49}. Leave space ahead of the walk.
+- Over shoulder "rig":{"actor":"hafiz","mode":"shoulder","subject":"papa","eye":[1.96,2.38,1.75],"frameX":0.13,"fov":52}. Eye is [signed lateral offset, height, distance behind]. Keep both actors visible. Reverse both actor order and lateral sign to remain on one side of the dialogue axis.
+- Look from a known world point to an animated object or actor with "pov":{"actor":"hafiz","object":"hp","fov":53,"glance":{"from":[0.25,2.1,5.6],"delay":0.12,"duration":0.55}}. Keep enough hold time for reading.
+- Add "blocks":["wall","door"] inside rig or pov to check named local top-level custom objects. For rig the camera arm retracts against padded world bounding boxes and uninvolved cast heads. A blocked eye or insufficient distance requires repositioning. This is not automatic scene occlusion removal. Check opening, turn, frame edges, every cut and final frame.
+
 ## Studio 5.3.51 — custom window lighting and foot contact
 
 For a room with a physical window, add one virtual pane per shot. Example for a back wall facing +Z:

@@ -4,6 +4,10 @@ const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const list=(v,name)=>{if(!Array.isArray(v))throw Error(name+' must be an array');return v};
 const window=(x,d,name)=>{if(!record(x)||!Number.isFinite(x.start)||!Number.isFinite(x.end)||x.start<0||x.end<=x.start||x.end>d+1e-7)throw Error('Invalid local '+name+' time')};
 export function compileStory(input){
+  if(input?.format==='hafiz-story-v1'&&Array.isArray(input.scenes)){
+    if(input.blocking)throw Error('Put blocking in individual scenes');
+    input={...input,scenes:input.scenes.map(expandBlocking)};
+  }else input=expandBlocking(input);
   if(input?.format!=='hafiz-story-v1')return input;
   if(input.effects!==undefined)throw Error('Put effects in individual scenes');
   if(typeof input.title!=='string'||!input.title.trim()||input.title.length>100)throw Error('Invalid story title');
@@ -61,4 +65,26 @@ export function compileLocations(project,root){
   }
   for(const shot of project.shots)if(!map.has(shot.location))throw Error('Unknown shot location');
   return {select(location){for(const [node,home] of owner)node.visible=home===location}};
+}
+
+// Marks are [scene second, world X, world Z]. Each leg survives camera cuts.
+function expandBlocking(s){
+ if(!s?.blocking)return s;
+ const clips=[];
+ for(const path of list(s.blocking,'blocking')){
+  const marks=list(path?.marks,'marks');
+  if(!id(path.actor)||marks.length<2||marks.length>64||
+    marks.some(m=>!Array.isArray(m)||m.length!==3||!m.every(Number.isFinite)))
+    throw Error('Invalid blocking path');
+  for(let i=1;i<marks.length;i++){
+   const [start,x,z]=marks[i-1], [end,u,v]=marks[i];
+   const d=Math.hypot(u-x,v-z);
+   if(start<0||end>s.duration+1e-7||end-start<.25||d<.1||d>6*(end-start))
+    throw Error('Invalid blocking leg');
+   clips.push({actor:path.actor,start,end,position:[x,0,z],to:[u,0,v],
+    action:'walk',locomotion:'grounded',gait:'natural'});
+  }
+ }
+ const {blocking,...rest}=s;
+ return {...rest,performance:[...clips,...(s.performance??[])].sort((a,b)=>a.start-b.start)};
 }

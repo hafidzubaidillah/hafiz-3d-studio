@@ -4,6 +4,12 @@ Buat cerita pendek empat adegan dengan Hafiz, lalu ekspor video MP4 di browser. 
 
 **[Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html)** · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) · [Analisis audio](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html)
 
+## Kamera dan POV 5.3.53
+
+[Unduh Director 1.13.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html?v=5.3.53) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
+
+Untuk pemelihara, jalankan `python3 tools/sync_director.py` setelah mengubah paket Director, kemudian `python3 tools/sync_director.py --check` untuk memeriksa unduhan.
+
 ## 1. Pilih cara memulai
 
 ### Belum punya tema

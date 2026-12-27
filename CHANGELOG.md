@@ -1,3 +1,9 @@
+## 5.3.53 preview — Camera transitions and Director 1.13.0
+
+- Includes 5.3.52 timed blocking, waiting pan, tracking, shoulder views and configurable obstacle checks.
+- Optional cameraBlend bridges compatible rigs on a horizontal arc or briefly dissolves live POV views. Smooth gaze and pan timing are opt-in. Existing cuts remain unchanged.
+- Director includes both camera examples, schema notes, packer checks and a sync tool for the download page.
+
 ## 5.3.48 — Facial accents and timeline effects (includes 5.3.47)
 
 - Optional faceIntensity for performance clips. Expression-specific brow, mouth, eye, tear and sweat accents keep the original character rig.

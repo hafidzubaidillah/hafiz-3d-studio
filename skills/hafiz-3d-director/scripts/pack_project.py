@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 4.7.7; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.53; not a renderer."""
 import argparse
 import json
 import math
@@ -95,7 +95,17 @@ def timeline(p,d,actors,ids,seen,location=None):
     check_effects(p.get("effects",[]))
     for e in p.get("effects",[]): require(window(e,d),"Invalid effect interval")
     last=0
-    for s in p.get("shots",[]):
+    for index,s in enumerate(p.get("shots",[])):
+        if "cameraBlend" in s:
+            require(index>0,"No previous camera")
+            prev=p["shots"][index-1]
+            a,b=[row.get("rig") or row.get("pov") for row in (prev,s)]
+            span=s["cameraBlend"]
+            require(number(span) and 0<span<=min(prev["end"]-prev["start"],s["end"]-s["start"])+1e-7 and prev.get("environment")==s.get("environment") and a and b and a["actor"]==b["actor"],"Invalid camera blend")
+            for c in (a,b):
+                if "subject" in c:
+                    who=c["subject"]
+                    require(all((not row.get("hideCharacter")) if who=="hafiz" else who in row.get("cast",{}) and row["cast"][who].get("visible",True) for row in (prev,s)),"Missing blend subject")
         require(window(s,d) and abs(s["start"]-last)<=1e-6, "Shot gap/overlap")
         require(s.get("motion") in MOTIONS and s.get("camera") in {"wide","close","orbit"}, "Invalid shot motion/camera")
         if "opening" in s:
@@ -106,11 +116,30 @@ def timeline(p,d,actors,ids,seen,location=None):
         if "windowLight" in s:
             w=s["windowLight"]
             require(isinstance(w,dict) and vector(w.get("position")) and all(number(w.get(k)) and .1<=w[k]<=30 for k in ("width","height")) and number(w.get("yaw",0)) and abs(w.get("yaw",0))<=360,"Invalid window light")
+        def on_screen(a):
+            return a in actors and (not s.get("hideCharacter") if a=="hafiz" else a in s.get("cast",{}) and s["cast"][a].get("visible",True))
+        def valid_span(delay,span):
+            return number(delay) and number(span) and delay>=0 and span>0 and delay+span<=s["end"]-s["start"]+1e-6
+        if "rig" in s:
+            r=s["rig"]
+            require(isinstance(r,dict) and "orbit" not in s and "pov" not in s and "camera" not in s.get("cinematic",{}) and on_screen(r.get("actor")) and r.get("mode") in ("pan","track","shoulder") and vector(r.get("eye")),"Invalid camera rig")
+            require(number(r.get("fov",45)) and 25<=r.get("fov",45)<=90 and number(r.get("aim",1.5)) and number(r.get("frameX",0)) and abs(r.get("frameX",0))<=.32,"Invalid rig composition")
+            if r["mode"]=="shoulder":
+                require(on_screen(r.get("subject")) and r["actor"]!=r["subject"] and abs(r["eye"][0])>=.55 and r["eye"][2]>=.8,"Invalid shoulder")
+            else: require("subject" not in r,"Unexpected rig subject")
+            if "waitAt" in r: require(vector(r["waitAt"]) and valid_span(r.get("wait"),r.get("blend")),"Invalid camera wait")
+        ctrl=s.get("rig",s.get("pov",{}))
+        if isinstance(ctrl,dict) and "blocks" in ctrl:
+            blocks=ctrl["blocks"]
+            require(isinstance(blocks,list) and len(blocks)<=64 and all(isinstance(n,str) and (location or s.get("environment")=="custom") and any(o.get("id")==n for o in (location or p).get("objects",[])) for n in blocks),"Invalid camera blockers")
         if "pov" in s:
             v=s["pov"]
             require(isinstance(v,dict) and v.get("actor") in actors and "orbit" not in s and "camera" not in s.get("cinematic",{}) and number(v.get("fov",55)) and 25<=v.get("fov",55)<=90,"Invalid POV camera")
             def visible(actor):
                 return not s.get("hideCharacter") if actor=="hafiz" else actor in s.get("cast",{}) and s["cast"][actor].get("visible",True)
+            if "glance" in v:
+                g=v["glance"]
+                require(isinstance(g,dict) and vector(g.get("from")) and valid_span(g.get("delay"),g.get("duration")),"Invalid POV glance")
             require(visible(v["actor"]),"Hidden POV actor")
             if "object" in v:
                 require((location or s.get("environment")=="custom") and any(o.get("id")==v["object"] for o in (location or p).get("objects",[])),"POV needs a local top-level object")
@@ -129,7 +158,14 @@ def timeline(p,d,actors,ids,seen,location=None):
             prev=t
         require(all(number(cin.get(x,0)) and cin.get(x,0)>=0 for x in ("fadeIn","fadeOut")) and cin.get("fadeIn",0)+cin.get("fadeOut",0)<=local+1e-8,"Invalid fade")
     require(abs(last-d)<=1e-6,"Shots must cover duration")
-    for a in p.get("performance",[]):
+    clips=list(p.get("performance",[]))
+    for route in p.get("blocking",[]):
+        marks=route["marks"]
+        require(isinstance(marks,list) and 2<=len(marks)<=64 and all(vector(m) for m in marks),"Invalid blocking marks")
+        for (t,x,z),(u,b,c) in zip(marks,marks[1:]):
+            require(u-t>=.25 and .1<=math.hypot(x-b,z-c)<=6*(u-t),"Invalid blocking leg")
+            clips.append(dict(actor=route["actor"],action="walk",start=t,end=u,position=[x,0,z],to=[b,0,c],locomotion="grounded",gait="natural"))
+    for a in clips:
         require(window(a,d) and a.get("actor") in actors and a.get("action") in ACTIONS and vector(a.get("position")),"Invalid performance")
         require(number(a.get("intensity",0)) and 0<=a.get("intensity",0)<=1,"Invalid intensity")
         require(number(a.get("faceIntensity",0)) and 0<=a.get("faceIntensity",0)<=1,"Invalid face intensity")
@@ -174,7 +210,7 @@ def timeline(p,d,actors,ids,seen,location=None):
             dt=a["end"]-a["start"]
             require(dt>=.25 and start[1]==end[1] and 0<math.dist(start,end)<=6*dt and "yaw" not in a and "yawEnd" not in a,"Use a level path with automatic yaw and reasonable speed")
         if "lookAt" in a: require(a["lookAt"] in actors and a["lookAt"]!=a["actor"],"Invalid gaze target")
-    no_overlap(p.get("performance",[]),lambda r:r["actor"])
+    no_overlap(clips,lambda r:r["actor"])
     for a in p.get("dialogue",[]):
         require(window(a,d) and a.get("actor") in actors and isinstance(a.get("text"),str) and 0<len(a["text"])<=120,"Invalid dialogue")
     no_overlap(p.get("dialogue",[]),lambda r:0)
@@ -207,6 +243,7 @@ def clothing(c):
     require("outfit" not in c and isinstance(w,dict) and set(w)<={"style","top","pants","trim","shoes"} and w.get("style") in {"shirt","blazer","apron","hoodie"},"Invalid wardrobe")
     require(all(isinstance(v,str) and re.fullmatch(r"#[0-9a-fA-F]{6}",v) for k,v in w.items() if k!="style"),"Invalid wardrobe color")
 def validate(p,root):
+    require(not ("blocking" in p and p.get("format")=="hafiz-story-v1"),"Put blocking in scenes")
     ids=set(); seen=set(); models=[]
     require(p.get("acting","legacy") in {"legacy","expressive"},"Invalid acting mode")
     require(p.get("aspect","landscape") in {"landscape","portrait"},"Invalid aspect")
