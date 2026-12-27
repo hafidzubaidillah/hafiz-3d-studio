@@ -5,11 +5,23 @@ export function validateActing(project){
  if(project.acting!==undefined&&project.acting!=='expressive'&&project.acting!=='legacy')throw Error('Invalid acting mode');
  for(const c of project.performance??[]){
   if(c.faceIntensity!==undefined&&(!Number.isFinite(c.faceIntensity)||c.faceIntensity<0||c.faceIntensity>1))throw Error('Invalid face intensity');
-  if(c.pose!==undefined){
-   if(!c.pose||typeof c.pose!=='object'||Array.isArray(c.pose)||!Object.keys(c.pose).length||
-      !['idle','talk','sit'].includes(c.action)||c.locomotion||c.to||
-      Object.entries(c.pose).some(([k,v])=>!UPPER_JOINTS.includes(k)||!Array.isArray(v)||v.length!==3||
-       v.some(x=>!Number.isFinite(x)||Math.abs(x)>(k==='spine'?.42:k==='head'?.85:2.4))))throw Error('Invalid stationary pose');
+  if(c.poseKeys!==undefined){
+   const keys=c.poseKeys;
+   if(c.pose!==undefined||!Array.isArray(keys)||keys.length<2||keys.length>64)
+    throw Error('Invalid pose sequence');
+   const duration=c.end-c.start;
+   for(const [i,key] of keys.entries()){
+    if(!Number.isFinite(key?.time)||key.time<0||key.time>duration+1e-7||
+       (i&&key.time<=keys[i-1].time)||!validPose(key.pose)||
+       Object.keys(key.pose).sort().join()!==Object.keys(keys[0].pose).sort().join())
+     throw Error('Invalid pose key');
+   }
+   if((project.attachments??[]).some(a=>a.to&&a.start<c.end&&a.end>c.start&&
+      (a.actor===c.actor||a.to.actor===c.actor)))throw Error('Pose sequence overlaps handoff');
+  }
+  if(c.pose!==undefined||c.poseKeys!==undefined){
+   if(!['idle','talk','sit'].includes(c.action)||c.locomotion||c.to||
+      (c.pose!==undefined&&!validPose(c.pose)))throw Error('Invalid stationary pose');
   }
   if(c.actingGesture!==undefined&&!ACTING_GESTURES.includes(c.actingGesture))throw Error('Invalid acting gesture');
   if(c.intensity!==undefined&&(!Number.isFinite(c.intensity)||c.intensity<0||c.intensity>1))
@@ -196,14 +208,32 @@ export function expressiveAct(actors,owners,t,attachments=[],cue=null,shot={}){
  }
 }
 
+function validPose(pose){
+ return pose&&typeof pose==='object'&&!Array.isArray(pose)&&Object.keys(pose).length>0&&
+  Object.entries(pose).every(([k,v])=>UPPER_JOINTS.includes(k)&&Array.isArray(v)&&v.length===3&&
+   v.every(x=>Number.isFinite(x)&&Math.abs(x)<=(k==='spine'?.42:k==='head'?.85:2.4)));
+}
+
+// Clip-relative, absolute targets. Holding endpoints avoids dropping a prop at a shot cut.
+function sampleKeys(keys,time){
+ const i=keys.findIndex(key=>key.time>=time);
+ if(i<=0)return keys[i===0?0:keys.length-1].pose;
+ const a=keys[i-1],b=keys[i],u=smooth((time-a.time)/(b.time-a.time));
+ return Object.fromEntries(Object.entries(a.pose).map(([k,v])=>
+  [k,v.map((x,n)=>mix(x,b.pose[k][n],u))]));
+}
+
 // Sparse target poses on stationary clips. Sample from the current base pose on each seek.
 export function applyPoseTargets(actors,owners,t,attachments=[]){
  for(const [id,info] of owners){
   const c=info.clip,a=actors.get(id);
-  if(!c?.pose||!a?.root.visible||actingBlocked(id,info,t,attachments))continue;
+  if(!a?.root.visible||(!c?.pose&&!c?.poseKeys))continue;
+  // Only opt-in keys can drive a held prop. Attachment positions resolve after posing.
+  if(actingBlocked(id,info,t,c.poseKeys?[]:attachments))continue;
+  const pose=c.poseKeys?sampleKeys(c.poseKeys,t-c.start):c.pose;
   const fade=Math.min(.25,(c.end-c.start)*.32);
-  const w=smooth((t-c.start)/fade)*smooth((c.end-t)/fade);
-  for(const [key,angles] of Object.entries(c.pose)){
+  const w=c.poseKeys?1:smooth((t-c.start)/fade)*smooth((c.end-t)/fade);
+  for(const [key,angles] of Object.entries(pose)){
    if(c.lookAt&&(key==='head'||key==='spine'))continue;
    const node=a.joints[key],r=node.rotation;
    const pivot=key==='spine'?node.position.clone().set(0,1,0).applyQuaternion(node.quaternion):null;

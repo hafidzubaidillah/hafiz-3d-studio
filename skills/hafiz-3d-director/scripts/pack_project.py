@@ -119,8 +119,21 @@ def timeline(p,d,actors,ids,seen):
         require(number(a.get("intensity",0)) and 0<=a.get("intensity",0)<=1,"Invalid intensity")
         require(number(a.get("faceIntensity",0)) and 0<=a.get("faceIntensity",0)<=1,"Invalid face intensity")
         require(a.get("actingGesture","auto") in {"auto","explain","shrug","recoil","laugh","insist","think","celebrate","listen"},"Invalid acting gesture")
-        if "pose" in a:
-            pose=a["pose"]
+        poses=[a["pose"]] if "pose" in a else []
+        if "poseKeys" in a:
+            keys=a["poseKeys"]
+            require(not poses and isinstance(keys,list) and 2<=len(keys)<=64,"Invalid pose sequence")
+            prev=-1
+            for key in keys:
+                require(isinstance(key,dict) and number(key.get("time")) and 0<=key["time"]<=a["end"]-a["start"]+1e-7 and key["time"]>prev,"Invalid pose time")
+                prev=key["time"]
+                pose=key.get("pose")
+                require(isinstance(pose,dict) and (not poses or pose.keys()==poses[0].keys()),"Invalid pose key")
+                poses.append(pose)
+            for item in p.get("attachments",[]):
+                if item.get("to") and item["start"]<a["end"] and item["end"]>a["start"]:
+                    require(a["actor"] not in (item["actor"],item["to"]["actor"]),"Pose sequence overlaps handoff")
+        for pose in poses:
             require(isinstance(pose,dict) and pose and a["action"] in {"idle","talk","sit"} and not a.get("locomotion") and not a.get("to"),"Invalid stationary pose")
             for joint,v in pose.items():
                 limit={"head":.85,"spine":.42}.get(joint,2.4)

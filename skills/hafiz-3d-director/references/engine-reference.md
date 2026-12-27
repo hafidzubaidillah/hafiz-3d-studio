@@ -1,3 +1,9 @@
+## Studio 5.3.49 preview — timed poses with handheld props
+
+Use performance `poseKeys` instead of `pose` for a timed sequence on idle, sit or talk without travel. See examples/phone-549.json. Each of 2–64 keys has clip-relative time in seconds and the same joint names, e.g. `"poseKeys":[{"time":0,"pose":{"head":[0,0,0]}},{"time":0.6,"pose":{"head":[0.25,0,0]}}]`. Times must increase within clip duration. Absolute local XYZ radians per axis are bounded by ±0.85 for head, ±0.42 for spine and ±2.4 for left/right Arm, Elbow and Hand. Smooth interpolation holds endpoints. Match neighboring poses at cuts. Avoid redundant keys as each key eases to a stop.
+
+For a phone, use a group attached to one hand. Key that arm and elbow, then time head movement and a free-hand reaction to the audio. Existing static pose suppression during attachments still applies to plain pose. Keys allow direct control during single-anchor attachments. The object follows the anchor position and retains its own rotation. Check offsets, face clearance and framing visually. No automatic finger grip or collision. Avoid simultaneous joint tracks. lookAt overrides head and spine. Split clips before and after transfers using attachment.to, which cannot overlap keys for either actor.
+
 ## Current grounded locomotion (5.3.44 preview)
 
 When using "gait":"natural" on grounded walk/run, the 5.3.44 engine automatically applies movement-driven body pitch, banking and head/arm counterbalance. Existing clips without gait retain legacy poses. Compatible contiguous natural clips may round corners automatically in 5.3.43.1+. Set "motionTransitions":"continuous" to opt in for other grounded clips, or "off" to disable. Very tight or obstructed joins may still pivot; explicit curves are appropriate for U-turns. The static box collision system does not simulate every limb or prop. See the current SKILL.md and example body-544.json; these notes supersede older limitations below where applicable.

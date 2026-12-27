@@ -1,0 +1,478 @@
+{
+  "version": 1,
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "aspect": "portrait",
+  "character": "HAFIZ_001",
+  "title": "Hafiz \u2022 Kok Bisa?",
+  "duration": 4,
+  "acting": "expressive",
+  "objects": [
+    {
+      "id": "paving",
+      "type": "box",
+      "size": [
+        30,
+        0.2,
+        30
+      ],
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "color": "#6e8797"
+    },
+    {
+      "id": "hp",
+      "type": "group",
+      "children": [
+        {
+          "type": "box",
+          "size": [
+            0.225,
+            0.39,
+            0.052
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "color": "#3260c0"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.088,
+            0.134,
+            0.012
+          ],
+          "position": [
+            -0.052,
+            0.11,
+            0.032
+          ],
+          "color": "#17213b"
+        },
+        {
+          "type": "box",
+          "size": [
+            0.198,
+            0.36,
+            0.004
+          ],
+          "position": [
+            0,
+            0,
+            -0.028
+          ],
+          "color": "#89ecff"
+        },
+        {
+          "type": "sphere",
+          "size": [
+            0.048,
+            0.048,
+            0.016
+          ],
+          "position": [
+            -0.052,
+            0.14,
+            0.042
+          ],
+          "color": "#74aaff"
+        },
+        {
+          "type": "sphere",
+          "size": [
+            0.048,
+            0.048,
+            0.016
+          ],
+          "position": [
+            -0.052,
+            0.08,
+            0.042
+          ],
+          "color": "#74aaff"
+        }
+      ]
+    },
+    {
+      "type": "box",
+      "size": [
+        20,
+        6,
+        0.15
+      ],
+      "position": [
+        0,
+        2.9,
+        -3
+      ],
+      "color": "#b5d8cd"
+    },
+    {
+      "type": "box",
+      "size": [
+        20,
+        0.22,
+        0.12
+      ],
+      "position": [
+        0,
+        0.11,
+        -2.87
+      ],
+      "color": "#426278"
+    },
+    {
+      "type": "box",
+      "size": [
+        4,
+        0.14,
+        1
+      ],
+      "position": [
+        -2.75,
+        0.83,
+        -1.8
+      ],
+      "color": "#aa714f"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.18,
+        0.84,
+        0.7
+      ],
+      "position": [
+        -1,
+        0.42,
+        -1.8
+      ],
+      "color": "#865838"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.16,
+        0.53,
+        0.45
+      ],
+      "position": [
+        -1.65,
+        1.165,
+        -1.8
+      ],
+      "color": "#ea935e"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.16,
+        0.6000000000000001,
+        0.45
+      ],
+      "position": [
+        -1.47,
+        1.2,
+        -1.8
+      ],
+      "color": "#325589"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.16,
+        0.67,
+        0.45
+      ],
+      "position": [
+        -1.29,
+        1.235,
+        -1.8
+      ],
+      "color": "#edcc5d"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.16,
+        0.74,
+        0.45
+      ],
+      "position": [
+        -1.1099999999999999,
+        1.27,
+        -1.8
+      ],
+      "color": "#f9efdf"
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 4,
+      "environment": "custom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "camera": "wide",
+      "orbit": {
+        "actor": "hafiz",
+        "height": 1.58,
+        "aim": 1.58,
+        "radius": 6.7,
+        "from": 14,
+        "to": -12
+      }
+    }
+  ],
+  "attachments": [
+    {
+      "actor": "hafiz",
+      "joint": "rightHand",
+      "offset": [
+        -0.104,
+        -0.09,
+        0.02
+      ],
+      "object": "hp",
+      "start": 0,
+      "end": 4
+    }
+  ],
+  "performance": [
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "start": 0,
+      "end": 4,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "expression": "confused",
+      "faceIntensity": 0.8,
+      "poseKeys": [
+        {
+          "time": 0,
+          "pose": {
+            "head": [
+              0,
+              0.17,
+              0.04
+            ],
+            "rightArm": [
+              -0.1,
+              -0.2,
+              0.09
+            ],
+            "rightElbow": [
+              -0.28,
+              0,
+              0
+            ],
+            "leftArm": [
+              -0.04,
+              0,
+              -0.1
+            ],
+            "leftElbow": [
+              -0.5,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 0.78,
+          "pose": {
+            "head": [
+              0.32,
+              0.17,
+              0.04
+            ],
+            "rightArm": [
+              -1.1,
+              -0.2,
+              0.09
+            ],
+            "rightElbow": [
+              -1.16,
+              0,
+              0
+            ],
+            "leftArm": [
+              -0.08,
+              0,
+              -0.14
+            ],
+            "leftElbow": [
+              -0.5,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 1.55,
+          "pose": {
+            "head": [
+              0.28,
+              0.17,
+              0.04
+            ],
+            "rightArm": [
+              -1.05,
+              -0.2,
+              0.09
+            ],
+            "rightElbow": [
+              -1.15,
+              0,
+              0
+            ],
+            "leftArm": [
+              -0.11,
+              0,
+              -0.19
+            ],
+            "leftElbow": [
+              -0.5,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 1.9,
+          "pose": {
+            "head": [
+              -0.16,
+              0.17,
+              0.04
+            ],
+            "rightArm": [
+              -0.66,
+              -0.2,
+              0.09
+            ],
+            "rightElbow": [
+              -0.94,
+              0,
+              0
+            ],
+            "leftArm": [
+              -0.82,
+              0,
+              -0.59
+            ],
+            "leftElbow": [
+              -0.5,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 2.35,
+          "pose": {
+            "head": [
+              0.12,
+              0.17,
+              0.04
+            ],
+            "rightArm": [
+              -0.9,
+              -0.2,
+              0.09
+            ],
+            "rightElbow": [
+              -1.02,
+              0,
+              0
+            ],
+            "leftArm": [
+              -0.44,
+              0,
+              -0.52
+            ],
+            "leftElbow": [
+              -0.5,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 3,
+          "pose": {
+            "head": [
+              0.31,
+              0.17,
+              0.04
+            ],
+            "rightArm": [
+              -1.12,
+              -0.2,
+              0.09
+            ],
+            "rightElbow": [
+              -1.23,
+              0,
+              0
+            ],
+            "leftArm": [
+              -0.14,
+              0,
+              -0.3
+            ],
+            "leftElbow": [
+              -0.5,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 4,
+          "pose": {
+            "head": [
+              0.04,
+              0.17,
+              0.04
+            ],
+            "rightArm": [
+              -0.25,
+              -0.2,
+              0.09
+            ],
+            "rightElbow": [
+              -0.64,
+              0,
+              0
+            ],
+            "leftArm": [
+              -0.14,
+              0,
+              -0.14
+            ],
+            "leftElbow": [
+              -0.5,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
