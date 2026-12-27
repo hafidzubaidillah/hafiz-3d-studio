@@ -11,16 +11,17 @@
 <section><h2>01　Pilih titik awal</h2><div class="row"><button id="ideas" aria-pressed="true">Belum punya tema</button><button id="own" aria-pressed="false">Sudah punya tema</button></div>
 <div class="row" id="picker"><label class="wide">Contoh cerita<select id="story"></select></label><button id="load">Pakai contoh ini</button></div>
 <p id="hint">Ubah contoh sesukamu. Pilihan cerita baru akan mengganti isi formulir setelah kamu menekan tombol.</p></section>
+<div class="row"><small id="draft" role="status">Draf tersimpan otomatis di browser ini. Unduh salinan sebelum berganti perangkat.</small><button type="button" id="erase">Hapus draf</button></div>
 <form id="editor"><section><h2>02　Atur video</h2><div class="row"><label class="wide">Judul singkat<input id="title" maxlength="32" required></label><label>Format<select id="ratio"><option value="portrait">9:16 · Shorts</option><option value="landscape">16:9 · Lebar</option></select></label><label>Cahaya<select id="day"><option value="morning">Pagi</option><option value="noon">Siang</option><option value="sunset">Sore</option><option value="night">Malam</option></select></label></div></section>
 <h2>03　Isi empat adegan</h2><p>Setiap bagian memuat satu ucapan Hafiz, maksimal 120 karakter. Kamera dan gerakan dasar sudah disiapkan. Latar tetap berupa kamar.</p>
 <div class="grid" id="lines"></div>
 <section><h2>04　Simpan proyek　<output id="total"></output></h2>
-<p>Unduh salah satu format proyek. Naskah TXT bisa dipakai untuk merekam suara sendiri. Simpan hasil sebelum menutup halaman.</p>
+<p>Unduh salah satu format proyek. Naskah TXT bisa dipakai untuk merekam suara sendiri. Draf hanya tersedia di browser yang sama.</p>
 <div class="row"><button class="go" value="zip">Unduh ZIP</button><button value="json">Unduh JSON</button><button value="txt">Unduh naskah TXT</button></div>
 <p role="status" id="msg"></p>
 <details open><summary>Langkah render</summary><ol>
 <li>Buka <a href="https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html" target="_blank" rel="noopener">Render Studio</a>. Di <b>Animation project</b>, pilih ZIP atau JSON yang baru diunduh.</li>
-<li>Jika ada rekaman, tambahkan lewat <b>Narration / dialogue</b>. Proyek hanya menyertakan teks, tanpa suara otomatis.</li>
+<li>Jika ada rekaman, tambahkan lewat <b>Narration / dialogue</b>. Saat durasi berbeda, Studio menahan gambar terakhir atau menambahkan jeda tanpa suara. Waktu ucapan tetap mengikuti naskah.</li>
 <li>Pilih rasio yang sama. Tekan <b>Preview / Stop</b> untuk mengecek gerak dan teks. Gunakan mode Ringan jika tersendat.</li>
 <li>Tekan <b>Export MP4</b> dan biarkan tab terbuka hingga selesai.</li></ol></details></section></form>
 <footer><a href="https://github.com/hafidzubaidillah/hafiz-3d-studio#readme">Panduan dan contoh di GitHub ↗</a></footer></main>
@@ -43,17 +44,45 @@ labels.forEach((label,i)=>{
 });
 let dirty=false,custom=false;
 function total(){el('total').textContent=labels.reduce((n,_,i)=>n+Number(el('dur'+i).value),0).toFixed(1)+' detik'}
-function fill(own){
+function fill(own,save=true){
  if(dirty&&!confirm('Ganti isi naskah dan durasi? Unduh dulu jika ingin menyimpannya.'))return;
  custom=own;const data=own?['','','','','']:stories[+el('story').value];
  el('title').value=data[0];el('picker').style.display=own?'none':'flex';
  el('ideas').setAttribute('aria-pressed',!own);el('own').setAttribute('aria-pressed',own);
  el('hint').textContent=own?'Masukkan judul dan tulis atau tempel naskahmu di empat bagian. Sesuaikan durasinya dengan rekaman.':'Pilih cerita, tekan Pakai contoh ini, lalu sesuaikan naskahnya.';
  labels.forEach((_,i)=>{el('text'+i).value=data[i+1];el('mood'+i).value=Object.keys(moods)[i];el('dur'+i).value=own?5:Math.max(4,Math.ceil(data[i+1].length/14))});
- total();dirty=false;el('msg').textContent='';
+ total();dirty=false;el('msg').textContent='';if(save)saveDraft();
 }
 el('ideas').onclick=()=>{if(custom)fill(false)};el('own').onclick=()=>{if(!custom)fill(true)};el('load').onclick=()=>fill(false);
-el('editor').oninput=()=>{dirty=true;total();el('msg').textContent=''};fill(false);
+const draftKey='hafiz.mulai.draft.v1';
+const fields=['title','ratio','day',...labels.flatMap((_,i)=>['text'+i,'dur'+i,'mood'+i])];
+function saveDraft(){
+ const values=Object.fromEntries(fields.map(id=>[id,el(id).value]));
+ try{
+  localStorage.setItem(draftKey,JSON.stringify({values,custom,story:el('story').value}));
+  el('draft').textContent='Draf tersimpan di browser ini. Unduh salinan sebelum berganti perangkat.';
+ }catch{el('draft').textContent='Penyimpanan lokal tidak tersedia. Unduh proyek sebelum menutup halaman.'}
+}
+function restoreDraft(){
+ fill(false,false);
+ try{
+  const d=JSON.parse(localStorage.getItem(draftKey));
+  if(!d)return;
+  if(!d.values||!fields.every(id=>typeof d.values[id]==='string')||
+     !Array.from(el('story').options).some(o=>o.value===d.story))throw Error('draft');
+  el('story').value=d.story;fill(d.custom===true,false);
+  for(const id of fields)el(id).value=d.values[id];
+  dirty=true;total();el('draft').textContent='Draf terakhir dipulihkan dari browser ini.';
+ }catch{el('draft').textContent='Draf tidak dapat dibaca. Unduh salinan setelah mengedit.'}
+}
+el('erase').onclick=()=>{
+ if(!confirm('Hapus draf di browser ini dan kembali ke contoh awal?'))return;
+ try{localStorage.removeItem(draftKey)}catch{el('draft').textContent='Draf gagal dihapus.';return}
+ dirty=false;el('story').value='0';el('ratio').value='portrait';el('day').value='morning';
+ fill(false,false);el('draft').textContent='Draf dihapus. Perubahan berikutnya disimpan otomatis.';
+};
+el('editor').oninput=()=>{dirty=true;total();el('msg').textContent='';saveDraft()};
+restoreDraft();
 const room=[{"id":"paving","type":"box","size":[30,0.2,30],"position":[0,-0.1,0],"color":"#ba9170"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,-3.22],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,-2.7600000000000002],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,-2.3000000000000003],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,-1.84],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,-1.3800000000000001],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,-0.92],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,-0.46],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,0.0],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,0.46],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,0.92],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,1.3800000000000001],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,1.84],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,2.3000000000000003],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,2.7600000000000002],"color":"#966445"},{"type":"box","size":[15,0.002,0.009],"position":[0,0.001,3.22],"color":"#966445"},{"type":"box","size":[18,5.2,0.2],"position":[0,2.6,-2.7],"color":"#678888"},{"type":"box","size":[18,0.2,0.1],"position":[0,0.1,-2.55],"color":"#493f42"},{"type":"box","size":[2.64,2.54,0.09],"position":[1.7,2.2,-2.57],"color":"#ffdda2"},{"type":"box","size":[0.09,2.6,0.12],"position":[0.4,2.2,-2.47],"color":"#815234"},{"type":"box","size":[0.09,2.6,0.12],"position":[1.7,2.2,-2.47],"color":"#815234"},{"type":"box","size":[0.09,2.6,0.12],"position":[3,2.2,-2.47],"color":"#815234"},{"type":"box","size":[2.7,0.09,0.12],"position":[1.7,0.94,-2.46],"color":"#784728"},{"type":"box","size":[2.7,0.09,0.12],"position":[1.7,2.55,-2.46],"color":"#784728"},{"type":"box","size":[2.7,0.09,0.12],"position":[1.7,3.46,-2.46],"color":"#784728"},{"type":"box","size":[2.86,0.12,0.36],"position":[1.7,0.88,-2.37],"color":"#9c6e4d"},{"type":"box","size":[2.35,0.14,1],"position":[-2.1,0.95,-1.65],"color":"#b7875a"},{"type":"box","size":[0.12,0.9,0.12],"position":[-3.1,0.45,-2],"color":"#533e33"},{"type":"box","size":[0.12,0.9,0.12],"position":[-3.1,0.45,-1.31],"color":"#533e33"},{"type":"box","size":[0.12,0.9,0.12],"position":[-1.1,0.45,-2],"color":"#533e33"},{"type":"box","size":[0.12,0.9,0.12],"position":[-1.1,0.45,-1.31],"color":"#533e33"},{"type":"box","size":[0.15,0.6,0.49],"position":[-2.77,1.32,-1.6],"color":"#284265"},{"type":"box","size":[0.15,0.6699999999999999,0.49],"position":[-2.6,1.355,-1.6],"color":"#cf6649"},{"type":"box","size":[0.15,0.74,0.49],"position":[-2.43,1.3900000000000001,-1.6],"color":"#e4b743"},{"type":"box","size":[0.15,0.6,0.49],"position":[-2.26,1.32,-1.6],"color":"#446859"},{"type":"box","size":[0.15,0.6699999999999999,0.49],"position":[-2.09,1.355,-1.6],"color":"#bba581"},{"type":"box","size":[0.7,0.11,0.52],"position":[-1.51,1.075,-1.5],"color":"#456a80"},{"type":"box","size":[0.7,0.11,0.52],"position":[-1.51,1.19,-1.5],"color":"#eddbba"},{"type":"box","size":[0.7,0.11,0.52],"position":[-1.51,1.305,-1.5],"color":"#bf5642"},{"type":"box","size":[1.32,1.07,0.1],"position":[-1.65,2.81,-2.46],"color":"#674132"},{"type":"box","size":[1.18,0.93,0.06],"position":[-1.65,2.81,-2.39],"color":"#eac78d"},{"type":"box","size":[0.25,0.35,0.04],"position":[-1.96,2.76,-2.345],"color":"#e88663"},{"type":"box","size":[0.25,0.35,0.04],"position":[-1.65,2.76,-2.345],"color":"#f7f5d8"},{"type":"box","size":[0.25,0.35,0.04],"position":[-1.3399999999999999,2.76,-2.345],"color":"#a4cbc0"}];
 function project(){
  const title=el('title').value.trim();

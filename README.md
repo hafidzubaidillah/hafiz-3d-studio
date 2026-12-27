@@ -56,13 +56,15 @@ Ekspresi dan durasi
 - **Tanpa rekaman** tekan **Unduh ZIP** atau **Unduh JSON**. Proyek bisa diputar dengan teks dan gerakan tanpa suara.
 - **Dengan rekaman** tekan **Unduh naskah TXT** untuk panduan rekaman. Jika audionya sudah ada, samakan waktu bagian dengan rekaman. Misalnya batas ucapan di detik 0, 4, 9, 13 dan 18 berarti durasinya 4, 5, 4 dan 5 detik. Setelah mengubah waktu, unduh ulang proyek.
 
-Formulir membuat monolog Hafiz di satu kamar dengan empat sudut kamera, ekspresi dan teks. Naskah tidak otomatis menghasilkan suara, properti, latar baru atau tokoh tambahan. Isi formulir tidak disimpan setelah halaman ditutup.
+Formulir membuat monolog Hafiz di satu kamar dengan empat sudut kamera, ekspresi dan teks. Naskah tidak otomatis menghasilkan suara, properti, latar baru atau tokoh tambahan. Satu draf disimpan otomatis di browser dan perangkat yang sama bila penyimpanan lokal aktif. Tekan **Hapus draf** untuk menghapusnya. Unduh salinan sebelum mengganti contoh, membersihkan data situs atau berganti perangkat.
 
 ## 3. Render menjadi MP4
 
 1. Buka [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html).
 2. Di **Animation project**, pilih **Choose JSON or ZIP**. Pilih satu file proyek. ZIP proyek berisi `project.json` di tingkat teratas.
-3. Jika ada rekaman, masukkan berkas audio asli pada **Narration / dialogue**. JSON analisis audio hanya untuk memeriksa waktu. Simpan rekaman asli bersama proyek.
+3. Jika ada rekaman, masukkan berkas audio asli pada **Narration / dialogue**. JSON analisis audio hanya untuk memeriksa waktu. Simpan rekaman asli bersama proyek. Memuat proyek baru melepas rekaman lama. Jika audio pengganti gagal dibaca, pilih ulang file yang benar.
+   - Jika rekaman lebih panjang, gambar terakhir ditahan sampai audio selesai. Jika lebih pendek, sisa gambar diputar tanpa suara.
+   - Periksa durasi di bawah nama audio. Waktu teks dan gerakan tidak berubah otomatis. Gunakan **Lepas audio** untuk kembali ke durasi asli.
 4. Periksa **Aspect ratio**. Pilih **Ringan** untuk pratinjau atau **Sinematik** untuk efek cahaya tambahan bila perangkat mendukungnya.
 5. Tekan **Preview / Stop**. Periksa perpindahan kamera, keterbacaan teks dan kesesuaian rekaman. Untuk video vertikal, aktifkan **Safe zone Shorts**.
 6. Tekan **Export MP4**. Biarkan tab terbuka hingga selesai dan putar hasil unduhan untuk memeriksa gambar serta suara.
