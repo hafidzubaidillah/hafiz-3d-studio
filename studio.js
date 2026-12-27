@@ -3,8 +3,9 @@ let effects;
 import {planContacts,roundedPathClear} from './engine/contact.js?v=5.3.43.1';
 import {act,applyPoseTargets,expressiveAct,actingBlocked,validateActing} from './engine/acting.js?v=5.3.50';
 import {titleLayer,orbitAt,validateDirection,applyPov,paintPov} from './engine/opening.js?v=5.3.50';
-import {atmosphere} from './engine/atmosphere.js?v=536';
+import {atmosphere} from './engine/atmosphere.js?v=5.3.51';
 import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.34-text1';
+import {validateRoomLight,windowFrame,contactLayer} from './engine/room-light.js?v=5.3.51';
 import {daylight} from './engine/daylight.js?v=534';
 import {focusDepth,validateFocus} from './engine/focus.js?v=533';
 import {cameraDirector} from './engine/camera-director.js?v=5.3.41.5-camera1';
@@ -12,7 +13,7 @@ const lens=cameraDirector();
 const paintOpening=titleLayer(T);
 import {livingSets} from './engine/scenery.js?v=5.3.33-two-storey';
 let scenery;
-import {createVisual,polishObjects} from './engine/visual.js?v=536';
+import {createVisual,polishObjects} from './engine/visual.js?v=5.3.51';
 import {prepareDirection,reviseCatch} from "./engine/direction.js?v=527";
 let direct;
 import {planMotion,stridePose} from './engine/locomotion.js?v=5.3.44';
@@ -48,6 +49,7 @@ $('air').onchange=$('dof').onchange=()=>{if(projectValid)draw(+$('seek').value)}
 $('surfaces').onchange=()=>{if(projectValid&&dynamic){finishSurfaces(dynamic,$('surfaces').checked);lens.reset();draw(+$('seek').value)}};
 $('day').onchange=$('cine').onchange=$('living').onchange=()=>{lens.reset();if(projectValid)draw(+$('seek').value)};
 const weather=atmosphere(scene,camera,sun,ambient);
+const roomFrame=windowFrame(),contacts=contactLayer(scene);
 const visual=createVisual(r,scene,camera,sun,$('visualMode'));
 $('visualMode').onchange=()=>{lens.reset();visual.release();if(projectValid)draw(+$('seek').value)};
 function drawSubtitle(cue){
@@ -83,7 +85,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='HAFIZ 5.3.50 preview';
+$('engineVersion').textContent='HAFIZ 5.3.51 preview';
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
 function size(){lens.reset();const tall=$('ratio').value==='tall';r.setSize(tall?720:1280,tall?1280:720,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
@@ -154,8 +156,10 @@ const focus=orbitFocus??(!capturingPhone&&$('cine').checked?lens.apply(shot,t,ca
 const aperture=!phoneInsert&&$('dof').checked&&visual.useFilm()?(shot.cinematic?.aperture??1):0;
 const distance=aperture?focusDepth(camera,shot,t,castActors,dynamic,focus):0;
 visual.light(focus,shot.environment==='bedroom'||shot.light==='off');
-visual.daylight(day,ambient,extras);
-paintPov(shot.pov&&castActors.get(shot.pov.actor).joints.head,()=>renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>weather($('air').value,shot,p,t,visual.useFilm(),day,extras,visual,()=>visual.paint(distance,aperture))));if(!capturingPhone)paintOpening(r,fadeCamera,shot,t,camera.aspect);if(cue&&!capturingPhone&&!phoneInsert)drawSubtitle(cue);camera.up.set(0,1,0);
+const lightSet=roomFrame(day&&shot.windowLight,extras);
+visual.daylight(day,ambient,lightSet,shot.windowLight);
+contacts(castActors,shot.contactFloor);
+paintPov(shot.pov&&castActors.get(shot.pov.actor).joints.head,()=>renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>weather($('air').value,shot,p,t,visual.useFilm(),day,lightSet,visual,()=>visual.paint(distance,aperture))));if(!capturingPhone)paintOpening(r,fadeCamera,shot,t,camera.aspect);if(cue&&!capturingPhone&&!phoneInsert)drawSubtitle(cue);camera.up.set(0,1,0);
 if(c.fade>0){fadeMaterial.opacity=c.fade;const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(fadeScene,fadeCamera)}finally{r.autoClear=auto}}}
 let independent=null;
 function draw(t){
@@ -173,7 +177,7 @@ if(plan)q=plan.project;
 else if(q.crowd!==undefined)throw Error('Crowd requires classroom');
 
 validateLook(q);
-const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(migrateCharacters(compileStory(reviseCatch(q))))))));next.shots.forEach(validateFocus);validateDance(next);validateActing(next);validateEffects(next);validateDirection(next);planMotion({...next,motionTransitions:'off'});
+const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(migrateCharacters(compileStory(reviseCatch(q))))))));next.shots.forEach(validateFocus);validateDance(next);validateActing(next);validateEffects(next);validateDirection(next);validateRoomLight(next);planMotion({...next,motionTransitions:'off'});
 next.performance=next.performance?.map(c=>({...c}));
 const contacts=planContacts(next,id=>id==='hafiz'?1:castProfile(next.cast.find(a=>a.id===id)).height);
 const planned=planMotion(next,{pathClear:(c,path)=>roundedPathClear(next,c,path,c.actor==='hafiz'?1:castProfile(next.cast.find(a=>a.id===c.actor)).height)});next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);console.info('HAFIZ geometry',optimizeGeometry(objects));
@@ -328,7 +332,7 @@ if(ab){
     audioCodec='opus';
   }
 }
-const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarget(),video:{codec:'avc',width,height},...(ab?{audio:{codec:audioCodec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels}}:{}),fastStart:'in-memory'});let err;enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(config);if(ab){const cfg={codec:audioCodec==='aac'?'mp4a.40.2':'opus',sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:128000};ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure(cfg);for(let i=0;i<ab.length;i+=1024){const len=Math.min(1024,ab.length-i),data=new Float32Array(len*ab.numberOfChannels);for(let c=0;c<ab.numberOfChannels;c++)data.set(ab.getChannelData(c).subarray(i,i+len),c*len);const a=new AudioData({format:'f32-planar',sampleRate:ab.sampleRate,numberOfFrames:len,numberOfChannels:ab.numberOfChannels,timestamp:Math.round(i*1e6/ab.sampleRate),data});ae.encode(a);a.close();while(ae.encodeQueueSize>20&&!err)await new Promise(resolve=>setTimeout(resolve,1));if(err)throw err}await ae.flush()}for(let i=0;i<n;i++){if(err)throw err;draw(i/fps);const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();if(enc.encodeQueueSize>5)await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.50 preview'+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase():''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false)}};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
+const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarget(),video:{codec:'avc',width,height},...(ab?{audio:{codec:audioCodec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels}}:{}),fastStart:'in-memory'});let err;enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(config);if(ab){const cfg={codec:audioCodec==='aac'?'mp4a.40.2':'opus',sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:128000};ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure(cfg);for(let i=0;i<ab.length;i+=1024){const len=Math.min(1024,ab.length-i),data=new Float32Array(len*ab.numberOfChannels);for(let c=0;c<ab.numberOfChannels;c++)data.set(ab.getChannelData(c).subarray(i,i+len),c*len);const a=new AudioData({format:'f32-planar',sampleRate:ab.sampleRate,numberOfFrames:len,numberOfChannels:ab.numberOfChannels,timestamp:Math.round(i*1e6/ab.sampleRate),data});ae.encode(a);a.close();while(ae.encodeQueueSize>20&&!err)await new Promise(resolve=>setTimeout(resolve,1));if(err)throw err}await ae.flush()}for(let i=0;i<n;i++){if(err)throw err;draw(i/fps);const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();if(enc.encodeQueueSize>5)await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.51 preview'+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase():''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false)}};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
 
 
 function migrateCharacters(p){if(p.universe!==undefined)return p;if(p.cast?.some(c=>c.npc||c.wardrobe))throw Error('Use universe: hafiz-v1 for NPCs and wardrobe');const used=new Set();const pool=registry.filter(c=>c.id!=="HAFIZ_001");const cast=(p.cast??[]).map(c=>{const key=c.id.toLowerCase().replace(/[^a-z0-9]/g,"");const v=pool.find(x=>!used.has(x.id)&&x.name.toLowerCase().replace(/[^a-z0-9]/g,"")===key)??pool.find(x=>!used.has(x.id));if(!v)throw Error("Character limit exceeded");used.add(v.id);return {id:c.id,identity:v.id,outfit:c.outfit??"default"}});return {...p,universe:"hafiz-v1",motionRig:"articulated",cast};}

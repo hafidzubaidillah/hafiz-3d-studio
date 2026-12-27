@@ -101,6 +101,11 @@ def timeline(p,d,actors,ids,seen,location=None):
         if "opening" in s:
             lines=s["opening"]
             require(isinstance(lines,list) and len(lines)==2 and all(isinstance(x,str) and x.strip() and len(x.encode("utf-16-le"))<=64 for x in lines),"Invalid opening")
+        if "contactFloor" in s:
+            require(number(s["contactFloor"]) and abs(s["contactFloor"])<=1000,"Invalid contact floor")
+        if "windowLight" in s:
+            w=s["windowLight"]
+            require(isinstance(w,dict) and vector(w.get("position")) and all(number(w.get(k)) and .1<=w[k]<=30 for k in ("width","height")) and number(w.get("yaw",0)) and abs(w.get("yaw",0))<=360,"Invalid window light")
         if "pov" in s:
             v=s["pov"]
             require(isinstance(v,dict) and v.get("actor") in actors and "orbit" not in s and "camera" not in s.get("cinematic",{}) and number(v.get("fov",55)) and 25<=v.get("fov",55)<=90,"Invalid POV camera")

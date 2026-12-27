@@ -3,9 +3,27 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.10.0 preview
+# HAFIZ 3D Director — v1.10.1 preview
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
+
+## Studio 5.3.51 — custom window lighting and foot contact
+
+For a room with a physical window, add one virtual pane per shot. Example for a back wall facing +Z:
+
+```json
+{
+  "timeOfDay":"sunset",
+  "windowLight":{"position":[1.7,2.2,-2.38],"width":2.6,"height":2.52,"yaw":0},
+  "contactFloor":0
+}
+```
+
+Place the center just inside the glass. Width and height must be 0.1–30 world units, optional yaw in degrees from -360 to 360. Aim the local +Z axis into the room (0 for +Z, 90 for +X, -90 for -X, 180 for -Z). Keep window placement consistent through cuts. Build the real glass, frame and wall as objects. The renderer simulates one rectangular crossed pane, without tracing obstructions between the pane and each surface. Avoid placing opaque cabinets across its path.
+
+Use automatic daylight with morning, noon, sunset or night. Custom cinematic lighting, special sets, non-original looks and lights-off shots can disable daylight. Use Sinematik for projected light, glass tint, occlusion and visible shafts. Atmosphere auto uses fine dust by day. Choose atmosphere off to remove dust and shafts. Ringan retains directional rim, fill and contact shading, without film post-processing. Leave the window unset to preserve the usual set lighting.
+
+Set contactFloor to the global Y coordinate of a flat supporting surface. The shadow under each visible shoe fades as the foot rises. Omit it on uneven terrain, open voids or stairs. For multi-location stories, configure the fields on the relevant local shots. Inspect the face, window and floor from each camera. See examples/light-551.json.
 
 ## Studio 5.3.50 — first-person shots and natural motion
 

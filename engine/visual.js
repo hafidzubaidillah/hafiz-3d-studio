@@ -82,7 +82,7 @@ uniform vec4 panes[2];
 uniform int paneCount;
 uniform vec2 raySlope;
 uniform vec3 sunTint;
-uniform float shaftPower;
+uniform float shaftPower,windowGlow;
 // Project the window frame onto visible surfaces in the local coordinates of the room.
 float transmission(vec3 p,vec4 pane){
  float travel=p.z-.22;
@@ -138,6 +138,16 @@ void main(){
  if(paneCount>0 && z<clipRange.y-.1){
   vec4 view=invProj*vec4(uv0*2.-1.,1.,1.);
   vec3 p=(localView*vec4(view.xyz*(-z/view.z),1.)).xyz;
+  if(windowGlow!=0.){
+   vec2 q=(p.xy-panes[0].xy)/panes[0].zw;
+   vec2 apertureMask=1.-smoothstep(vec2(.47),vec2(.5),abs(q));
+   float glass=apertureMask.x*apertureMask.y*(1.-smoothstep(.14,.24,abs(p.z-.22)));
+   float brightness=smoothstep(.06,.46,dot(col,vec3(.2126,.7152,.0722)));
+   if(windowGlow<0.){
+    float moon=smoothstep(.025,.18,dot(col,vec3(.2126,.7152,.0722)));
+    col=mix(col,vec3(.022,.082,.23),moon*glass);
+   }else col+=sunTint*windowGlow*glass*brightness;
+  }
   float light=transmission(p,panes[0]);
   if(paneCount>1)light+=transmission(p,panes[1]);
   col+=sunTint*light*(.035+.55*col);
@@ -150,7 +160,7 @@ void main(){
     density+=transmission(at,panes[0]);
     if(paneCount>1)density+=transmission(at,panes[1]);
    }
-   col+=sunTint*(shaftPower*.0042*min(z,14.)*density);
+   col+=sunTint*(shaftPower*(windowGlow>0.?.00165:.0042)*min(z,14.)*density);
   }
  }
  float l=dot(col,vec3(.2126,.7152,.0722));
@@ -180,7 +190,7 @@ export function createVisual(r,scene,camera,sun,select){
  const size=new T.Vector2(),post=new T.Scene(),ortho=new T.Camera();
  const uniforms={
  localView:{value:new T.Matrix4()},invProj:{value:new T.Matrix4()},
- paneCount:{value:0},panes:{value:[new T.Vector4(),new T.Vector4()]},
+ windowGlow:{value:0},paneCount:{value:0},panes:{value:[new T.Vector4(),new T.Vector4()]},
  raySlope:{value:new T.Vector2()},shaftPower:{value:0},sunTint:{value:new T.Color()},src:{value:null},depthMap:{value:null},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()},aperture:{value:1},focus:{value:0},proj:{value:0}};
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,depthWrite:false,depthTest:false}));
  quad.frustumCulled=false;post.add(quad);
@@ -197,7 +207,8 @@ export function createVisual(r,scene,camera,sun,select){
   edge.position.set(4,4,-5).applyQuaternion(camera.quaternion).add(at);
   bounce.position.set(-4,1,4).applyQuaternion(camera.quaternion).add(at);
  }
- function daylight(name,ambient,set){
+ function daylight(name,ambient,set,roomWindow){
+  uniforms.windowGlow.value=0;
   uniforms.paneCount.value=0;
   edge.color.set(0xffedcc);bounce.color.set(0xb7dcff);
   ambient.color.set(0xfff4df);ambient.groundColor.set(0x77849b);
@@ -210,6 +221,16 @@ export function createVisual(r,scene,camera,sun,select){
   }
   sun.shadow.radius=soft?(name==='noon'?2.2:3.6):1;
   if(name)illuminate(name,ambient,sun,scene,edge,bounce,uniforms,set,camera);
+  if(name&&roomWindow){
+   // Lock the rim and indirect fill to the room, independent of camera cuts.
+   const slope=uniforms.raySlope.value;
+   edge.position.set(-slope.x,-slope.y,-1).applyQuaternion(set.quaternion).add(edge.target.position);
+   bounce.position.set(.3,.5,1).applyQuaternion(set.quaternion).add(bounce.target.position);
+   const night=name==='night';
+   edge.intensity=night?1.28:2.35;
+   bounce.intensity=night?1.05:.84;
+   uniforms.windowGlow.value=night?-1:1.05;
+  }
  }
  function paint(distance,aperture){
   if(!useFilm()){release();r.render(scene,camera);return}

@@ -31,6 +31,8 @@ export function atmosphere(scene,camera,sun,ambient){
   camera.getWorldDirection(forward);aim.copy(forward).multiplyScalar(6).add(camera.position);
   // Wrap at the perimeter, never teleport the whole field on a camera pan.
   const wrap=(x,center,size)=>x-size*Math.round((x-center)/size);
+  const roomDust=dust&&panes?.length&&set?.userData.roomWindow;
+  if(dust)mesh.material.opacity=roomDust?.32:.74;
   if(dust&&panes?.length)set.updateWorldMatrix(true,false);
   for(let i=0;i<mesh.count;i++){
    const [a,b,c,d,e]=seeds[i],phase=6.283*a;
@@ -43,7 +45,7 @@ export function atmosphere(scene,camera,sun,ambient){
      pos.applyMatrix4(set.matrixWorld);
     }else pos.set(wrap(10*a+.16*Math.sin(t+phase),aim.x,10),4*f,wrap(6*c,aim.z,6));
     temp.quaternion.copy(camera.quaternion);
-    temp.scale.setScalar((.006+.013*e)*Math.sin(Math.PI*f));
+    temp.scale.setScalar((.006+.013*e)*Math.sin(Math.PI*f)*(roomDust?.45:1));
    }else{
     const f=fract(c+t*(rain?1.5+.65*b:.074+.062*b));
     const h=(1-f)*(rain?6:4.5);

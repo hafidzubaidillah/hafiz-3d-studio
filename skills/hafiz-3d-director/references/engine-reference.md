@@ -1,3 +1,21 @@
+## Studio 5.3.51 — custom window lighting and foot contact
+
+For a room with a physical window, add one virtual pane per shot. Example for a back wall facing +Z:
+
+```json
+{
+  "timeOfDay":"sunset",
+  "windowLight":{"position":[1.7,2.2,-2.38],"width":2.6,"height":2.52,"yaw":0},
+  "contactFloor":0
+}
+```
+
+Place the center just inside the glass. Width and height must be 0.1–30 world units, optional yaw in degrees from -360 to 360. Aim the local +Z axis into the room (0 for +Z, 90 for +X, -90 for -X, 180 for -Z). Keep window placement consistent through cuts. Build the real glass, frame and wall as objects. The renderer simulates one rectangular crossed pane, without tracing obstructions between the pane and each surface. Avoid placing opaque cabinets across its path.
+
+Use automatic daylight with morning, noon, sunset or night. Custom cinematic lighting, special sets, non-original looks and lights-off shots can disable daylight. Use Sinematik for projected light, glass tint, occlusion and visible shafts. Atmosphere auto uses fine dust by day. Choose atmosphere off to remove dust and shafts. Ringan retains directional rim, fill and contact shading, without film post-processing. Leave the window unset to preserve the usual set lighting.
+
+Set contactFloor to the global Y coordinate of a flat supporting surface. The shadow under each visible shoe fades as the foot rises. Omit it on uneven terrain, open voids or stairs. For multi-location stories, configure the fields on the relevant local shots. Inspect the face, window and floor from each camera. See examples/light-551.json.
+
 ## Studio 5.3.50 — first-person shots and natural motion
 
 Direct each shot around what the audience needs to see. For a phone beat, establish the hand movement from a three-quarter or profile angle, cut to the reader's POV for the message, then show a brief reaction from a different distance. For dialogue, frame the speaker from near the listener's shoulder or use their POV. Keep screen direction consistent. Avoid consecutive straight-on shots, constant orbits, or switching angles in the middle of a readable message. Use a plain shot with camera "wide" plus orbit for external views. Orbit angles in world degrees relative to +Z for a forward-facing actor: ±30–50 three-quarter, ±65–90 profile, ±125–155 rear oblique. Check occlusion and radius in the actual room. See examples/pov-550.json.
