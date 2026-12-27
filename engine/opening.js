@@ -2,6 +2,18 @@
 export function validateDirection(p){
  const ids=new Set(['hafiz',...(p.cast??[]).map(a=>a.id)]);
  for(const s of p.shots){
+  const v=s.pov;
+  if(v!==undefined){
+   const actor=v?.actor;
+   const visible=id=>id==='hafiz'?s.hideCharacter!==true:s.cast?.[id]&&s.cast[id].visible!==false;
+   const local=p.storyLocations?.find(l=>l.id===s.location);
+   if(!ids.has(actor)||!visible(actor)||s.orbit!==undefined||s.cinematic?.camera||
+      (v.object!==undefined)===(v.subject!==undefined)||
+      (v.object!==undefined?typeof v.object!=='string'||!v.object||s.environment!=='custom'||!p.objects?.some(o=>o.id===v.object)||(local&&!local.objects.includes(v.object)):
+       !ids.has(v.subject)||!visible(v.subject)||actor===v.subject)||
+      (v.fov!==undefined&&(!Number.isFinite(v.fov)||v.fov<25||v.fov>90)))
+    throw Error('Invalid POV camera or target');
+  }
   const o=s.orbit;
   if(o!==undefined&&(!o||!ids.has(o.actor)||![o.from,o.to,o.radius,o.height,o.aim].every(Number.isFinite)||
    o.radius<.5||o.radius>100||Math.abs(o.height)>100||Math.abs(o.aim)>100||
@@ -52,4 +64,23 @@ export function titleLayer(T){
   const auto=r.autoClear;r.autoClear=false;
   try{r.render(scene,camera)}finally{r.autoClear=auto}
  };
+}
+
+// Use the animated head pivot and a small forward offset for chibi proportions.
+// Read the current world transforms after tracks and attachments. No previous-frame state.
+export function applyPov(v,camera,actors,objects){
+ const head=actors.get(v.actor).joints.head;
+ const target=v.object?objects.children.find(o=>o.name===v.object):actors.get(v.subject)?.joints.head;
+ if(!target)throw Error('POV target missing');
+ const eye=head.localToWorld(camera.position.clone().set(0,.035,.16));
+ const aim=target.getWorldPosition(camera.position.clone());
+ if(eye.distanceTo(aim)<.12)throw Error('POV target too close');
+ camera.position.copy(eye);camera.up.set(0,1,0);camera.lookAt(aim);
+ camera.fov=v.fov??55;camera.updateProjectionMatrix();
+ return aim.toArray();
+}
+export function paintPov(head,draw){
+ if(!head)return draw();
+ const visible=head.visible;
+ try{head.visible=false;return draw()}finally{head.visible=visible}
 }

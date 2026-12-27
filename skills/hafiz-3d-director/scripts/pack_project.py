@@ -91,7 +91,7 @@ def check_effects(rows):
         require(type(e.get("count",1)) is int and 1<=e.get("count",1)<=256 and number(e.get("size",1)) and .05<=e.get("size",1)<=20,"Invalid effect size/count")
         if "color" in e: require(isinstance(e["color"],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",e["color"]),"Invalid effect color")
     require(sum(map(particle_count,rows))<=4096,"Too many particles")
-def timeline(p,d,actors,ids,seen):
+def timeline(p,d,actors,ids,seen,location=None):
     check_effects(p.get("effects",[]))
     for e in p.get("effects",[]): require(window(e,d),"Invalid effect interval")
     last=0
@@ -101,6 +101,16 @@ def timeline(p,d,actors,ids,seen):
         if "opening" in s:
             lines=s["opening"]
             require(isinstance(lines,list) and len(lines)==2 and all(isinstance(x,str) and x.strip() and len(x.encode("utf-16-le"))<=64 for x in lines),"Invalid opening")
+        if "pov" in s:
+            v=s["pov"]
+            require(isinstance(v,dict) and v.get("actor") in actors and "orbit" not in s and "camera" not in s.get("cinematic",{}) and number(v.get("fov",55)) and 25<=v.get("fov",55)<=90,"Invalid POV camera")
+            def visible(actor):
+                return not s.get("hideCharacter") if actor=="hafiz" else actor in s.get("cast",{}) and s["cast"][actor].get("visible",True)
+            require(visible(v["actor"]),"Hidden POV actor")
+            if "object" in v:
+                require((location or s.get("environment")=="custom") and any(o.get("id")==v["object"] for o in (location or p).get("objects",[])),"POV needs a local top-level object")
+            if "subject" in v: require(visible(v["subject"]),"Hidden POV subject")
+            require(("object" in v)!=("subject" in v) and (v.get("object") in ids if "object" in v else v.get("subject") in actors and v["subject"]!=v["actor"]),"Invalid POV target")
         if "orbit" in s:
             o=s["orbit"]
             require(isinstance(o,dict) and o.get("actor") in actors and all(number(o.get(k)) for k in ("from","to","height","aim","radius")) and .5<=o["radius"]<=100 and max(abs(o["from"]),abs(o["to"]))<=3600 and max(abs(o["height"]),abs(o["aim"]))<=100 and "camera" not in s.get("cinematic",{}),"Invalid orbit")
@@ -119,6 +129,7 @@ def timeline(p,d,actors,ids,seen):
         require(number(a.get("intensity",0)) and 0<=a.get("intensity",0)<=1,"Invalid intensity")
         require(number(a.get("faceIntensity",0)) and 0<=a.get("faceIntensity",0)<=1,"Invalid face intensity")
         require(a.get("actingGesture","auto") in {"auto","explain","shrug","recoil","laugh","insist","think","celebrate","listen"},"Invalid acting gesture")
+        if "poseEase" in a: require(a["poseEase"]=="flow" and "poseKeys" in a,"Invalid pose easing")
         poses=[a["pose"]] if "pose" in a else []
         if "poseKeys" in a:
             keys=a["poseKeys"]
@@ -252,7 +263,7 @@ def validate(p,root):
             require(len(all_tracks)<=800 and sum(t.get("mode")!="additive" for t in all_tracks)<=200,"Too many story tracks")
             for s in p.get("scenes",[]):
                 require(s["id"] not in scenes and s["location"] in locations,"Invalid scene");scenes.add(s["id"])
-                span=duration(s["duration"]);timeline(s,span,actors,ids,seen);d+=span
+                span=duration(s["duration"]);timeline(s,span,actors,ids,seen,locations[s["location"]]);d+=span
             duration(d)
         else:
             require(p.get("version")==1 and p.get("character")=="HAFIZ_001","Invalid built-in project")

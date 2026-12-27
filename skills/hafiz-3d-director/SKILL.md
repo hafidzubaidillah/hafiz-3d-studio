@@ -3,9 +3,17 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.9.9 preview
+# HAFIZ 3D Director — v1.10.0 preview
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
+
+## Studio 5.3.50 — first-person shots and natural motion
+
+Direct each shot around what the audience needs to see. For a phone beat, establish the hand movement from a three-quarter or profile angle, cut to the reader's POV for the message, then show a brief reaction from a different distance. For dialogue, frame the speaker from near the listener's shoulder or use their POV. Keep screen direction consistent. Avoid consecutive straight-on shots, constant orbits, or switching angles in the middle of a readable message. Use a plain shot with camera "wide" plus orbit for external views. Orbit angles in world degrees relative to +Z for a forward-facing actor: ±30–50 three-quarter, ±65–90 profile, ±125–155 rear oblique. Check occlusion and radius in the actual room. See examples/pov-550.json.
+
+On a shot set `"pov":{"actor":"hafiz","object":"hp","fov":48}` for a top-level object in the current custom location or `"pov":{"actor":"hafiz","subject":"nisa","fov":55}` for another visible actor. Include the relevant supporting actors in shot.cast. Use exactly one target. Do not combine POV with orbit or cinematic.camera. Vertical FOV 25–90 degrees, default 55. Camera follows the animated head with a small forward offset, horizon level, aimed at the target. Keep the target beyond 0.12 units from the lens. Only the viewer's head is hidden during painting. Hands, walls and props can occlude the target. Face the physical screen toward the viewer, add real legible text and check the full shot.
+
+Use acting expressive and leave actingGesture on auto for most lines. Automatic gestures relax after the initial beat and soften on closely repeated same-expression clips. Save explicit gestures for unique actions. Never repeat the same dramatic pose on successive lines. Prefer a small delayed glance, an elbow adjustment or a shift of attention. Keep continuity across camera cuts by spanning them with one performance clip. On poseKeys clips add `"poseEase":"flow"` to maintain velocity through intermediate poses. Direction changes and flat holds still settle. Omit poseEase for the previous stop-at-each-key interpolation.
 
 ## Studio 5.3.49 preview — timed poses with handheld props
 

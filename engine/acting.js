@@ -5,6 +5,7 @@ export function validateActing(project){
  if(project.acting!==undefined&&project.acting!=='expressive'&&project.acting!=='legacy')throw Error('Invalid acting mode');
  for(const c of project.performance??[]){
   if(c.faceIntensity!==undefined&&(!Number.isFinite(c.faceIntensity)||c.faceIntensity<0||c.faceIntensity>1))throw Error('Invalid face intensity');
+  if(c.poseEase!==undefined&&(c.poseEase!=='flow'||!c.poseKeys))throw Error('Invalid pose easing');
   if(c.poseKeys!==undefined){
    const keys=c.poseKeys;
    if(c.pose!==undefined||!Array.isArray(keys)||keys.length<2||keys.length>64)
@@ -166,7 +167,7 @@ function phrasePose(style,t,d,side){
  if(side<0){const mirror=v=>[v[0],-v[1],-v[2]];[l,r]=[mirror(r),mirror(l)];[el,er]=[mirror(er),mirror(el)];[wl,wr]=[mirror(wr),mirror(wl)];spine=mirror(spine);head=mirror(head);gaze=-gaze;}
  return {angles:{spine,head,leftArm:l,rightArm:r,leftElbow:el,rightElbow:er,leftHand:wl,rightHand:wr},brow,eye,gaze,mouth};
 }
-export function expressiveAct(actors,owners,t,attachments=[],cue=null,shot={}){
+export function expressiveAct(actors,owners,t,attachments=[],cue=null,shot={},clips=[],dialogue=[]){
  for(const [id,info] of owners){
   const a=actors.get(id),c=info.clip,j=a?.joints;
   if(!a?.root.visible||!j?.spine||actingBlocked(id,info,t,attachments)||c?.intensity===0)continue;
@@ -197,6 +198,18 @@ export function expressiveAct(actors,owners,t,attachments=[],cue=null,shot={}){
     for(const k of ['brow','eye','gaze','mouth'])v[k]=mix(v[k],next[k],q);
    }
   }
+  // A short automatic accent, then a relaxed moving pose. Explicit gestures remain directable.
+  if(!explicit||explicit==='auto'){
+   const repeated=(c?clips:dialogue).some(prev=>prev.actor===id&&prev.end<=start&&
+    start-prev.end<3&&(!c||prev.expression===c.expression));
+   const rest=phrasePose('listen',t+seed%7,10,side);
+   const accent=(repeated?.12:.54)*pulse(local,Math.min(.55,d*.33),Math.min(.44,d*.32));
+   for(const [key,angles] of Object.entries(v.angles)){
+    const weight=key==='head'||key==='spine'?Math.min(.8,accent+.15):accent;
+    v.angles[key]=angles.map((x,i)=>mix(rest.angles[key][i],x,weight));
+   }
+   for(const k of ['brow','eye','gaze','mouth'])v[k]=mix(rest[k],v[k],.36+accent);
+  }
   const b=j.spine,pivot=b.position.clone().set(0,1,0).applyQuaternion(b.quaternion);
   for(const [key,ang] of Object.entries(v.angles)){
    if(!j[key]||(key==='head'&&c?.lookAt))continue;
@@ -215,12 +228,24 @@ function validPose(pose){
 }
 
 // Clip-relative, absolute targets. Holding endpoints avoids dropping a prop at a shot cut.
-function sampleKeys(keys,time){
+// Monotone Hermite slopes carry velocity through in-between keys without overshooting.
+function sampleKeys(keys,time,ease){
  const i=keys.findIndex(key=>key.time>=time);
  if(i<=0)return keys[i===0?0:keys.length-1].pose;
  const a=keys[i-1],b=keys[i],u=smooth((time-a.time)/(b.time-a.time));
  return Object.fromEntries(Object.entries(a.pose).map(([k,v])=>
-  [k,v.map((x,n)=>mix(x,b.pose[k][n],u))]));
+  [k,v.map((x,n)=>{
+   const y=b.pose[k][n];
+   if(ease!=='flow')return mix(x,y,u);
+   const dt=b.time-a.time,q=(time-a.time)/dt;
+   function tangent(j){
+    if(j===0||j===keys.length-1)return 0;
+    const slope=h=>(keys[h+1].pose[k][n]-keys[h].pose[k][n])/(keys[h+1].time-keys[h].time);
+    const left=slope(j-1),right=slope(j);
+    return left*right>0?2*left*right/(left+right):0;
+   }
+   return mix(x,y,u)+dt*q*(1-q)*((1-q)*tangent(i-1)-q*tangent(i));
+  })]));
 }
 
 // Sparse target poses on stationary clips. Sample from the current base pose on each seek.
@@ -230,7 +255,7 @@ export function applyPoseTargets(actors,owners,t,attachments=[]){
   if(!a?.root.visible||(!c?.pose&&!c?.poseKeys))continue;
   // Only opt-in keys can drive a held prop. Attachment positions resolve after posing.
   if(actingBlocked(id,info,t,c.poseKeys?[]:attachments))continue;
-  const pose=c.poseKeys?sampleKeys(c.poseKeys,t-c.start):c.pose;
+  const pose=c.poseKeys?sampleKeys(c.poseKeys,t-c.start,c.poseEase):c.pose;
   const fade=Math.min(.25,(c.end-c.start)*.32);
   const w=c.poseKeys?1:smooth((t-c.start)/fade)*smooth((c.end-t)/fade);
   for(const [key,angles] of Object.entries(pose)){
