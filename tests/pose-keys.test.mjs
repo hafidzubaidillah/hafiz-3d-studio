@@ -38,8 +38,10 @@ test('held phone follows the specified anchor for 120 frames and reverse seeks',
   return phone.position.clone();
  }
  const frames=Array.from({length:120},(_,i)=>sample(i/30));
- assert.ok(frames[24].y-frames[0].y>.5);
+ assert.ok(frames[25].z>.60);
+ assert.ok(clip.poseKeys.every(k=>Math.abs(k.pose.leftArm[2])<.25));
+ assert.ok(frames[25].y-frames[0].y>.4);
  for(let i=119;i>=0;i--)assert.ok(sample(i/30).distanceTo(frames[i])<1e-8);
- sample(.39);assert.ok(Math.abs(joints.head.rotation.x-.16)<1e-8);
+ sample(.425);assert.ok(Math.abs(joints.head.rotation.x-.22)<1e-8);
  clip.lookAt='nisa';joints.head.rotation.x=.41;sample(1);assert.equal(joints.head.rotation.x,.41);
 });

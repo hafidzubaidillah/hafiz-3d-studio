@@ -3,13 +3,15 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.9.8 preview
+# HAFIZ 3D Director — v1.9.9 preview
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
 
 ## Studio 5.3.49 preview — timed poses with handheld props
 
 Use performance `poseKeys` instead of `pose` for a timed sequence on idle, sit or talk without travel. See examples/phone-549.json. Each of 2–64 keys has clip-relative time in seconds and the same joint names, e.g. `"poseKeys":[{"time":0,"pose":{"head":[0,0,0]}},{"time":0.6,"pose":{"head":[0.25,0,0]}}]`. Times must increase within clip duration. Absolute local XYZ radians per axis are bounded by ±0.85 for head, ±0.42 for spine and ±2.4 for left/right Arm, Elbow and Hand. Smooth interpolation holds endpoints. Match neighboring poses at cuts. Avoid redundant keys as each key eases to a stop.
+
+For a quiet phone reaction, keep the free arm near the torso. Let the elbow open enough to place the screen ahead of the chin. Tilt the screen toward the eyes. Show surprise with a small head lift and a slight lowering of the phone. Check a side view as well as the final camera. See examples/phone-549.json for this rig.
 
 For a phone, use a group attached to one hand. Key that arm and elbow, then time head movement and a free-hand reaction to the audio. Existing static pose suppression during attachments still applies to plain pose. Keys allow direct control during single-anchor attachments. The object follows the anchor position and retains its own rotation. Check offsets, face clearance and framing visually. No automatic finger grip or collision. Avoid simultaneous joint tracks. lookAt overrides head and spine. Split clips before and after transfers using attachment.to, which cannot overlap keys for either actor.
 
