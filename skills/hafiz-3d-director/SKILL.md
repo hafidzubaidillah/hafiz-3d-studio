@@ -3,9 +3,13 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.10.1 preview
+# HAFIZ 3D Director — v1.11.0 preview
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
+
+## Reference-based props with moving parts
+
+For every featured real-world object, follow [the reference and movable-parts workflow](references/props.md). Research the intended object online when available, prioritize manufacturer photos and dimensions, and state sources and approximations. Rebuild the form in original 3D geometry. Separate fixed supports, pivot groups, sliders, rotating assemblies and controls even when stationary. Use parent-local pivots and unique IDs. Verify travel and clearance before packaging. For a desk fan use [the generator](scripts/desk_fan.py) or [the example](examples/desk-fan.json) instead of rebuilding it.
 
 ## Studio 5.3.51 — custom window lighting and foot contact
 
