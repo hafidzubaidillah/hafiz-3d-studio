@@ -6,7 +6,7 @@ Buat cerita pendek empat adegan dengan Hafiz, lalu ekspor video MP4 di browser. 
 
 ## Render Studio 5.3.53.1
 
-[Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html?v=5.3.53.1) mencoba WebGL dengan dan tanpa antialiasing. Jika keduanya gagal, indikator **CPU** muncul dan Studio menggambar mesh 3D ke Canvas 2D. Coba [adegan kamera 10 detik](skills/hafiz-3d-director/examples/camera-553.json) untuk memeriksa gerak dan tampilan HP.
+[Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) mencoba WebGL dengan dan tanpa antialiasing. Jika keduanya gagal, indikator **CPU** muncul dan Studio menggambar mesh 3D ke Canvas 2D. Coba [adegan kamera 10 detik](skills/hafiz-3d-director/examples/camera-553.json) untuk memeriksa gerak dan tampilan HP.
 
 - WebGL menggunakan 720 × 1280 untuk potret, CPU menggunakan 360 × 640. Ukuran dibalik saat lanskap.
 - CPU memakai cahaya sederhana dan dapat lebih lambat. Material shader khusus, partikel titik, garis, bayangan sinematik, dan efek pascaproses tidak didukung sepenuhnya. Periksa pratinjau sebelum ekspor.
