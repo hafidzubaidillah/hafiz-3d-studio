@@ -4,6 +4,14 @@ Buat cerita pendek empat adegan dengan Hafiz, lalu ekspor video MP4 di browser. 
 
 **[Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html)** · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) · [Analisis audio](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html)
 
+## Render Studio 5.3.53.1
+
+[Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html?v=5.3.53.1) mencoba WebGL dengan dan tanpa antialiasing. Jika keduanya gagal, indikator **CPU** muncul dan Studio menggambar mesh 3D ke Canvas 2D. Coba [adegan kamera 10 detik](skills/hafiz-3d-director/examples/camera-553.json) untuk memeriksa gerak dan tampilan HP.
+
+- WebGL menggunakan 720 × 1280 untuk potret, CPU menggunakan 360 × 640. Ukuran dibalik saat lanskap.
+- CPU memakai cahaya sederhana dan dapat lebih lambat. Material shader khusus, partikel titik, garis, bayangan sinematik, dan efek pascaproses tidak didukung sepenuhnya. Periksa pratinjau sebelum ekspor.
+- Ekspor MP4 tetap memerlukan browser yang menyediakan WebCodecs H.264. Untuk kembali ke HD, aktifkan akselerasi grafis bila tersedia dan buka ulang Studio.
+
 ## Kamera dan POV 5.3.53
 
 [Unduh Director 1.13.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html?v=5.3.53) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.

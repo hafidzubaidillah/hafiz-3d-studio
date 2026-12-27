@@ -1,3 +1,8 @@
+## 5.3.53.1 preview — graphics compatibility
+
+- Retry WebGL without MSAA and use a CPU triangle renderer when WebGL initialization fails. Keep the same 3D scene and timeline. CPU mode uses a reduced 360p frame and simplified lighting.
+- Added depth, near-plane, texture, transparency and context-selection tests.
+
 ## 5.3.53 preview — Camera transitions and Director 1.13.0
 
 - Includes 5.3.52 timed blocking, waiting pan, tracking, shoulder views and configurable obstacle checks.
