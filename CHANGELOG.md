@@ -1,3 +1,8 @@
+## Director 1.18.0 for Studio 5.3.57
+
+- Search for real photos before modeling new objects. Record observations, estimates and source links by object ID.
+- Optional --references checks the supplied records offline without embedding them in the render ZIP.
+
 ## 5.3.57 preview — foliage
 
 - Curved two-sided leaf meshes for custom props, living sets, grass and falling leaves. Updated tree crowns, branches and flower clusters.

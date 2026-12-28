@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Structural preflight and ZIP packer for HAFIZ Studio 5.3.57; not a renderer."""
 import argparse
+from urllib.parse import urlsplit
 import json
 import math
 import re
@@ -361,8 +362,37 @@ def validate(p,root):
             require(p.get("version")==1 and p.get("character")=="HAFIZ_001","Invalid built-in project")
             d=duration(p.get("duration"));objects(p.get("objects",[]),ids);timeline(p,d,actors,ids,seen)
     return d,models
-def pack(root,out):
+def check_references(project, rows):
+    def collect(items):
+        for item in items:
+            if item.get("id"):
+                yield item["id"]
+            if item.get("type")=="group":
+                yield from collect(item["children"])
+    groups=project["locations"] if project.get("format")=="hafiz-story-v1" else [project]
+    ids={name for group in groups for name in collect(group.get("objects",[]))}
+    require(isinstance(rows,list) and rows,"Missing web research records")
+    seen=set()
+    for row in rows:
+        require(isinstance(row,dict),"Invalid research record")
+        for field in ("object","observed","estimates"):
+            require(isinstance(row.get(field),str) and row[field].strip(),"Missing "+field)
+        require(isinstance(row.get("ids"),list) and row["ids"],"Missing object IDs")
+        for name in row["ids"]:
+            require(isinstance(name,str) and name in ids and name not in seen,"Unknown or duplicate research ID")
+            seen.add(name)
+        require(isinstance(row.get("photos"),list) and row["photos"],"Missing photo sources")
+        for url in row["photos"]:
+            require(isinstance(url,str) and not re.search(r"\s",url),"Invalid photo URL")
+            link=urlsplit(url)
+            require(link.scheme in ("http","https") and link.hostname and link.username is None,"Invalid photo URL")
+    print(f"Research records: {len(rows)} for {len(seen)} IDs. Links and likeness not verified.")
+
+def pack(root,out,references=None):
     root=root.resolve();p=json.loads((root/"project.json").read_text(encoding="utf-8"));d,models=validate(p,root)
+    if references is not None:
+        require(references.resolve()!=out.resolve(),"Output overlaps research")
+        check_references(p,json.loads(references.read_text(encoding="utf-8")))
     files=["project.json",*dict.fromkeys(models)]
     if (root/"Publikasi.txt").is_file():
         publication=safe_asset(root,"Publikasi.txt")
@@ -392,6 +422,7 @@ def pack(root,out):
     print(f"Preflight OK: {out} ({d:g}s); renderer preview/export not tested")
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("project",type=Path);parser.add_argument("output",type=Path)
+    parser.add_argument("--references",type=Path,help="Check separate web research JSON against project IDs")
     a=parser.parse_args()
-    try: pack(a.project,a.output)
+    try: pack(a.project,a.output,a.references)
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")

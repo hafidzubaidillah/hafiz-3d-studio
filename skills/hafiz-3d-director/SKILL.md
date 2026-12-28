@@ -3,9 +3,13 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.17.0 preview
+# HAFIZ 3D Director — v1.18.0 preview
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
+
+## First step before modeling real objects
+
+Read references/props.md. Before generating geometry, search the web for each distinct new real object, including background plants and furniture. Inspect actual images, save the evidence in a separate research.json and assign stable object IDs. Reuse one verified reference for identical copies. If no image can be inspected, pause that prop and request a reference or explicit approval to approximate. Continue independent work. Respect user requests for offline work. Never send private scripts, photos or personal details in searches.
 
 For new custom character stories, plan motivated blocking and camera coverage before building shots. Use the included examples/camera-553.json as the working schema. Default to smooth blends for compatible continuous movement, a short POV transition for a change of viewpoint and clear cuts for new locations or punchlines. Preserve explicit user camera choices. Check the packaged project using scripts/pack_project.py. Report the Studio target and distinguish structural validation from a rendered preview.
 
@@ -46,7 +50,7 @@ Use one camera owner per shot. Keep camera set to wide as fallback. Choose rig, 
 
 ## Reference-based props with moving parts
 
-For every featured real-world object, follow [the reference and movable-parts workflow](references/props.md). Research the intended object online when available, prioritize manufacturer photos and dimensions, and state sources and approximations. Rebuild the form in original 3D geometry. Separate fixed supports, pivot groups, sliders, rotating assemblies and controls even when stationary. Use parent-local pivots and unique IDs. Verify travel and clearance before packaging. For a desk fan use [the generator](scripts/desk_fan.py) or [the example](examples/desk-fan.json) instead of rebuilding it.
+Use the research record for real objects and report the links and approximations in the delivery message. Rebuild the form in original 3D geometry. Separate fixed supports, pivot groups, sliders, rotating assemblies and controls even when stationary. Use parent-local pivots and unique IDs. Verify travel and clearance before packaging. After checking its match to the reference, for a desk fan use [the generator](scripts/desk_fan.py) or [the example](examples/desk-fan.json) instead of rebuilding it.
 
 ## Studio 5.3.51 — custom window lighting and foot contact
 
@@ -163,6 +167,7 @@ If the user wants silent video, skip the audio stage and directly create a proje
 7. If original audio is available, place ONE file at `audio/narration.mp3` or `audio/narration.wav` (or soundtrack equivalent); validate duration within 0.15s. Do not include audio-analysis JSON as if it were sound. If only the analysis JSON is available, build a valid project without audio and tell user to select original audio in Render Studio. Keep duration unchanged.
 8. Use the code/file tool to create a real ZIP. Run the included [pack_project.py](scripts/pack_project.py) on a staging folder containing project.json and actual assets:
    `python scripts/pack_project.py /path/to/project /path/to/animation.zip`
+   For new objects researched online append `--references /path/to/research.json` to this command. Include every researched instance. Keep research outside the ZIP. List any user-provided or explicitly approved offline exceptions separately.
    The script performs a structural preflight and checks the ZIP; this is not a full renderer. Fix any failures before delivery. If file tools are unavailable, state this explicitly and provide the complete project.json and instructions; do not invent a download link.
 9. Deliver the actual animation ZIP and short instructions to open https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html, load ZIP, optionally add original audio, preview throughout, then Export MP4. Never say render/preview was tested unless you actually ran the renderer. Never put the skill ZIP into Render Studio.
 
