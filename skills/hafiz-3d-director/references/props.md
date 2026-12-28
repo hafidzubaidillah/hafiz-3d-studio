@@ -2,6 +2,20 @@
 
 Sebelum membuat benda penting, gunakan foto pengguna bila ada. Cari foto produk nyata di internet jika akses tersedia. Utamakan halaman produsen, gambar depan dan samping, spesifikasi dimensi, serta petunjuk gerak. Catat URL sumber dan bedakan ukuran resmi dari perkiraan. Jika pencarian gagal, nyatakan keterbatasannya. Jangan mengaku sudah melihat foto. Hindari mengunduh model atau tekstur berlisensi tanpa izin. Buat geometri sendiri.
 
+## Studio 5.3.54 — bentuk lengkung dan bahan
+
+Gunakan ukuran lokal yang sama untuk semua komponen. Tiga bentuk ini tidak memakai size. Beri setiap mesh warna hex. Titik berurutan harus berbeda, dengan 2–32 titik per kurva.
+
+- `{"type":"lathe","profile":[[0,0],[0.2,0],[0.25,0.35],[0,0.4]],"color":"#117774","finish":"enamel"}` memutar profil [radius, tinggi] mengelilingi Y. Mulai dari bawah dan lanjutkan ke atas untuk sisi luar. Tambahkan jalur balik di bagian dalam untuk mangkuk berongga. Radius tidak boleh negatif.
+- `{"type":"tube","path":[[-0.5,0,0],[0,0.3,0],[0.5,0,0]],"radius":0.03,"color":"#efb85e","finish":"brass"}` membuat gagang atau kabel sepanjang jalur XYZ lokal. Ujung terbuka, jadi masukkan sedikit ke dudukan atau beri penutup.
+- `{"type":"torus","majorRadius":0.4,"radius":0.025,"color":"#979fa3","finish":"steel"}` membuat cincin di bidang XY. Jari-jari utama harus lebih besar dari radius penampang yang positif.
+
+Pilihan finish pada mesh adalah enamel, ceramic, brass, steel, rubber dan plastic. Warna tetap mengikuti color. WebGL membedakan kilap dan kadar logam. Mode CPU menggunakan bentuk dan warna dengan pencahayaan sederhana.
+
+Contoh dalam examples/clock-554.json. Jalankan python scripts/alarm_clock.py untuk menghasilkan JSON demo. Fungsi alarm_clock(prefix, origin, scale) menghasilkan group dan empat track rotasi. Pakai prefix unik dan sesuaikan skala dengan lingkungan. Ukuran contoh diperbesar untuk pengambilan gambar produk. Sumbu muka +Z, alas di Y=0. Tiga jarum memiliki lapisan kedalaman terpisah. Pemukul berayun sementara bel dan badan tetap. Uji posisi ekstrem di kedua sisi dan cek kembali setelah seek. Gerak diatur keyframe tanpa simulasi tumbukan atau suara otomatis.
+
+Rujukan umum jam analog [IKEA DEKAD](https://www.ikea.com/us/en/p/dekad-alarm-clock-black-30540479/). Bentuk, ukuran, warna, dan gerak model ini dirancang untuk HAFIZ.
+
 ## Cara membangun
 
 1. Cocokkan siluet, rasio tinggi, lebar dan kedalaman. Gunakan satu skala untuk seluruh bagian benda dan bandingkan dengan tinggi tokoh. Detail yang penting di kamera dekat termasuk tepi, celah, engsel dan kontrol.

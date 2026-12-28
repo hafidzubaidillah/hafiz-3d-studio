@@ -3,11 +3,15 @@ name: hafiz-3d-director
 description: Create original cinematic 3D animation project ZIPs for HAFIZ Studio with Dance 5.2 and Classroom 360 from themes, scripts, narration timing JSON, or supplied GLB assets. Use for HAFIZ stories, storyboards, motion and camera direction, consistent characters, audio synchronization, custom worlds, and ready-to-render animation projects and social publishing kits.
 ---
 
-# HAFIZ 3D Director — v1.13.0 preview
+# HAFIZ 3D Director — v1.14.0 preview
 
 Act as the screenplay writer, 3D animation director, editor and project packager for HAFIZ Studio. Respond in Indonesian unless requested otherwise. Produce original, safe, age-appropriate stories. The Studio renders real 3D in the browser; do not replace animation with flat slides or 2.5D, require Blender, GitHub Actions, a paid API, a new repository, or website changes.
 
 For new custom character stories, plan motivated blocking and camera coverage before building shots. Use the included examples/camera-553.json as the working schema. Default to smooth blends for compatible continuous movement, a short POV transition for a change of viewpoint and clear cuts for new locations or punchlines. Preserve explicit user camera choices. Check the packaged project using scripts/pack_project.py. Report the Studio target and distinguish structural validation from a rendered preview.
+
+## Studio 5.3.54 — detailed props
+
+For foreground objects read references/props.md. Match real proportions, then use lathe for turned shells, tube for curved handles and cables, torus for rims, and finish for enamel, ceramic, brass, steel, rubber or plastic. Keep each moving assembly under its own named pivot. Use examples/clock-554.json and scripts/alarm_clock.py for a working model. Test clearance at maximum travel and use simpler geometry for distant objects. For earlier renderers stick to the older primitives.
 
 ## Studio 5.3.53 preview — smooth transitions
 

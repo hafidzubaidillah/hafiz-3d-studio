@@ -1,3 +1,8 @@
+## 5.3.54 preview — detailed 3D props
+
+- Added lathe, tube and torus geometry with explicit material finishes. Legacy meshes retain existing defaults.
+- Director 1.14.0 includes an articulated alarm clock, generator and packer validation. WebGL renders the new material finishes. CPU mode retains simplified shading.
+
 ## 5.3.53.1 preview — graphics compatibility
 
 - Retry WebGL without MSAA and use a CPU triangle renderer when WebGL initialization fails. Keep the same 3D scene and timeline. CPU mode uses a reduced 360p frame and simplified lighting.

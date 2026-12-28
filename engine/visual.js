@@ -4,7 +4,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 // For unnamed, unanimated profiles built from stacked cylinder slices, interpolate
 // the silhouette. Preserve single cylinders, decorative bands and track targets.
 function smoothProfiles(parent){
- const rows=parent.children.filter(m=>m.geometry?.type==='CylinderGeometry'&&!m.name&&
+ const rows=parent.children.filter(m=>m.geometry?.type==='CylinderGeometry'&&!m.userData.finish&&!m.name&&
    m.position.x===0&&m.position.z===0&&!m.rotation.x&&!m.rotation.y&&!m.rotation.z);
  if(rows.length<5)return;
  for(const row of rows)row.geometry.computeBoundingBox();
@@ -67,7 +67,7 @@ export function polishObjects(root){
   if(!o.isMesh)return;
   const type=o.geometry.type;
   if(type==='BoxGeometry')o.geometry=bevel(o.geometry);
-  o.material.roughness=type==='SphereGeometry'?.43:type==='BoxGeometry'?.71:.54;
+  if(!o.userData.finish)o.material.roughness=type==='SphereGeometry'?.43:type==='BoxGeometry'?.71:.54;
  });
 }
 

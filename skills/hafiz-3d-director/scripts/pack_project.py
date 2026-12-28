@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.53; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.54; not a renderer."""
 import argparse
 import json
 import math
@@ -31,7 +31,9 @@ def duration(v):
 def objects(rows, ids, nested=False):
     for item in rows:
         typ=item.get("type")
-        require(typ in {"group","box","sphere","cone","cylinder","text"}, "Unsupported object type")
+        require(typ in {"group","box","sphere","cone","cylinder","text","lathe","tube","torus"}, "Unsupported object type")
+        if "finish" in item:
+            require(typ not in ("text","group") and item["finish"] in ("enamel","brass","steel","rubber","ceramic","plastic"), "Invalid material finish")
         ident=item.get("id")
         if ident is not None:
             require(isinstance(ident,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",ident) and ident not in ids, "Duplicate/invalid object ID")
@@ -50,7 +52,22 @@ def objects(rows, ids, nested=False):
             for k in ("color","background"):
                 if k in item: require(isinstance(item[k],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",item[k]), "Invalid label color")
         else:
-            require(vector(item.get("size"),True), "Object size must be positive XYZ")
+            if typ in ("tube","lathe","torus"):
+                require("size" not in item,"Use local curve dimensions instead of size")
+                if typ!="lathe":
+                    r=item.get("radius")
+                    require(number(r) and 0<r<=1000,"Invalid tube radius")
+                if typ=="torus":
+                    major=item.get("majorRadius")
+                    require(number(major) and r<major<=1000,"Invalid ring radius")
+                else:
+                    points=item.get("path" if typ=="tube" else "profile")
+                    dim=3 if typ=="tube" else 2
+                    require(isinstance(points,list) and 2<=len(points)<=32 and all(isinstance(v,list) and len(v)==dim and all(number(x) and abs(x)<=1000 for x in v) for v in points) and all(a!=b for a,b in zip(points,points[1:])),"Invalid curve points")
+                    if typ=="lathe":
+                        require(min(v[0] for v in points)>=0 and max(v[0] for v in points)>0 and len(set(v[1] for v in points))>1,"Invalid lathe profile")
+            else:
+                require(vector(item.get("size"),True), "Object size must be positive XYZ")
             require(re.fullmatch(r"#[0-9a-fA-F]{6}",item.get("color","")), "Invalid object color")
 def no_overlap(rows, key):
     groups={}
