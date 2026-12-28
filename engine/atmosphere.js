@@ -1,3 +1,4 @@
+import {leafGeometry} from './foliage.js?v=5.3.57';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const modes=['rain','leaves','dust','fog','off'];
@@ -10,9 +11,9 @@ export function atmosphere(scene,camera,sun,ambient){
  function batch(mode){
   if(batches.has(mode))return batches.get(mode);
   const leaf=mode==='leaves',rain=mode==='rain';
-  const geometry=leaf?new T.OctahedronGeometry(1):rain?new T.CylinderGeometry(.35,1,1,4):new T.CircleGeometry(1,7);
-  const material=new T.MeshBasicMaterial({color:rain?0xd9efff:0xffffff,transparent:true,
-   opacity:leaf?.128:rain?.51:.74,depthWrite:false,side:T.DoubleSide,
+  const geometry=leaf?leafGeometry(true).translate(0,-.42,-.32):rain?new T.CylinderGeometry(.35,1,1,4):new T.CircleGeometry(1,7);
+  const material=leaf?new T.MeshStandardMaterial({vertexColors:true,roughness:.87}):new T.MeshBasicMaterial({color:rain?0xd9efff:0xffffff,transparent:true,
+   opacity:rain?.51:.74,depthWrite:false,side:T.DoubleSide,
    blending:mode==='dust'?T.AdditiveBlending:T.NormalBlending});
   const total=leaf?128:rain?1500:240;
   const mesh=new T.InstancedMesh(geometry,material,total);
@@ -55,7 +56,7 @@ export function atmosphere(scene,camera,sun,ambient){
     }else{
      pos.x+=.45*Math.sin(t*1.6+phase);pos.z+=.32*Math.sin(t*1.9+c*6);
      temp.rotation.set(t*2+phase,t*1.1+d*4,.55*Math.sin(t*3+phase));
-     temp.scale.set(.109,.019,.058).multiplyScalar(.6+e);
+     temp.scale.set(.085,.192,.045).multiplyScalar(.6+e);
     }
     temp.scale.multiplyScalar(Math.min(1,f*18,(1-f)*30));
    }

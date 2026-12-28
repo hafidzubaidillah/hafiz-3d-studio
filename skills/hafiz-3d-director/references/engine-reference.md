@@ -1,3 +1,7 @@
+## 5.3.57 — leaf
+
+Example: {"type":"leaf","position":[0,0.41,0],"size":[0.25,0.8,0.22],"rotation":[0.2,0,0],"color":"#53984e"}. Size is positive [width, length scale, forward bend scale]. The base pivot grows toward +Y, curling toward +Z. Rotate a parent group about Y to distribute blades radially. Use 7–15 leaves for foreground plants. Reuse built-in scenery for background plants.
+
 ## 5.3.56 — character shot lighting
 
 Set sources to {} for sun (morning, noon or sunset) or moon (night). Optional direction [x,y,z] points toward the source in world space with y > 0. skyPower scales it from 0 to 4. lamps accepts up to four stationary point lights with position [x,y,z], power 0–300, range (0,100], optional color "#rrggbb" and optional keys [[shotSeconds,level],...] in strictly increasing time order (1–60 entries, level 0–1). Vector components are limited to ±1000. Model the fixture separately. No ambient, camera fill or studio reflection map. Unlit graphics and luminous materials remain visible. Point lights do not cast shadows. Use WebGL for directional shadows.

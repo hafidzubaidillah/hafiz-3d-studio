@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.56; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.57; not a renderer."""
 import argparse
 import json
 import math
@@ -31,7 +31,7 @@ def duration(v):
 def objects(rows, ids, nested=False):
     for item in rows:
         typ=item.get("type")
-        require(typ in {"group","box","sphere","cone","cylinder","text","lathe","tube","torus"}, "Unsupported object type")
+        require(typ in {"group","box","leaf","sphere","cone","cylinder","text","lathe","tube","torus"}, "Unsupported object type")
         if "finish" in item:
             require(typ not in ("text","group") and item["finish"] in ("enamel","brass","steel","rubber","ceramic","plastic"), "Invalid material finish")
         if "contactShadows" in item:

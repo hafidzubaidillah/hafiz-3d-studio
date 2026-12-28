@@ -160,6 +160,10 @@ export class CpuRenderer{
     light=green=blue=.78+.28*Math.max(0,.4*n.x+.8*n.y+.44*n.z);
     }
    }
+   if(m.vertexColors&&g.attributes.color){
+    const color=g.attributes.color;
+    light*=Math.sqrt(color.getX(i));green*=Math.sqrt(color.getY(i));blue*=Math.sqrt(color.getZ(i));
+   }
    return points[i]=[p.x,p.y,p.z,p.w,uv?uv.getX(i):0,uv?uv.getY(i):0,light,gloss,green,blue];
   };
   const end=Math.min(index?.count??position.count,group.start+group.count,g.drawRange.start+g.drawRange.count);

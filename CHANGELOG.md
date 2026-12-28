@@ -1,3 +1,9 @@
+## 5.3.57 preview — foliage
+
+- Curved two-sided leaf meshes for custom props, living sets, grass and falling leaves. Updated tree crowns, branches and flower clusters.
+- Floor-only custom yards get a facade behind door and window trim.
+- Director 1.17.0 includes a rotating plant example and leaf preflight.
+
 ## 5.3.56 preview — direct lighting
 
 - Character shots can opt into world-space sun or moon with up to four dimmable point lamps in WebGL and CPU.

@@ -1,3 +1,4 @@
+import {leafGeometry,crownGeometry} from './foliage.js?v=5.3.57';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const {sin,cos,PI}=Math;
@@ -19,7 +20,7 @@ function theme(shot,project){
 }
 
 // Only the active set is allocated. All movement follows the project playhead.
-function build(style,z,large,night,low,frontage){
+function build(style,z,large,night,low,frontage,standaloneYard){
  const root=new T.Group(),items={},jobs=[],temp=new T.Object3D();
  root.userData.panes=[];root.position.z=z;root.name='Studio scenery';
  function part(type,color,x,y,d,w,h,l,rz=0,motion=null,rx=0,ry=0){
@@ -29,10 +30,13 @@ function build(style,z,large,night,low,frontage){
  function plant(x,y,d,s,seed){
   pot(0xba6447,x,y+.22*s,d,.51*s,.45*s,.51*s);
   pot(0xffab71,x,y+.41*s,d,.56*s,.1*s,.56*s);
-  for(let i=0;i<7;i++){
-   const a=i*2.4+seed,f=.32+.28*(i%3);
-   ball([0x498957,0x78ae58,0x246e5e][i%3],x+.21*s*cos(a),y+s*(.66+.07*(i%3)),d+.18*s*sin(a),
-    s*.19,s*.78,s*.105,-f*cos(a),(o,t)=>{o.rotation.z+=.073*sin(1.95*t+seed+i*.33);o.position.x+=.024*s*sin(1.95*t+seed+i*.33)},.63*sin(a));
+  part('disc',0x503321,x,y+.46*s,d,.49*s,.016*s,.49*s);
+  for(let i=0;i<11;i++){
+   const a=i*2.4+seed,ring=i%3,r=s*(.035+.046*ring);
+   const length=s*(.99-.18*ring+.05*sin(i+seed));
+   part('leaf',[0x93bd46,0x4c9b4d,0x287654][ring],x+r*sin(a),y+.45*s,d+r*cos(a),
+    s*(.20+.035*ring),length,s*(.12+.124*ring),0,
+    (o,t)=>o.rotation.set(.045+.24*ring+.048*sin(1.83*t+seed+i*.43),a,.067*cos(a),'YXZ'));
   }
  }
  function clock(x,y,d,r){
@@ -127,24 +131,41 @@ function build(style,z,large,night,low,frontage){
    if(Math.abs(x)<1.63)continue;
    const s=.65+.27*sin(i*4.37);
    box(0xb57853,x,.115,front,.99,.23,.59);
-   ball(i%2?0x46844e:0x619747,x,.34,front,1.24,s,.69);
-   for(let j=0;j<3;j++)ball(palette[(i+j+15)%5],x-.32+j*.29,.39+s*.29,front+.26,.138,.155,.129,0,
-    (o,t)=>o.position.x+=.054*sin(t*2.5+i*.59+j*.22));
+   part('crown',i%2?0x46844e:0x619747,x,.34,front,1.24,s,.69);
+   for(let j=0;j<3;j++){
+    const cx=x-.32+j*.29,cy=.39+s*.29,cz=front+.30;
+    const wind=(o,t)=>o.position.x+=.028*sin(t*2.5+i*.59+j*.22);
+    part("disc",0x417633,cx,cy-.09,cz-.115,.023,.30,.023,0,wind,.91);
+    for(let k=0;k<5;k++){
+     const a=k*PI*.4+i;
+     part('petal',palette[(i+j+15)%5],cx-.052*sin(a),cy+.052*cos(a),cz,.073,.115,.054,a,wind);
+    }
+    part('petal',0xffce54,cx,cy,cz+.028,.077,.077,.048,0,wind);
+   }
    if(i%4===0||Math.abs(i)===3&&yard){
-    const height=yard?6.4:5.5;
-    box(teak,x,height*.5,front,.38,height,.38);
-    for(let k=-1;k<=1;k++)ball([0x468958,0x639f48,0x85b94f][k+1],x+k*.9,height-.7*Math.abs(k),front,2.55,3.1,2.3,0,(o,t)=>{o.position.x+=.067*sin(t*1.52+i+k*.4)});
+    const height=yard?6.4:5.5,treeZ=standaloneYard?3.72:front;
+    part('pot',teak,x,height*.45,treeZ,.43,height*.9,.43,PI);
+    for(const side of [-1,1])part('pot',0x83482e,x+side*.43,height*.66,treeZ,.21,1.57,.21,-side*.64);
+    for(let k=-1;k<=1;k++)part('crown',[0x468958,0x639f48,0x85b94f][k+1],x+k*.9,height-.7*Math.abs(k),treeZ,2.55,3.1,2.3,0,(o,t)=>{o.position.x+=.067*sin(t*1.52+i+k*.4)});
    }
   }
   if(!low){
    for(let i=0;i<120;i++){
     const x=11*sin(i*78.42),d=yard?3.25+4.6*(.5+.5*cos(i*2.83)):1.34+.16*sin(i*7);
     if(yard&&Math.abs(x)<1.86)continue;
-    for(const dir of [-1,1])ball(i%2?0x74ac45:0x4b903f,x+dir*.03,.072,d,.046,.18,.038,-dir*.43,
+    for(const dir of [-1,1])part('blade',i%2?0x74ac45:0x4b903f,x,0,d,.046,.20,.058,-dir*.43,
       (o,t)=>o.rotation.z+=.13*sin(t*2.3+x*2));
    }
   }
   if(yard){
+   // Ground the trim when a custom yard supplies only a floor.
+   if(standaloneYard){
+    box(0xffe5b7,0,2.88,.72,13.65,5.76,2.28);
+    box(0x387674,0,.35,1.88,13.68,.7,.06);
+    box(0xe3b879,0,3.09,1.91,13.73,.22,.14);
+    box(0x9e402c,0,5.79,.8,14.23,.21,2.95);
+    for(let j=-3;j<=3;j++)box(trim,j*2.22,2.9,1.92,.14,5.8,.14);
+   }
    // Keep the central door and school bell unobstructed.
    for(const side of [-1,1]){
     box(trim,side*1.42,1.45,2.05,.18,2.89,.39);
@@ -153,6 +174,11 @@ function build(style,z,large,night,low,frontage){
      const x=side*(1.11+2.22*j);
      for(const y of [1.7,4.38]){
       if(y<2&&j===0)continue;
+      if(standaloneYard){
+       box(trim,x,y,1.884,1.85,1.72,.044);
+       box(0x48737b,x,y,1.907,1.63,1.56,.02);
+       box(steel,x,y,1.929,.063,1.58,.027);
+      }
       box(steel,x,y+.26,1.93,1.63,.046,.058);
       box(0xf8efda,x,y-.84,1.99,1.94,.095,.3);
       box(0xb83c31,x,y+.93,2.07,1.99,.098,.59,0,null,.21);
@@ -367,14 +393,15 @@ function build(style,z,large,night,low,frontage){
  // Batch by shape. Keep moving matrices separate from static props.
  for(const [type,all] of Object.entries(items))for(const active of [false,true])for(const surface of new Set(all.map(a=>surfaceKind(a,type)))){
   const rows=all.filter(v=>!!v.motion===active&&surfaceKind(v,type)===surface);if(!rows.length)continue;
-  const geo=type==='box'?new T.BoxGeometry():type==='ball'?new T.SphereGeometry(.5,low?8:14,low?6:9):
+  const geo=type==='leaf'||type==='blade'?leafGeometry(low||type==='blade'):
+   type==='crown'?crownGeometry(low):type==='petal'?new T.SphereGeometry(.5,6,4):type==='box'?new T.BoxGeometry():type==='ball'?new T.SphereGeometry(.5,low?8:14,low?6:9):
    new T.CylinderGeometry(.5,type==='pot'?.36:.5,1,type==='pot'?14:32);
-  const batch=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:surface==='tile'?.68:surface==='fabric'?.98:.89,map:surface==='plain'?null:surfaceMap(surface),bumpMap:surface==='plain'||low?null:surfaceMap(surface),bumpScale:surface==='plaster'?.018:surface==='fabric'?.009:.012}),rows.length);
-  batch.receiveShadow=true;batch.castShadow=!low&&!active;root.add(batch);
+  const batch=new T.InstancedMesh(geo,new T.MeshStandardMaterial({vertexColors:!!geo.attributes.color,roughness:surface==='tile'?.68:surface==='fabric'?.98:.89,map:surface==='plain'?null:surfaceMap(surface),bumpMap:surface==='plain'||low?null:surfaceMap(surface),bumpScale:surface==='plaster'?.018:surface==='fabric'?.009:.012}),rows.length);
+  batch.receiveShadow=true;batch.castShadow=!low&&(!active||type==='leaf'||type==='crown');root.add(batch);
   rows.forEach((a,i)=>batch.setColorAt(i,new T.Color(a.color)));
   function update(t){
    rows.forEach((a,i)=>{
-    temp.position.set(a.x,a.y,a.d);temp.scale.set(a.w,a.h,a.l);temp.rotation.set(a.rx,a.ry,a.rz);
+    temp.position.set(a.x,a.y,a.d);temp.scale.set(a.w,a.h,a.l);temp.rotation.set(a.rx,a.ry,a.rz,'XYZ');
     a.motion?.(temp,t);temp.updateMatrix();batch.setMatrixAt(i,temp.matrix);
    });batch.instanceMatrix.needsUpdate=true;
   }
@@ -410,6 +437,7 @@ export function livingSets(scene,project,objects,plan){
   }
   places.set(location.id,wall);
  }
+ const groundOnly=rows=>rows.every(o=>o.type==='box'&&o.size?.[1]<=.3&&Math.abs(o.position?.[1]??0)<=.2);
  let current,key;
  function dispose(){current?.dispose();current=null;key=null}
  return {dispose,frame(shot,t,enabled,low,day){
@@ -421,7 +449,8 @@ export function livingSets(scene,project,objects,plan){
   const night=day==="night"||['moon','candle'].includes(shot.look||project.look)||shot.light==='off';
   const next=[style,shot.location,night,low].join(':');
   if(next!==key){
-   dispose();current=build(style,z,!!plan||z<-4.7,night,low,streets.has(shot.location));
+   dispose();current=build(style,z,!!plan||z<-4.7,night,low,streets.has(shot.location),
+    style==='yard'&&shot.environment==='custom'&&!shot.location&&groundOnly(project.objects??[]));
    current.root.position.x=outside?0:wall?.x??0;
    (outside?scene:wall?.parent??scene).add(current.root);
    key=next;
