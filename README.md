@@ -1,10 +1,14 @@
 # HAFIZ 3D Studio
 
-Buat cerita pendek empat adegan dengan Hafiz, lalu ekspor video MP4 di browser. Kamu bisa mulai dari contoh atau menulis naskah sendiri. Tidak perlu memasang aplikasi atau mengunduh seluruh repositori.
+Buat animasi 3D dan ekspor MP4 di browser. Formulir Mulai Cerita memakai empat bagian. Proyek Director mengikuti naskah dan durasi yang kamu pilih. Kamu bisa mulai dari contoh atau menulis naskah sendiri. Tidak perlu memasang aplikasi atau mengunduh seluruh repositori.
 
 **[Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html)** · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) · [Analisis audio](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html)
 
-## Riset objek di Director 1.18.0
+## Director 1.19.0
+
+Gunakan [panduan aktif](skills/hafiz-3d-director/SKILL.md) untuk produksi. Contoh proyek menunjukkan cara memakai fitur. Tema contoh, jumlah adegan, pilihan kamera, dan materi promosi bisa disesuaikan. Revisi yang tidak menambah benda baru dapat menggunakan aset yang sudah disetujui.
+
+### Riset objek
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
@@ -34,7 +38,7 @@ Buka [contoh jam beker](skills/hafiz-3d-director/examples/clock-554.json) di Ren
 
 ## Kamera dan POV 5.3.53
 
-[Unduh Director 1.18.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
+[Unduh Director 1.19.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
 
 Untuk pemelihara, jalankan `python3 tools/sync_director.py` setelah mengubah paket Director, kemudian `python3 tools/sync_director.py --check` untuk memeriksa unduhan.
 

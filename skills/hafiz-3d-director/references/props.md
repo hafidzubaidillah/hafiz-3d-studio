@@ -9,13 +9,13 @@
 5. Buat geometri sendiri. Cocokkan siluet, rasio lebar terhadap tinggi, warna, material, jumlah bagian, titik tumpu serta sumbu gerak dengan foto. Untuk tanaman periksa bentuk helaian, susunan pangkal, arah tumbuh dan pola warna. Hindari menyalin aset pihak lain. Bandingkan render dari sudut referensi jika tersedia dan sebutkan detail yang belum bisa ditiru.
 6. Untuk riset web jalankan `python scripts/pack_project.py proyek hasil.zip --references research.json`. Cocokkan daftar benda baru dengan catatan sebelum menyerahkan hasil. Packer memeriksa format dan ID yang dicatat, tidak membuka tautan atau menilai kemiripan. Lampirkan daftar sumber dan perkiraan di jawaban. Foto dan catatan tidak masuk ZIP render.
 
-## Studio 5.3.55 — cahaya dan bayangan kontak
+## Cahaya dan bayangan kontak
 
-Lihat examples/still-life-555.json. Pada adegan karakter dengan lingkungan custom, tambahkan `"contactShadows":[{"at":[0,0,0],"width":1.2,"depth":0.65,"opacity":0.42}]` pada group yang bertumpu di bidang datar. Titik at berada di ruang lokal group tepat pada permukaan penopang. Gunakan ukuran positif, opacity 0–1, maksimal 12 per group. Bayangan ini mengikuti posisi group dan tidak mendeteksi lantai. Gunakan pada alas yang diam atau bergeser mendatar. Jangan pasang pada tangan atau benda yang akan terangkat. Untuk kaki kecil gunakan satu bayangan lebar yang tipis dan bayangan kecil lebih pekat di titik sentuh.
+Lihat examples/still-life-555.json. Jika perlu pada adegan karakter dengan lingkungan custom, tambahkan `"contactShadows":[{"at":[0,0,0],"width":1.2,"depth":0.65,"opacity":0.42}]` pada group yang bertumpu di bidang datar. Titik at berada di ruang lokal group tepat pada permukaan penopang. Gunakan ukuran positif, opacity 0–1, maksimal 12 per group. Bayangan ini mengikuti posisi group dan tidak mendeteksi lantai. Gunakan pada alas yang diam atau bergeser mendatar. Jangan pasang pada tangan atau benda yang akan terangkat. Untuk kaki kecil gunakan satu bayangan lebar yang tipis dan bayangan kecil lebih pekat di titik sentuh.
 
-Untuk logam dan enamel gunakan finish dengan surface plain dan aktifkan tekstur. Pantulan berasal dari pencahayaan studio sintetis. Gunakan wood untuk meja, plaster untuk dinding dan fabric untuk kain. Beri jarak antara dekorasi dan subjek, lalu periksa tepi gambar sepanjang pergerakan kamera.
+Untuk logam dan enamel gunakan finish dengan surface plain dan aktifkan tekstur. Mode sources menonaktifkan pantulan lingkungan studio sintetis. Gunakan wood untuk meja, plaster untuk dinding dan fabric untuk kain. Beri jarak antara dekorasi dan subjek, lalu periksa tepi gambar sepanjang pergerakan kamera.
 
-## Studio 5.3.54 — bentuk lengkung dan bahan
+## Bentuk lengkung dan bahan
 
 Gunakan ukuran lokal yang sama untuk semua komponen. Tiga bentuk ini tidak memakai size. Beri setiap mesh warna hex. Titik berurutan harus berbeda, dengan 2–32 titik per kurva.
 
@@ -32,9 +32,9 @@ Rujukan umum jam analog [IKEA DEKAD](https://www.ikea.com/us/en/p/dekad-alarm-cl
 ## Cara membangun
 
 1. Cocokkan siluet, rasio tinggi, lebar dan kedalaman. Gunakan satu skala untuk seluruh bagian benda dan bandingkan dengan tinggi tokoh. Detail yang penting di kamera dekat termasuk tepi, celah, engsel dan kontrol.
-2. Beri satu group induk per benda dan awalan ID unik per salinan. Letakkan bagian tetap di dalamnya. Buat group terpisah pada setiap engsel, poros atau rel. Posisikan geometri anak relatif terhadap pusat gerak. Jangan gabungkan bagian bergerak dengan badan ketika mengoptimalkan mesh.
+2. Untuk benda majemuk, beri satu group induk per benda dan awalan ID unik per salinan. Letakkan bagian tetap di dalamnya. Buat group terpisah pada setiap engsel, poros atau rel. Posisikan geometri anak relatif terhadap pusat gerak. Jangan gabungkan bagian bergerak dengan badan ketika mengoptimalkan mesh.
 3. Gunakan track rotation dalam radian untuk engsel dan poros. Gunakan position lokal untuk tombol dan rel. Key position harus memuat ketiga koordinat lokal, termasuk sumbu yang tetap. Pada group berputar gunakan titik awal dan akhir yang benar, bukan reset kembali ke nol setiap putaran. Satu track absolut per properti per target sepanjang proyek.
-4. Gerakkan hanya bagian yang diperlukan cerita. Simpan bagian pasif sebagai group yang bisa digunakan lagi. Periksa awal, tengah, ekstrem, akhir dan seek mundur. Pastikan alas diam, tidak ada bagian melayang, tidak ada penetrasi yang tidak disengaja, dan tangan menyentuh kontrol sebelum benda merespons. Jaga batas total 2000 node dan kedalaman 12. Gunakan versi sederhana untuk latar jauh.
+4. Gerakkan hanya bagian yang diperlukan cerita. Simpan bagian pasif sebagai group yang bisa digunakan lagi. Periksa awal, tengah, ekstrem, akhir dan seek mundur. Pastikan alas diam, tidak ada bagian melayang, tidak ada penetrasi yang tidak disengaja, dan tangan menyentuh kontrol sebelum benda merespons. Ikuti batas geometri di [katalog bersama](engine-reference.md). Gunakan versi sederhana untuk latar jauh.
 
 | Benda | Bagian tetap | Poros atau rel | Anak yang ikut bergerak |
 |---|---|---|---|

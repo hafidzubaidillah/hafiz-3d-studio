@@ -1,3 +1,8 @@
+## Director 1.19.0 for Studio 5.3.57
+
+- Consolidate production instructions and scope creative defaults to the requested work. Keep the existing renderer and ZIP format.
+- Reconcile supported geometry, expressions, continuous turns, optional audio analysis, source lighting and object research.
+
 ## Director 1.18.0 for Studio 5.3.57
 
 - Search for real photos before modeling new objects. Record observations, estimates and source links by object ID.

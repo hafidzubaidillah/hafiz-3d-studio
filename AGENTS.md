@@ -27,4 +27,5 @@
   - Follow one of these patterns for new Node tests/tools that load Three-dependent engine modules.
 - Motion tests need `--import ./tools/dom-stub.mjs` because character painting expects `document` canvas APIs.
 - Browser module cache-busting is manual. Imports use `?v=...` query strings in `studio.js`, `engine/*.js`, `audio-json-v6.js`, `audio-worker-v6.js`, and HTML script tags. After editing a module, bump its `?v=` in every importer and in the HTML script tag. Importing the same module under different `?v=` values evaluates two separate module instances, so keep shared-module tags consistent.
-- `claude.html` embeds the skill ZIP as a base64 data URI and is not generated automatically from `skills/hafiz-3d-director/`; the embedded copy currently lags the source. Rebuild that payload when changing the skill.
+- Keep production guidance in `skills/hafiz-3d-director/SKILL.md`. The top-level skills link is for compatibility. Keep schema details in the matching references and historical notes in CHANGELOG.md.
+- Run `python3 tools/sync_director.py` and then `python3 tools/sync_director.py --check` after Director or Studio version changes. This updates the embedded download and labels in claude.html.
