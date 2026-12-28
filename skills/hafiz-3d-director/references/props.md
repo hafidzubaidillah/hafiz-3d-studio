@@ -2,6 +2,12 @@
 
 Sebelum membuat benda penting, gunakan foto pengguna bila ada. Cari foto produk nyata di internet jika akses tersedia. Utamakan halaman produsen, gambar depan dan samping, spesifikasi dimensi, serta petunjuk gerak. Catat URL sumber dan bedakan ukuran resmi dari perkiraan. Jika pencarian gagal, nyatakan keterbatasannya. Jangan mengaku sudah melihat foto. Hindari mengunduh model atau tekstur berlisensi tanpa izin. Buat geometri sendiri.
 
+## Studio 5.3.55 — cahaya dan bayangan kontak
+
+Lihat examples/still-life-555.json. Pada adegan karakter dengan lingkungan custom, tambahkan `"contactShadows":[{"at":[0,0,0],"width":1.2,"depth":0.65,"opacity":0.42}]` pada group yang bertumpu di bidang datar. Titik at berada di ruang lokal group tepat pada permukaan penopang. Gunakan ukuran positif, opacity 0–1, maksimal 12 per group. Bayangan ini mengikuti posisi group dan tidak mendeteksi lantai. Gunakan pada alas yang diam atau bergeser mendatar. Jangan pasang pada tangan atau benda yang akan terangkat. Untuk kaki kecil gunakan satu bayangan lebar yang tipis dan bayangan kecil lebih pekat di titik sentuh.
+
+Untuk logam dan enamel gunakan finish dengan surface plain dan aktifkan tekstur. Pantulan berasal dari pencahayaan studio sintetis. Gunakan wood untuk meja, plaster untuk dinding dan fabric untuk kain. Beri jarak antara dekorasi dan subjek, lalu periksa tepi gambar sepanjang pergerakan kamera.
+
 ## Studio 5.3.54 — bentuk lengkung dan bahan
 
 Gunakan ukuran lokal yang sama untuk semua komponen. Tiga bentuk ini tidak memakai size. Beri setiap mesh warna hex. Titik berurutan harus berbeda, dengan 2–32 titik per kurva.

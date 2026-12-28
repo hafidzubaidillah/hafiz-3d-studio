@@ -23,6 +23,11 @@ export function chooseRenderer(canvas,Renderer=T.WebGLRenderer){
 }
 
 const clamp=x=>Math.max(0,Math.min(1,x));
+export function uvCoord(t,wrap){
+ if(wrap===T.RepeatWrapping)return t-Math.floor(t);
+ if(wrap===T.MirroredRepeatWrapping)return 1-Math.abs(t-2*Math.floor(t/2)-1);
+ return clamp(t);
+}
 function nearClip(vertices){
  const out=[];
  let a=vertices.at(-1);
@@ -115,18 +120,29 @@ export class CpuRenderer{
   const normals=new T.Matrix3().getNormalMatrix(model);
   const p=new T.Vector4(),n=new T.Vector3(),points=new Array(position.count);
   const lit=normal&&!m.isMeshBasicMaterial&&!m.isShaderMaterial;
+  const shine={brass:.48,steel:.51,enamel:.37,ceramic:.32,plastic:.15}[o.userData.finish]??0;
+  const view=new T.Vector3(),half=new T.Vector3();
+  if(shine){
+   const eye=new T.Matrix4().copy(vp).invert();
+   view.set(0,0,-1).applyMatrix4(eye).sub(new T.Vector3().setFromMatrixPosition(model)).normalize();
+   half.set(-.48,.76,.44).add(view).normalize();
+  }
   const vertex=i=>{
    if(points[i])return points[i];
    if(o.isSkinnedMesh){
     const v=o.getVertexPosition(i,new T.Vector3());p.set(v.x,v.y,v.z,1);
    }else p.set(position.getX(i),position.getY(i),position.getZ(i),1);
    p.applyMatrix4(transform);
-   let light=1;
+   let light=1,gloss=0;
    if(lit){
     n.fromBufferAttribute(normal,i).applyNormalMatrix(normals);
+    if(shine){
+     const rim=(1-clamp(n.dot(view)))**4;
+     gloss=shine*(Math.max(0,n.dot(half))**20+.3*rim);
+    }
     light=.78+.28*Math.max(0,.4*n.x+.8*n.y+.44*n.z);
    }
-   return points[i]=[p.x,p.y,p.z,p.w,uv?uv.getX(i):0,uv?uv.getY(i):0,light];
+   return points[i]=[p.x,p.y,p.z,p.w,uv?uv.getX(i):0,uv?uv.getY(i):0,light,gloss];
   };
   const end=Math.min(index?.count??position.count,group.start+group.count,g.drawRange.start+g.drawRange.count);
   const flip=model.determinant()<0;
@@ -160,14 +176,16 @@ export class CpuRenderer{
    if((u<=1e-8&&!edgeA)||(v<=1e-8&&!edgeB)||(s<=1e-8&&!edgeC))continue;
    const z=u*az+v*bz+s*cz,id=y*w+x;
    if(z>1||(m.depthTest&&z>this.depth[id]+1e-7))continue;
+   const shine=u*a[7]+v*b[7]+s*c[7];
    const gain=u*a[6]+v*b[6]+s*c[6];
    let red=color.r*gain,green=color.g*gain,blue=color.b*gain,alpha=m.opacity;
    if(tex){
     const f=u*ia,g=v*ib,k=s*ic,d=f+g+k;
-    const tx=clamp((a[4]*f+b[4]*g+c[4]*k)/d),ty=clamp((a[5]*f+b[5]*g+c[5]*k)/d);
+    const tx=uvCoord((a[4]*f+b[4]*g+c[4]*k)/d,m.map.wrapS),ty=uvCoord((a[5]*f+b[5]*g+c[5]*k)/d,m.map.wrapT);
     const i=4*(Math.min(tex.width-1,Math.floor(tx*tex.width))+tex.width*Math.min(tex.height-1,Math.floor((m.map.flipY?1-ty:ty)*tex.height)));
     red*=tex.data[i]/255;green*=tex.data[i+1]/255;blue*=tex.data[i+2]/255;alpha*=tex.data[i+3]/255;
    }
+   red+=shine*(1-red);green+=shine*(1-green);blue+=shine*(1-blue);
    if(alpha<=0||alpha<m.alphaTest)continue;
    if(m.depthWrite)this.depth[id]=z;
    const j=4*id;

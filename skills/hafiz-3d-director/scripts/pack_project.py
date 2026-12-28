@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.54; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.55; not a renderer."""
 import argparse
 import json
 import math
@@ -34,6 +34,11 @@ def objects(rows, ids, nested=False):
         require(typ in {"group","box","sphere","cone","cylinder","text","lathe","tube","torus"}, "Unsupported object type")
         if "finish" in item:
             require(typ not in ("text","group") and item["finish"] in ("enamel","brass","steel","rubber","ceramic","plastic"), "Invalid material finish")
+        if "contactShadows" in item:
+            patches=item["contactShadows"]
+            require(typ=="group" and isinstance(patches,list) and len(patches)<=12,"Invalid contact shadows")
+            for patch in patches:
+                require(isinstance(patch,dict) and vector(patch.get("at")) and all(number(patch.get(k)) and 0<patch[k]<=1000 for k in ("width","depth")) and number(patch.get("opacity",.42)) and 0<=patch.get("opacity",.42)<=1,"Invalid contact shadow")
         ident=item.get("id")
         if ident is not None:
             require(isinstance(ident,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}",ident) and ident not in ids, "Duplicate/invalid object ID")

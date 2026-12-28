@@ -63,10 +63,41 @@ function infer(o){
  if(h>.46&&Math.max(w,d)<.145&&c.b>c.r*1.4)return 'metal';
  return 'plain';
 }
+// A local contact patch sits on the authored support plane. Shared alpha map.
+let contactMap;
+function addContact(parent,patch){
+ const {at,width,depth,opacity=.42}=patch??{};
+ if(!Array.isArray(at)||at.length!==3||!at.every(v=>Number.isFinite(v)&&Math.abs(v)<=1000)||
+    ![width,depth].every(v=>Number.isFinite(v)&&v>0&&v<=1000)||
+    !Number.isFinite(opacity)||opacity<0||opacity>1)throw Error('Invalid contact shadow');
+ if(!contactMap){
+  const n=96,bytes=new Uint8Array(n*n*4);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const r2=((x+.5)*2/n-1)**2+((y+.5)*2/n-1)**2;
+   const i=4*(y*n+x);
+   bytes[i]=bytes[i+1]=bytes[i+2]=255;
+   bytes[i+3]=Math.round(255*Math.max(0,1-r2)**3);
+  }
+  contactMap=new T.DataTexture(bytes,n,n);
+  contactMap.magFilter=contactMap.minFilter=T.LinearFilter;contactMap.needsUpdate=true;
+ }
+ const plane=new T.Mesh(new T.PlaneGeometry(width,depth),new T.MeshBasicMaterial({
+  color:0x201825,map:contactMap,transparent:true,opacity,depthWrite:false,
+  polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,toneMapped:false}));
+ plane.rotation.x=-Math.PI/2;plane.position.set(...at);plane.position.y+=.002;
+ plane.userData.contactPatch=true;plane.renderOrder=-1;
+ parent.add(plane);
+}
 export function markSurfaces(group,items=[]){
  items.forEach((o,i)=>{
   const child=group.children[i];
-  if(o.type==='group')markSurfaces(child,o.children);
+  if(o.type==='group'){
+   markSurfaces(child,o.children);
+   if(o.contactShadows!==undefined){
+    if(!Array.isArray(o.contactShadows)||o.contactShadows.length>12)throw Error('Invalid contact shadows');
+    for(const patch of o.contactShadows)addContact(child,patch);
+   }
+  }
   else if(o.type==='text')child.userData.surface='plain';
   else child.userData.surface=types.includes(o.surface)?o.surface:infer(o);
  });
@@ -92,7 +123,8 @@ function glassRim(shader){
 export function finishSurfaces(root,enabled){
  root.traverse(o=>{
   const k=o.userData.surface;
-  if(!o.isMesh||!k||k==='plain')return;
+  const finish=o.userData.finish;
+  if(!o.isMesh||!k||(k==='plain'&&!finish))return;
   const m=o.material;
   if(!o.userData.baseSurface){
    o.userData.surfaceShadow=o.castShadow;
@@ -102,7 +134,10 @@ export function finishSurfaces(root,enabled){
   Object.assign(m,o.userData.baseSurface);
   o.castShadow=o.userData.surfaceShadow;
   if(enabled){
-   if(['wood','planks','tile','fabric','plaster'].includes(k)){
+   if(k==='plain'){
+    const strength={steel:.84,brass:.78,enamel:.52,ceramic:.46,plastic:.22}[finish];
+    if(strength){m.envMap=reflection();m.envMapIntensity=strength}
+   }else if(['wood','planks','tile','fabric','plaster'].includes(k)){
     m.map=texture(k);m.bumpMap=m.map;m.bumpScale=k==='plaster'?.0014:.0035;
     m.roughness=({wood:.47,planks:.56,plaster:.95,fabric:.94,tile:.31})[k];
    }else{

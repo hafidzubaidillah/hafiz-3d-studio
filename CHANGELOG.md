@@ -1,3 +1,8 @@
+## 5.3.55 preview — prop lighting
+
+- Studio reflections on authored finishes, optional group contact shadows, CPU highlights and repeated UV sampling.
+- Director 1.15.0 includes a five-second desk scene and validates contact shadow parameters.
+
 ## 5.3.54 preview — detailed 3D props
 
 - Added lathe, tube and torus geometry with explicit material finishes. Legacy meshes retain existing defaults.
