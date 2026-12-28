@@ -1,3 +1,7 @@
+## Studio 5.3.58 + Director 1.22.0 — 2026-12-28
+
+- Separate preview and export sizes, add MP4 presets through 4K, 30/60 fps, adaptive sharpening, supersampling, texture filtering, shadow resolution and encoder negotiation. Include environment and upload guidance.
+
 ## Director 1.21.0 — 2026-12-28
 
 - Route episode requests from README.md, CLAUDE.md, GEMINI.md and AGENTS.md to the same production guide. Preserve engineering guidance for code changes.

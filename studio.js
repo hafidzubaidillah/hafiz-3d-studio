@@ -1,3 +1,4 @@
+import {outputPlan,selectEncoder,frameSource,exportDetails} from './engine/export-quality.js?v=5.3.58';
 import {sourceLighting,validateSources} from './engine/source-light.js?v=5.3.56';
 import {chooseRenderer} from './engine/cpu-renderer.js?v=5.3.57';
 import {audioSelection,outputDuration,pictureTime,planarBlock} from './engine/audio-timeline.js?v=5.3.51.1';
@@ -46,7 +47,7 @@ import {bedroom} from './engine/bedroom.js?v=4.7.0';
 import {world} from './engine/world.js?v=4.7.0';
 import {demo,validate,shotAt} from './engine/project.js?v=4.7.0';
 const $=id=>document.getElementById(id),status=s=>$('status').textContent=s;
-let r;
+let r,detailPass;
 try{r=chooseRenderer($('canvas'))}
 catch(error){
  $('engineVersion').textContent='Grafis tidak tersedia';
@@ -56,7 +57,7 @@ catch(error){
 const canvas=r.domElement;
 if(r.isCPU){
  const notice=document.createElement('p');notice.setAttribute('role','status');
- notice.textContent='Mode CPU • WebGL tidak tersedia. Pratinjau dan ekspor 360p memakai pencahayaan sederhana. Untuk HD, aktifkan akselerasi grafis lalu buka ulang Studio.';
+ notice.textContent='Mode CPU • WebGL tidak tersedia. Pratinjau 360p memakai pencahayaan sederhana. Ekspor resolusi tinggi lebih lambat.';
  $('safeViewport').before(notice);
 }
 r.shadowMap.enabled=!r.isCPU;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;
@@ -102,7 +103,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='HAFIZ 5.3.57 preview'+(r.isCPU?' · CPU':' · WebGL');
+$('engineVersion').textContent='HAFIZ 5.3.58'+(r.isCPU?' · CPU':' · WebGL');
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 let decoding=false;
 function setAudio(data,name,role,pending=false){
@@ -118,7 +119,17 @@ function setAudio(data,name,role,pending=false){
 }
 const selection=audioSelection(setAudio);
 function stop(){playing=false;if(preview){try{preview.stop()}catch{}preview=null}}
-function size(){lens.reset();const tall=$('ratio').value==='tall';const scale=r.isCPU ? 0.5 : 1;r.setSize((tall?720:1280)*scale,(tall?1280:720)*scale,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
+function exportPlan(){
+ return outputPlan($('quality').value,$('ratio').value==='tall',Number($('rate').value),$('ssaa').checked);
+}
+function showPlan(){
+ const q=exportPlan();
+ $('spec').textContent=q.width+' × '+q.height+' · '+q.fps+' fps · target '+q.bitrate/1e6+' Mbps'+
+  (q.renderWidth!==q.width?' · sampel '+q.renderWidth+' × '+q.renderHeight:'')+
+  (q.renderWidth*q.renderHeight>3e6?' · Butuh memori besar. Gunakan Social HD jika perangkat lambat.':'');
+}
+for(const id of ['quality','rate','ssaa','sharpen'])$(id).onchange=()=>{clearOutput();showPlan()};
+function size(){showPlan();lens.reset();const tall=$('ratio').value==='tall';const scale=r.isCPU ? 0.5 : 1;r.setSize((tall?720:1280)*scale,(tall?1280:720)*scale,false);camera.aspect=canvas.width/canvas.height;camera.updateProjectionMatrix()}
 function level(t){if(!buffer||audioRole==="soundtrack")return .4+.3*Math.sin(t*12);const a=buffer.getChannelData(0),i=Math.floor(t*buffer.sampleRate),n=Math.min(512,a.length-i);if(n<=0)return 0;let sum=0;for(let j=0;j<n;j++)sum+=a[i+j]**2;return Math.min(1,Math.sqrt(sum/n)*5)}
 // Opt-in phone inserts: capture existing 3D shots, then replay them on a physical screen.
 let phoneClips=[],phoneFrames=new Map(),phoneTextures=new Map(),capturingPhone=false;
@@ -216,6 +227,7 @@ visual.light(focus,shot.environment==='bedroom'||shot.light==='off');
 const lightSet=roomFrame(day&&shot.windowLight,extras);
 visual.daylight(day,ambient,lightSet,shot.windowLight);
 contacts(castActors,shot.contactFloor);
+detailPass?.apply(scene);
 paintPov(view.pov&&castActors.get(view.pov.actor).joints.head,()=>renderLook(r,scene,t,shot.look||p.look,shot.lightOrigin??p.lightOrigin,()=>weather($('air').value,shot,p,t,visual.useFilm(),day,lightSet,visual,()=>paintSources(sourceConfig,day,t-shot.start,()=>visual.paint(distance,aperture)))));
 }
 if(join?.mix){
@@ -227,7 +239,7 @@ let independent=null;
 function draw(t){
  t=pictureTime(t,p.duration);
 if(independent){
- visual.release();independent.draw(t,r,camera,(sc,paint)=>renderLook(r,sc,t,p.look,p.lightOrigin,paint));
+ visual.release();independent.draw(t,r,camera,(sc,paint)=>{detailPass?.apply(sc);renderLook(r,sc,t,p.look,p.lightOrigin,paint)});
  $('trackInfo').textContent='Custom 3D · '+(p.models?.length??0)+' GLB · '+describeTracks(tracks,t);
  return
 }
@@ -393,20 +405,42 @@ const castDemo={"version":1,"character":"HAFIZ_001","universe":"hafiz-v1","motio
 if($('castDemo'))$('castDemo').onclick=()=>{if(busy)return;clearOutput();$('projectName').textContent='Hafiz dan Kawan';load(castDemo)};
 const chibiDemo={"version":1,"character":"HAFIZ_001","universe":"hafiz-v1","motionRig":"articulated","title":"Hafiz Chibi C","aspect":"landscape","duration":8,"objects":[{"id":"ground","type":"cylinder","size":[28,0.1,28],"position":[0,-0.05,0],"color":"#bdcfea"}],"shots":[{"start":0,"end":3,"environment":"custom","motion":"walk","expression":"neutral","position":[0,0,0],"camera":"wide","cinematic":{"easing":"smooth","camera":[{"time":0,"eye":[2.9,2.1,4.8],"target":[0,1.55,-1.55],"fov":34},{"time":3,"eye":[0.6,2,6.2],"target":[0,1.55,0],"fov":35}],"lighting":[{"time":0,"ambient":2.75,"sun":2.6,"sunPosition":[-3,5,5],"sunColor":"#ffe4cb","background":"#b9cff0"}]}},{"start":3,"end":5,"environment":"custom","motion":"idle","expression":"surprised","position":[0,0,0],"camera":"wide","cinematic":{"easing":"smooth","camera":[{"time":0,"eye":[-1.4,2.33,4.18],"target":[0,2.22,0],"fov":33},{"time":2,"eye":[0.3,2.36,4.35],"target":[0,2.22,0],"fov":33}],"lighting":[{"time":0,"ambient":2.75,"sun":2.6,"sunPosition":[-3,5,5],"sunColor":"#ffe4cb","background":"#b9cff0"}]}},{"start":5,"end":8,"environment":"custom","motion":"wave","expression":"happy","position":[0,0,0],"camera":"wide","cinematic":{"easing":"smooth","camera":[{"time":0,"eye":[-1.05,1.95,5.9],"target":[0,1.565,0],"fov":36},{"time":3,"eye":[1.25,2.1,5.9],"target":[0,1.565,0],"fov":36}],"lighting":[{"time":0,"ambient":2.75,"sun":2.6,"sunPosition":[-3,5,5],"sunColor":"#ffe4cb","background":"#b9cff0"}]}}],"performance":[{"actor":"hafiz","start":0,"end":3,"position":[0,0,-1.55],"to":[0,0,0],"action":"walk","expression":"neutral"},{"actor":"hafiz","start":3,"end":5,"position":[0,0,0],"action":"idle","expression":"surprised","yaw":-0.25,"yawEnd":0.025},{"actor":"hafiz","start":5,"end":8,"position":[0,0,0],"action":"wave","expression":"happy","yaw":-0.13,"yawEnd":0.19}]};
 if($('chibiDemo'))$('chibiDemo').onclick=()=>{if(busy)return;clearOutput();$('projectName').textContent='Hafiz Chibi C';load(chibiDemo)};
-$('demo').onclick=()=>{clearOutput();$('projectName').textContent='Sample project';load({...demo,universe:'hafiz-v1',motionRig:'articulated'})};$('ratio').onchange=()=>{stop();size();draw(0)};$('seek').oninput=()=>{stop();draw(+$('seek').value)};
+$('demo').onclick=()=>{clearOutput();$('projectName').textContent='Sample project';load({...demo,universe:'hafiz-v1',motionRig:'articulated'})};$('ratio').onchange=()=>{stop();clearOutput();size();draw(0)};$('seek').oninput=()=>{stop();draw(+$('seek').value)};
 $('play').onclick=async()=>{if(busy||decoding||!projectValid)return;if(playing){stop();return}playing=true;if(buffer){if(!ctx)ctx=new AudioContext({sampleRate:48000});await ctx.resume();if(!playing)return;preview=ctx.createBufferSource();preview.buffer=buffer;preview.connect(ctx.destination);preview.start()}const clock=buffer?()=>ctx.currentTime:()=>performance.now()/1000;
  const start=clock();function tick(){if(!playing)return;const t=clock()-start;if(t>=outputDuration(p.duration,buffer)){stop();return}draw(t);$('seek').value=t;requestAnimationFrame(tick)}tick()};
-$('render').onclick=async()=>{if(busy||decoding||!projectValid)return;busy=true;stop();let enc,ae;const ids=['air','surfaces','day','sourcesOnly','dof','cine','living','visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','audio','ratio','demo','play','render','seek'];ids.forEach(id=>$(id).disabled=true);try{if(!window.VideoEncoder)throw Error('Use Chrome with WebCodecs over HTTPS');const fps=30,n=Math.ceil(outputDuration(p.duration,buffer)*fps),width=canvas.width,height=canvas.height,ab=buffer;const config={codec:'avc1.420034',width,height,bitrate:6000000,framerate:fps};if(!(await VideoEncoder.isConfigSupported(config)).supported)throw Error('H.264 unsupported');
+$('render').onclick=async()=>{if(busy||decoding||!projectValid)return;busy=true;stop();clearOutput();let enc,ae,resized=false;const ids=['quality','rate','ssaa','sharpen','air','surfaces','day','sourcesOnly','dof','cine','living','visualMode','dance52','save52','music52','rigDemo','kelas','zipKelas','castDemo','chibiDemo','project','audio','ratio','demo','play','render','seek'];ids.forEach(id=>$(id).disabled=true);try{if(!window.VideoEncoder)throw Error('Use Chrome with WebCodecs over HTTPS');const plan=exportPlan(),{fps,width,height,renderWidth,renderHeight}=plan;
+const n=Math.ceil(outputDuration(p.duration,buffer)*fps),ab=buffer;
+const config=await selectEncoder(plan,VideoEncoder);
+if(!r.isCPU){
+ const gl=r.getContext(),limit=Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),gl.getParameter(gl.MAX_TEXTURE_SIZE));
+ if(Math.max(renderWidth,renderHeight)>limit)throw Error('Ukuran melebihi batas GPU. Matikan supersampling atau turunkan resolusi.');
+}
+let audioBitrate=256000;
 let audioCodec='aac';
 if(ab){
   if(!window.AudioEncoder)throw Error('AudioEncoder unavailable');
-  const supports=async codec=>(await AudioEncoder.isConfigSupported({codec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:128000})).supported;
+  const supports=async codec=>(await AudioEncoder.isConfigSupported({codec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:audioBitrate})).supported;
   if(!await supports('mp4a.40.2')){
-    if(!await supports('opus'))throw Error('AAC and Opus unsupported');
-    audioCodec='opus';
+    audioBitrate=128000;
+    if(!await supports('mp4a.40.2')){
+      audioCodec='opus';audioBitrate=256000;
+      if(!await supports('opus')){audioBitrate=128000;if(!await supports('opus'))throw Error('AAC and Opus unsupported')}
+    }
   }
 }
-const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarget(),video:{codec:'avc',width,height},...(ab?{audio:{codec:audioCodec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels}}:{}),fastStart:'in-memory'});let err;enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(config);if(ab){const cfg={codec:audioCodec==='aac'?'mp4a.40.2':'opus',sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:128000};ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure(cfg);const samples=Math.max(ab.length,Math.round(p.duration*ab.sampleRate));for(let i=0;i<samples;i+=1024){const len=Math.min(1024,samples-i),data=planarBlock(ab,i,len);const a=new AudioData({format:'f32-planar',sampleRate:ab.sampleRate,numberOfFrames:len,numberOfChannels:ab.numberOfChannels,timestamp:Math.round(i*1e6/ab.sampleRate),data});ae.encode(a);a.close();while(ae.encodeQueueSize>20&&!err)await new Promise(resolve=>setTimeout(resolve,1));if(err)throw err}await ae.flush()}for(let i=0;i<n;i++){if(err)throw err;if(i/fps<p.duration)draw(i/fps);const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(f,{keyFrame:i%60===0});f.close();if(enc.encodeQueueSize>5)await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.57 preview'+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase():''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false)}};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
+resized=true;
+if(!r.isCPU&&Math.min(width,height)>=1080)detailPass=exportDetails(r,plan);
+visual.release();lens.reset();
+r.setSize(renderWidth,renderHeight,false);
+camera.aspect=width/height;camera.updateProjectionMatrix();
+const frame=frameSource(canvas,plan,$('sharpen').checked);
+const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarget(),video:{codec:'avc',width,height},...(ab?{audio:{codec:audioCodec,sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels}}:{}),fastStart:'in-memory'});let err;enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(config);if(ab){const cfg={codec:audioCodec==='aac'?'mp4a.40.2':'opus',sampleRate:ab.sampleRate,numberOfChannels:ab.numberOfChannels,bitrate:audioBitrate};ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});ae.configure(cfg);const samples=Math.max(ab.length,Math.round(p.duration*ab.sampleRate));for(let i=0;i<samples;i+=1024){const len=Math.min(1024,samples-i),data=planarBlock(ab,i,len);const a=new AudioData({format:'f32-planar',sampleRate:ab.sampleRate,numberOfFrames:len,numberOfChannels:ab.numberOfChannels,timestamp:Math.round(i*1e6/ab.sampleRate),data});ae.encode(a);a.close();while(ae.encodeQueueSize>20&&!err)await new Promise(resolve=>setTimeout(resolve,1));if(err)throw err}await ae.flush()}for(let i=0;i<n;i++){if(err)throw err;if(i/fps<p.duration)draw(i/fps);
+if(!r.isCPU&&(r.getContext().isContextLost()||r.getContext().drawingBufferWidth!==renderWidth||r.getContext().drawingBufferHeight!==renderHeight))throw Error('GPU tidak cukup. Matikan supersampling atau turunkan resolusi.');
+const timestamp=Math.round(i*1e6/fps);
+const f=new VideoFrame(frame(),{timestamp,duration:Math.round((i+1)*1e6/fps)-timestamp});
+try{enc.encode(f,{keyFrame:i%(2*fps)===0})}finally{f.close()}if(enc.encodeQueueSize>(width*height>4000000?1:5))await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.58'+' • '+width+'×'+height+' '+fps+' fps • '+config.codec+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase()+' '+audioBitrate/1000+' kbps':''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false);
+if(resized){detailPass?.restore();detailPass=null;visual.release();size();draw(+$('seek').value)}
+}};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
 
 
 function migrateCharacters(p){if(p.universe!==undefined)return p;if(p.cast?.some(c=>c.npc||c.wardrobe))throw Error('Use universe: hafiz-v1 for NPCs and wardrobe');const used=new Set();const pool=registry.filter(c=>c.id!=="HAFIZ_001");const cast=(p.cast??[]).map(c=>{const key=c.id.toLowerCase().replace(/[^a-z0-9]/g,"");const v=pool.find(x=>!used.has(x.id)&&x.name.toLowerCase().replace(/[^a-z0-9]/g,"")===key)??pool.find(x=>!used.has(x.id));if(!v)throw Error("Character limit exceeded");used.add(v.id);return {id:c.id,identity:v.id,outfit:c.outfit??"default"}});return {...p,universe:"hafiz-v1",motionRig:"articulated",cast};}

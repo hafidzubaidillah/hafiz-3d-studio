@@ -3,7 +3,7 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.21.0
+# HAFIZ 3D Director — v1.22.0
 
 Respond in Indonesian unless asked otherwise. Do the requested stage. Keep approved story, timing, characters and unrelated settings intact. User choices take priority over creative defaults. A request for ideas or writing alone needs no technical files. Open on action, show a clear conflict and deliver a payoff. Only supply publishing materials when requested.
 
@@ -19,6 +19,7 @@ Use `python scripts/context_router.py --topics camera motion --read` for exact s
 
 ## Production defaults
 
+- For each new or revised video location read [location design](references/living-environment.md). Prioritize visible detail and contact over object count. Check the start, middle, end and closest framing. Apply the current acting, motion, contact, camera, lighting, effects and audio guidance where relevant. For story openings integrate a short identifying title into the first action unless directed otherwise.
 - Use HAFIZ_001 for Hafiz stories. Keep recurring identities stable. Use version 1 for one location and hafiz-story-v1 for multiple locations with scene-local timing. For independent worlds use custom, for generated classroom crowds use classroom. Do not mix these schemas.
 - For each distinct new real object inspect real photos online before modeling. Read [props](references/props.md), record source URLs, observations and estimates by ID in research.json outside the render ZIP. Keep private data out of queries. Respect offline requests. If photos are unavailable, use supplied images or ask for one or permission to approximate while continuing independent work.
 - Reuse approved assets and their actual research without repeating searches unless appearance changes. For built-in templates first verify the match. Run `python scripts/asset_builder.py fan meja1 fragment.json --origin 0 1 0` for fan, clock, plant, books or phone. Use unique prefixes. Merge objects and tracks into the appropriate location and timeline. Check scale, pivot, track duration and attachments. This fragment is not a full project.
@@ -27,6 +28,7 @@ Use `python scripts/context_router.py --topics camera motion --read` for exact s
 
 ## Delivery
 
+For short vertical social video set aspect to portrait at creation. Recommend Social HD 1080p at 30 fps and the original MP4. Use 60 fps for fast movement when supported. Export quality, adaptive sharpening and optional supersampling are Render Studio controls, never add them to project JSON. Check thin lines, texture shimmer and shadow contact at playback size. Report the actual tested resolution, fps and audio codec when available.
 Stage project.json at root with embedded assets and at most one matching audio file. Run `python scripts/pack_project.py project animation.zip`. For new researched objects append `--references research.json`. Match inventory to IDs yourself. The offline check cannot verify source photos or likeness. Report sources and estimates. Keep research, timing analysis and Director files outside the render ZIP.
 
 Return the actual project ZIP with [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) and state which checks ran. Distinguish packing, visual preview and MP4 export. If file tools are unavailable give usable contents and instructions.

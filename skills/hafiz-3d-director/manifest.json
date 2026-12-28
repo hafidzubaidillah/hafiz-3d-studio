@@ -1,6 +1,6 @@
 {
-  "version": "1.21.0",
-  "studio": "5.3.57",
+  "version": "1.22.0",
+  "studio": "5.3.58",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -383,6 +383,10 @@
         "room",
         "environment",
         "scenery",
+        "trotoar",
+        "jalanan",
+        "eksterior",
+        "interior",
         "background"
       ],
       "needs": [],

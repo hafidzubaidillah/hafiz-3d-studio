@@ -45,6 +45,21 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Ekspor MP4 5.3.58
+
+Di [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html), pilih Portrait 9:16 untuk video vertikal. Social HD 1080p 30 fps menjadi bawaan. Untuk gerak cepat pilih 60 fps. Rasio mengikuti proyek. Ukuran pratinjau tetap 720p atau 360p pada CPU.
+
+| Mode | Sisi pendek | Target Mbps 30 / 60 fps |
+|---|---:|---:|
+| Preview | 720 | 6 / 10 |
+| Social HD | 1080 | 16 / 24 |
+| Ultra | 1440 | 24 / 36 |
+| Master | 2160 | 45 / 68 |
+
+Ketajaman adaptif aktif secara default. Supersampling merender 1,5× di setiap sumbu lalu mengecilkan gambar. Matikan jika memori terbatas. WebGL meningkatkan penyaringan tekstur dan resolusi bayangan matahari saat ekspor HD. CPU tetap memakai pencahayaan sederhana. Proses menyimpan MP4 di memori, jadi coba klip singkat sebelum memilih 4K.
+
+Studio mencoba H.264 High, Main lalu Baseline pada ukuran pilihan. Untuk audio, Studio mencoba AAC 256 lalu 128 kbps, kemudian Opus dengan urutan sama. Periksa status setelah ekspor. Bila platform menolak Opus, gunakan browser yang mendukung ekspor AAC. Bitrate aktual bergantung pada encoder dan isi gambar. Unggah MP4 asli dan pilih kualitas unggah tertinggi bila tersedia. Platform dapat mengompresi ulang.
+
 ## Tanaman 5.3.57
 
 [Contoh tanaman 3D](skills/hafiz-3d-director/examples/plant-557.json) memakai objek `leaf` dengan pangkal di tanah. Ukuran mengatur lebar, panjang dan lengkungan. Tanaman bawaan bergerak mengikuti angin. Untuk tanaman kustom, animasikan rotasi di pangkal. Objek lama bertipe `sphere` tetap berbentuk bola.
