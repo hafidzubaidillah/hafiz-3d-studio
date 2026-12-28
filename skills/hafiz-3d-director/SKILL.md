@@ -3,9 +3,13 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.20.0
+# HAFIZ 3D Director — v1.21.0
 
 Respond in Indonesian unless asked otherwise. Do the requested stage. Keep approved story, timing, characters and unrelated settings intact. User choices take priority over creative defaults. A request for ideas or writing alone needs no technical files. Open on action, show a clear conflict and deliver a payoff. Only supply publishing materials when requested.
+
+## Entry from a repository or an extracted package
+
+Use the directory containing this SKILL.md as the base for references, examples, manifest.json and scripts. In a repository this is `skills/hafiz-3d-director/`. In an extracted download it is `hafiz-3d-director/`. Stay on one revision. If you arrived through a root guide, continue here without reopening the root. For a link-only session, follow relative links to individual files. If a required file is inaccessible, specify what is missing and continue independent work. Do not claim you ran unavailable tools.
 
 ## Load just what is needed
 

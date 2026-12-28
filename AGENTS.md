@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## Choose the task
+
+For animation tasks (themes, scripts, audio, scenes, assets or project ZIPs), open [HAFIZ Director](skills/hafiz-3d-director/SKILL.md) first. Follow that single production guide. A request to make an episode does not require editing the engine.
+
+For code changes, use the engineering instructions below.
+
 ## Repo shape
 
 - Static browser app; no bundler, transpiler, or build step. Pages load ES modules directly and pull Three.js 0.160.0, JSZip, and mp4-muxer from jsDelivr.

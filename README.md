@@ -1,16 +1,24 @@
 # HAFIZ 3D Studio
 
+**Untuk membuat animasi dengan AI, mulai dari [panduan HAFIZ Director](skills/hafiz-3d-director/SKILL.md).** Untuk pengembangan kode, buka [AGENTS.md](AGENTS.md).
+
+Contoh pesan untuk AI yang punya akses ke GitHub
+
+> Baca [panduan Director](https://github.com/hafidzubaidillah/hafiz-3d-studio/blob/main/skills/hafiz-3d-director/SKILL.md). Buat ZIP animasi 15 detik tentang Hafiz yang mengejar bus. Format vertikal, tanpa audio.
+
+Jika AI hanya menerima teks, salin alamat tautan panduan bersama permintaanmu. Jika AI tidak bisa membuka GitHub, [unduh paket Director](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html). File [CLAUDE.md](CLAUDE.md) dan [GEMINI.md](GEMINI.md) mengarahkan agen yang membuka proyek ke panduan yang sama.
+
 Buat animasi 3D dan ekspor MP4 di browser. Formulir Mulai Cerita memakai empat bagian. Proyek Director mengikuti naskah dan durasi yang kamu pilih. Kamu bisa mulai dari contoh atau menulis naskah sendiri. Tidak perlu memasang aplikasi atau mengunduh seluruh repositori.
 
 **[Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html)** · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) · [Analisis audio](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html)
 
-## Director 1.20.0
+## Director 1.21.0
 
 Gunakan [panduan aktif](skills/hafiz-3d-director/SKILL.md) untuk produksi. Contoh proyek menunjukkan cara memakai fitur. Tema contoh, jumlah adegan, pilihan kamera, dan materi promosi bisa disesuaikan. Revisi yang tidak menambah benda baru dapat menggunakan aset yang sudah disetujui.
 
 ### Pilih referensi berdasarkan tugas
 
-[Paket Director 1.20.0](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) berisi 16 topik, 25 contoh dan lima aset yang bisa digunakan kembali. Pemilihan topik memakai kata kunci Indonesia dan Inggris secara lokal. Jika hasilnya kurang tepat, pilih topik secara manual. Tanpa Python, buka [indeks topik](skills/hafiz-3d-director/references/engine-reference.md).
+[Paket Director 1.21.0](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) berisi 16 topik, 25 contoh dan lima aset yang bisa digunakan kembali. Pemilihan topik memakai kata kunci Indonesia dan Inggris secara lokal. Jika hasilnya kurang tepat, pilih topik secara manual. Tanpa Python, buka [indeks topik](skills/hafiz-3d-director/references/engine-reference.md).
 
 Jalankan contoh berikut dari folder `skills/hafiz-3d-director` untuk menampilkan rencana, membaca dua topik tertentu, lalu menyalin kipas dengan ID baru.
 
@@ -63,7 +71,7 @@ Buka [contoh jam beker](skills/hafiz-3d-director/examples/clock-554.json) di Ren
 
 ## Kamera dan POV 5.3.53
 
-[Unduh Director 1.20.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
+[Unduh Director 1.21.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
 
 Untuk pemelihara, jalankan `python3 tools/sync_director.py` setelah mengubah paket Director, kemudian `python3 tools/sync_director.py --check` untuk memeriksa unduhan.
 

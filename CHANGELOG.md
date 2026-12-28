@@ -1,3 +1,8 @@
+## Director 1.21.0 — 2026-12-28
+
+- Route episode requests from README.md, CLAUDE.md, GEMINI.md and AGENTS.md to the same production guide. Preserve engineering guidance for code changes.
+- Add a copyable GitHub message, a package fallback and path checks for both distribution formats. The renderer remains at 5.3.57.
+
 ## Director 1.20.0 — 2026-12-28
 
 - Route Indonesian and English task descriptions to 16 topic references using the bundled manifest. Manual topic selection and a Markdown index are available.
