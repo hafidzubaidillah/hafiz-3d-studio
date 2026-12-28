@@ -1,3 +1,9 @@
+## Director 1.20.0 — 2026-12-28
+
+- Route Indonesian and English task descriptions to 16 topic references using the bundled manifest. Manual topic selection and a Markdown index are available.
+- Reuse five bundled assets with unique IDs and remapped tracks. Keep existing project validation and photo research.
+- Synchronize versions and check all 25 example paths during packaging. Studio remains at 5.3.57.
+
 ## Director 1.19.0 for Studio 5.3.57
 
 - Consolidate production instructions and scope creative defaults to the requested work. Keep the existing renderer and ZIP format.

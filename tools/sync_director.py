@@ -2,6 +2,7 @@
 import argparse
 import base64
 import io
+import json
 import re
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -19,6 +20,24 @@ studio = re.search(r"engineVersion'\).textContent='HAFIZ ([\d.]+)", (root / 'stu
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 check = parser.parse_args().check
+manifest_path = skill / 'manifest.json'
+manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+if manifest['version'] != version or manifest['studio'] != studio:
+    if check:
+        raise SystemExit('Stale manifest versions. Run python3 tools/sync_director.py')
+    manifest.update(version=version, studio=studio)
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False)+'\n', encoding='utf-8')
+    source[f'{skill.name}/manifest.json'] = manifest_path.read_bytes()
+topics = manifest['topics']
+for name, item in topics.items():
+    if not set(item['needs']).issubset(topics):
+        raise SystemExit(f'Unknown topic dependency in {name}')
+    for path in [item['file'], *item['examples']]:
+        if f'{skill.name}/{path}' not in source:
+            raise SystemExit('Missing Director resource: ' + path)
+indexed = {e for t in topics.values() for e in t['examples']}
+if indexed != {p.relative_to(skill).as_posix() for p in (skill/'examples').glob('*.json')}:
+    raise SystemExit('Example list is out of sync')
 if check:
     data = base64.b64decode(re.search(pattern, html)[1], validate=True)
     with ZipFile(io.BytesIO(data)) as archive:

@@ -4,9 +4,34 @@ Buat animasi 3D dan ekspor MP4 di browser. Formulir Mulai Cerita memakai empat b
 
 **[Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html)** · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) · [Analisis audio](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html)
 
-## Director 1.19.0
+## Director 1.20.0
 
 Gunakan [panduan aktif](skills/hafiz-3d-director/SKILL.md) untuk produksi. Contoh proyek menunjukkan cara memakai fitur. Tema contoh, jumlah adegan, pilihan kamera, dan materi promosi bisa disesuaikan. Revisi yang tidak menambah benda baru dapat menggunakan aset yang sudah disetujui.
+
+### Pilih referensi berdasarkan tugas
+
+[Paket Director 1.20.0](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) berisi 16 topik, 25 contoh dan lima aset yang bisa digunakan kembali. Pemilihan topik memakai kata kunci Indonesia dan Inggris secara lokal. Jika hasilnya kurang tepat, pilih topik secara manual. Tanpa Python, buka [indeks topik](skills/hafiz-3d-director/references/engine-reference.md).
+
+Jalankan contoh berikut dari folder `skills/hafiz-3d-director` untuk menampilkan rencana, membaca dua topik tertentu, lalu menyalin kipas dengan ID baru.
+
+```sh
+python scripts/context_router.py "Kamera POV"
+python scripts/context_router.py --topics camera motion --read
+python scripts/asset_builder.py fan meja1 bagian.json --origin 0 1 0
+```
+
+Pilihan aset tersedia melalui `python scripts/context_router.py --list`. Gabungkan objek dan track dari bagian.json ke proyek, sesuaikan waktunya dan jalankan pack_project.py. Aset contoh tetap perlu dicocokkan dengan referensi sebelum dipakai. Skrip tidak mengakses internet.
+
+### Ukuran panduan yang dipilih
+
+Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipilih. Acuan 1.19.0 adalah pembacaan penuh SKILL.md dan engine-reference.md sebanyak 45.294 karakter. Hasil belum mencakup keluaran perintah, contoh JSON, percakapan, maupun penggunaan token model.
+
+| Permintaan uji | Karakter 1.20.0 |
+|---|---:|
+| Kamera POV | 9.737 |
+| Pencahayaan kamar | 11.019 |
+| Hafiz berjalan sambil memegang HP | 13.507 |
+| Sinkronkan audio | 5.945 |
 
 ### Riset objek
 
@@ -38,7 +63,7 @@ Buka [contoh jam beker](skills/hafiz-3d-director/examples/clock-554.json) di Ren
 
 ## Kamera dan POV 5.3.53
 
-[Unduh Director 1.19.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
+[Unduh Director 1.20.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
 
 Untuk pemelihara, jalankan `python3 tools/sync_director.py` setelah mengubah paket Director, kemudian `python3 tools/sync_director.py --check` untuk memeriksa unduhan.
 

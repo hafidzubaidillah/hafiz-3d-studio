@@ -1,0 +1,414 @@
+{
+  "version": "1.20.0",
+  "studio": "5.3.57",
+  "topics": {
+    "schema": {
+      "file": "references/engine-reference.md",
+      "keywords": [
+        "zip",
+        "project",
+        "proyek",
+        "validasi",
+        "validate",
+        "kemas",
+        "story",
+        "cerita",
+        "episode",
+        "animasi",
+        "animation",
+        "video",
+        "vidio",
+        "multi lokasi"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/ensemble.json",
+        "examples/story.json"
+      ]
+    },
+    "characters": {
+      "file": "references/characters.md",
+      "keywords": [
+        "karakter",
+        "character",
+        "hafiz",
+        "pakaian",
+        "wardrobe",
+        "ganti baju",
+        "npc",
+        "cast",
+        "seragam",
+        "hijab"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/wardrobe-546.json"
+      ]
+    },
+    "motion": {
+      "file": "references/motion.md",
+      "keywords": [
+        "gerak",
+        "gerakan",
+        "jalan",
+        "berjalan",
+        "berlari",
+        "lari",
+        "belok",
+        "berbelok",
+        "kaki",
+        "langkah",
+        "duduk",
+        "tumbukan",
+        "nabrak",
+        "tabrakan",
+        "walk",
+        "run",
+        "turn",
+        "collision",
+        "pivot",
+        "contact",
+        "blocking",
+        "motion",
+        "locomotion",
+        "melangkah",
+        "berputar di tempat",
+        "foot planting",
+        "belokan"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/continuous-5431.json",
+        "examples/contact-543.json",
+        "examples/body-544.json",
+        "examples/pivot.json",
+        "examples/stride.json",
+        "examples/transition.json"
+      ]
+    },
+    "camera": {
+      "file": "references/camera.md",
+      "keywords": [
+        "kamera",
+        "camera",
+        "pov",
+        "sudut pandang",
+        "mengelilingi",
+        "orbit",
+        "zoom",
+        "transisi",
+        "close up",
+        "tracking",
+        "framing",
+        "judul",
+        "opening",
+        "pengambilan gambar",
+        "povnya",
+        "kameranya",
+        "pan",
+        "dolly",
+        "mengikuti"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/camera-553.json",
+        "examples/pov-550.json",
+        "examples/camera-552.json"
+      ]
+    },
+    "acting": {
+      "file": "references/acting.md",
+      "keywords": [
+        "akting",
+        "acting",
+        "ekspresi",
+        "expressions",
+        "expression",
+        "wajah",
+        "gesture",
+        "gestur",
+        "pose",
+        "emosi",
+        "kaget",
+        "marah",
+        "senyum",
+        "tertawa",
+        "reaksi",
+        "bingung",
+        "sedih",
+        "senang",
+        "lucu"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/acting-545.json",
+        "examples/acting-542.json"
+      ]
+    },
+    "interaction": {
+      "file": "references/interaction.md",
+      "keywords": [
+        "memegang",
+        "pegang",
+        "mengambil",
+        "meraih",
+        "handheld",
+        "hp",
+        "ponsel",
+        "telepon",
+        "phone",
+        "attachment",
+        "pick up",
+        "interaksi",
+        "interaction",
+        "tangan"
+      ],
+      "needs": [
+        "acting",
+        "characters"
+      ],
+      "examples": [
+        "examples/phone-549.json"
+      ]
+    },
+    "lighting": {
+      "file": "references/lighting.md",
+      "keywords": [
+        "cahaya",
+        "pencahayaan",
+        "lampu",
+        "matahari",
+        "bulan",
+        "bayangan",
+        "lighting",
+        "light",
+        "lights",
+        "sun",
+        "moon",
+        "malam",
+        "night",
+        "siang",
+        "pagi",
+        "sore",
+        "windowlight"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/light-556.json",
+        "examples/light-551.json"
+      ]
+    },
+    "materials": {
+      "file": "references/materials.md",
+      "keywords": [
+        "material",
+        "bahan",
+        "tekstur",
+        "texture",
+        "pantulan",
+        "kaca",
+        "logam",
+        "kayu",
+        "metal",
+        "plastik",
+        "keramik",
+        "reflection"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/still-life-555.json"
+      ]
+    },
+    "effects": {
+      "file": "references/effects.md",
+      "keywords": [
+        "air",
+        "hujan",
+        "efek",
+        "kabut",
+        "debu",
+        "atmosfer",
+        "rain",
+        "fog",
+        "dust",
+        "effects",
+        "water",
+        "percikan",
+        "daun jatuh"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/water-548.json"
+      ]
+    },
+    "audio": {
+      "file": "references/audio.md",
+      "keywords": [
+        "audio",
+        "mp3",
+        "wav",
+        "soundtrack",
+        "rekaman",
+        "suara",
+        "narasi",
+        "timing",
+        "transkripsi",
+        "sinkron",
+        "dialog",
+        "dialogue"
+      ],
+      "needs": [],
+      "examples": []
+    },
+    "custom": {
+      "file": "references/custom.md",
+      "keywords": [
+        "glb",
+        "hafiz custom v1",
+        "independent",
+        "independen",
+        "tanpa hafiz",
+        "model eksternal"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/custom.json"
+      ]
+    },
+    "dance": {
+      "file": "references/dance.md",
+      "keywords": [
+        "tari",
+        "menari",
+        "joget",
+        "dance",
+        "bpm",
+        "koreografi"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/dance.json"
+      ]
+    },
+    "classroom": {
+      "file": "references/classroom.md",
+      "keywords": [
+        "classroom 360",
+        "kelas 360",
+        "crowd",
+        "kerumunan"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/classroom.json"
+      ]
+    },
+    "plants": {
+      "file": "references/plants.md",
+      "keywords": [
+        "daun",
+        "tanaman",
+        "pohon",
+        "tumbuhan",
+        "rumput",
+        "bunga",
+        "leaf",
+        "leaves",
+        "plant",
+        "foliage",
+        "vegetation"
+      ],
+      "needs": [
+        "props"
+      ],
+      "examples": [
+        "examples/plant-557.json"
+      ]
+    },
+    "props": {
+      "file": "references/props.md",
+      "keywords": [
+        "benda",
+        "objek",
+        "properti",
+        "riset",
+        "referensi",
+        "internet",
+        "kipas",
+        "meja",
+        "kursi",
+        "jam",
+        "pintu",
+        "motor",
+        "mobil",
+        "botol",
+        "laptop",
+        "object",
+        "fan",
+        "clock",
+        "prop",
+        "geometry",
+        "geometri",
+        "asset",
+        "aset",
+        "model 3d",
+        "baling baling",
+        "poros",
+        "engsel",
+        "bangku",
+        "lemari",
+        "sepeda",
+        "kamera digital"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/desk-fan.json",
+        "examples/clock-554.json"
+      ]
+    },
+    "environment": {
+      "file": "references/living-environment.md",
+      "keywords": [
+        "lokasi",
+        "lingkungan",
+        "latar",
+        "kamar",
+        "rumah",
+        "dapur",
+        "sekolah",
+        "kelas",
+        "pasar",
+        "taman",
+        "yard",
+        "room",
+        "environment",
+        "scenery",
+        "background"
+      ],
+      "needs": [],
+      "examples": []
+    }
+  },
+  "assets": {
+    "fan": {
+      "example": "examples/desk-fan.json",
+      "root": "fan_base"
+    },
+    "clock": {
+      "example": "examples/clock-554.json",
+      "root": "clock"
+    },
+    "plant": {
+      "example": "examples/plant-557.json",
+      "root": "plant"
+    },
+    "books": {
+      "example": "examples/plant-557.json",
+      "root": "books"
+    },
+    "phone": {
+      "example": "examples/phone-549.json",
+      "root": "hp"
+    }
+  }
+}

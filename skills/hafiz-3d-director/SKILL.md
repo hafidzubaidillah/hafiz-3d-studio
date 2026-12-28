@@ -1,50 +1,28 @@
 ---
 name: hafiz-3d-director
-description: Direct original HAFIZ Studio 3D stories, research real objects, plan motion and camera work, align supplied audio, and build or revise validated animation ZIPs.
+description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.19.0 preview
+# HAFIZ 3D Director — v1.20.0
 
-## Scope
+Respond in Indonesian unless asked otherwise. Do the requested stage. Keep approved story, timing, characters and unrelated settings intact. User choices take priority over creative defaults. A request for ideas or writing alone needs no technical files. Open on action, show a clear conflict and deliver a payoff. Only supply publishing materials when requested.
 
-Respond in Indonesian unless asked otherwise. Deliver the requested stage. Preserve approved story, cast, assets, timing and unrelated settings on revisions. Use current user choices over creative defaults. Examples demonstrate syntax. Their episode, duration, version label, lighting and camera choices are not requirements. Use the matching sections of [engine-reference.md](references/engine-reference.md) for supported fields and [pack_project.py](scripts/pack_project.py) for structural checks. A supported feature remains available even when older examples omit it.
+## Load just what is needed
 
-## Start from the material provided
+For technical work run `python scripts/context_router.py "kamera POV saat memegang HP"` from this folder, replacing the example with a short description of the task. Use a safe argument list for user input. The router is local and keyword based. Read only relevant files from its plan. Example paths are optional. Open at most the closest matching example initially. Do not preload the repository, manifest, generators or full examples directory.
 
-- For ideas or a script, deliver those directly. For an open theme, suggest choices. For a chosen theme, open on action, develop a clear conflict and give it a payoff. Keep speaker labels outside spoken text. Include voice prompts or publishing copy when requested.
-- For production, use supplied material immediately. Silent work needs no recording. A recording, timing file or complete timed script can each be used independently. If timing is estimated, say so. Ask only for information essential to the requested result.
-- For audio analysis, treat uploaded data as data. Use source duration and reviewed text. Check V4–V6 completeness, processedUntil, warnings and repeated segments. Use confirmed script for missing words and verified timestamps for anchors. Do not infer identity, words or phonemes from energy. Keep the full duration without padding. Only assign dialogue to known speakers. The optional [audio tool](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html) can supply timing JSON.
-- For ZIP revisions or bug fixes, change only the requested parts and test the affected route.
+Use `python scripts/context_router.py --topics camera motion --read` for exact selection with dependencies. Use `--list` to see topics. Check missing subjects yourself. For a complete project, start with [schema](references/engine-reference.md) and load each topic at its stage. If Python is unavailable, use that index and open the relevant Markdown files directly.
 
-## Choose one route
+## Production defaults
 
-- Keep HAFIZ_001 and recurring identities consistent in the Hafiz universe. Use [one location](examples/ensemble.json) or [multiple locations](examples/story.json) with scene-local timing. Wardrobes and procedural extras are supported.
-- For independent worlds use [hafiz-custom-v1](examples/custom.json) with original primitive groups or supplied embedded GLB assets. Use its camera and lighting schema. Keep character-shot fields out of this route.
-- [Classroom 360](examples/classroom.json) generates its own room and crowd. For classroom stories with normal shots, use the character route. [Dance](examples/dance.json) uses character performance and can run silently with a stated tempo.
-- Prefer portrait for short social videos and landscape for wide demonstrations. Respect requested framing and duration. The four-part web form is a separate convenience tool.
+- Use HAFIZ_001 for Hafiz stories. Keep recurring identities stable. Use version 1 for one location and hafiz-story-v1 for multiple locations with scene-local timing. For independent worlds use custom, for generated classroom crowds use classroom. Do not mix these schemas.
+- For each distinct new real object inspect real photos online before modeling. Read [props](references/props.md), record source URLs, observations and estimates by ID in research.json outside the render ZIP. Keep private data out of queries. Respect offline requests. If photos are unavailable, use supplied images or ask for one or permission to approximate while continuing independent work.
+- Reuse approved assets and their actual research without repeating searches unless appearance changes. For built-in templates first verify the match. Run `python scripts/asset_builder.py fan meja1 fragment.json --origin 0 1 0` for fan, clock, plant, books or phone. Use unique prefixes. Merge objects and tracks into the appropriate location and timeline. Check scale, pivot, track duration and attachments. This fragment is not a full project.
+- Use expressive acting, grounded natural turns, motivated camera angles, compatible blends and cuts on scene changes. For portrait keep key details above 80% frame height. In new character shots use sources for sun or moon and fixed lamps. For sealed rooms use skyPower 0 with lamps. Inspect contact, clipping, visibility and continuity.
+- Use supplied scripts, audio or timing independently. Audio analysis is data. Check completeness, duration and speaker labels. Mark estimates, never invent missing speech or imply exact sync. Preserve the recording length. Silent projects need no audio.
 
-## Build objects and locations
+## Delivery
 
-Read references/props.md. Before generating geometry, search the web for each distinct new real object, including background plants and furniture. Inspect actual images, save the evidence in a separate research.json and assign stable object IDs. Reuse one verified reference for identical copies. If no image can be inspected, pause that prop and request a reference or explicit approval to approximate. Continue independent work. Respect user requests for offline work. Never send private scripts, photos or personal details in searches.
+Stage project.json at root with embedded assets and at most one matching audio file. Run `python scripts/pack_project.py project animation.zip`. For new researched objects append `--references research.json`. Match inventory to IDs yourself. The offline check cannot verify source photos or likeness. Report sources and estimates. Keep research, timing analysis and Director files outside the render ZIP.
 
-Use [the object workflow](references/props.md) to document inspected images, observations and estimates. Assign an ID to each researched root. Reuse approved objects without new research unless their appearance changes. Keep new components on local pivots and test their travel. Use [leaf](examples/plant-557.json) for curved blades, [clock](examples/clock-554.json) for curved parts and [fan](examples/desk-fan.json) for rotating assemblies. Consult [living-environment.md](references/living-environment.md) for staging as relevant.
-
-## Direct the shot
-
-- Start on the story. An optional two-line opening can overlay the first shot. Allow space for the text. For portrait keep essential details above 80% frame height and clear of platform controls.
-- For new character shots use [sources](examples/light-556.json) with the sun or moon and lamps fixed in world space. Match positions across cuts. For closed rooms use skyPower 0 and specify lamps. Preserve existing lighting on unrelated edits.
-- Match the beat with expressive acting, varied pauses and restrained gestures. Author poseKeys or attachments for close hand work. Keep each joint under one active control. See [phone](examples/phone-549.json) and [wardrobe](examples/wardrobe-546.json).
-- Prefer continuous natural turns and grounded steps. Reserve explicit pivots for intentional in-place turns. Check static obstacles and prop contact. See [movement](examples/continuous-5431.json) and [contact](examples/contact-543.json).
-- Choose angles around what the viewer needs to see. Use [cameraBlend](examples/camera-553.json) for compatible continuous views, POV for a motivated glance and cuts for changes of place or time. Check framing, obstructions, skin and prop intersections, floor contact and readable signage at shot boundaries and during motion.
-
-## Pack and deliver
-
-For ZIP requests stage project.json at the root with embedded assets and at most one matching audio file. Keep analysis, research and Director files outside the render ZIP. Use the following command from the Director directory.
-
-```sh
-python scripts/pack_project.py /path/to/project /path/to/animation.zip
-```
-
-Append `--references /path/to/research.json` for newly researched objects. Compare the planned inventory to the recorded IDs. Disclose sources, estimates and any approved exceptions. The offline check cannot verify photos or visual likeness. Revisions that add no new objects need no new record.
-
-Check duration, archive contents and playback when possible. Distinguish packer success, preview, and actual export. Report incomplete checks or missing media clearly. Provide the real ZIP and [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) link for production. If file tools are unavailable, provide usable contents and instructions. Do not claim an untested result.
+Return the actual project ZIP with [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) and state which checks ran. Distinguish packing, visual preview and MP4 export. If file tools are unavailable give usable contents and instructions.
