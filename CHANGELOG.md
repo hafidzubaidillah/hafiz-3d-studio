@@ -1,3 +1,8 @@
+## 5.3.56 preview — direct lighting
+
+- Character shots can opt into world-space sun or moon with up to four dimmable point lamps in WebGL and CPU.
+- Director 1.16.0 includes source validation and a morning-to-night example.
+
 ## 5.3.55 preview — prop lighting
 
 - Studio reflections on authored finishes, optional group contact shadows, CPU highlights and repeated UV sampling.

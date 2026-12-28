@@ -4,6 +4,10 @@ Buat cerita pendek empat adegan dengan Hafiz, lalu ekspor video MP4 di browser. 
 
 **[Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html)** · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) · [Analisis audio](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html)
 
+## Pencahayaan 5.3.56
+
+Centang **Hanya matahari, bulan dan lampu** di Render Studio untuk adegan karakter. [Contoh lima detik](skills/hafiz-3d-director/examples/light-556.json) mengaktifkannya lewat `sources` di tiap shot. Pilih waktu otomatis untuk mengikuti proyek. Atur `skyPower` ke 0 untuk ruangan tertutup dan tentukan posisi lampu secara eksplisit. Objek lampu dekoratif tidak otomatis memancarkan cahaya.
+
 ## Tampilan benda 5.3.55
 
 [Contoh meja belajar](skills/hafiz-3d-director/examples/still-life-555.json) memakai pantulan studio, serat kayu, dan bayangan lokal di bawah benda. Gunakan mode WebGL dan aktifkan tekstur untuk melihat seluruh detail. Mode CPU menyederhanakan kilap bahan.
@@ -22,7 +26,7 @@ Buka [contoh jam beker](skills/hafiz-3d-director/examples/clock-554.json) di Ren
 
 ## Kamera dan POV 5.3.53
 
-[Unduh Director 1.15.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
+[Unduh Director 1.16.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
 
 Untuk pemelihara, jalankan `python3 tools/sync_director.py` setelah mengubah paket Director, kemudian `python3 tools/sync_director.py --check` untuk memeriksa unduhan.
 

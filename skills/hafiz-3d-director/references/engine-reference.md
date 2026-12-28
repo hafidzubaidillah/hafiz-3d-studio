@@ -1,3 +1,7 @@
+## 5.3.56 — character shot lighting
+
+Set sources to {} for sun (morning, noon or sunset) or moon (night). Optional direction [x,y,z] points toward the source in world space with y > 0. skyPower scales it from 0 to 4. lamps accepts up to four stationary point lights with position [x,y,z], power 0–300, range (0,100], optional color "#rrggbb" and optional keys [[shotSeconds,level],...] in strictly increasing time order (1–60 entries, level 0–1). Vector components are limited to ±1000. Model the fixture separately. No ambient, camera fill or studio reflection map. Unlit graphics and luminous materials remain visible. Point lights do not cast shadows. Use WebGL for directional shadows.
+
 ## Studio 5.3.53 preview — smooth transitions
 
 See examples/camera-553.json. Add "cameraBlend":1.2 on the incoming shot to bridge the two camera angles from 0.6 seconds before the cut until 0.6 seconds after it. Use only when both shots have rig or pov with the same actor, environment, and location. Keep any subject visible on both sides. Duration in seconds must be positive and no longer than either shot. Omit on the first shot of each scene, intentional cuts, or location changes. Keep the same cast positions, light and props across the transition. Maintain a continuous blocking path. Inspect the full arc and foreground, especially vertical framing and obstacles at mid-turn.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.55; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.56; not a renderer."""
 import argparse
 import json
 import math
@@ -113,11 +113,39 @@ def check_effects(rows):
         require(type(e.get("count",1)) is int and 1<=e.get("count",1)<=256 and number(e.get("size",1)) and .05<=e.get("size",1)<=20,"Invalid effect size/count")
         if "color" in e: require(isinstance(e["color"],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",e["color"]),"Invalid effect color")
     require(sum(map(particle_count,rows))<=4096,"Too many particles")
+def check_sources(s):
+    if "sources" not in s:
+        return
+    cfg=s["sources"]
+    require(isinstance(cfg,dict),"Invalid light sources")
+    power=cfg.get("skyPower",1)
+    require(number(power) and 0<=power<=4,"Invalid skyPower")
+    if "direction" in cfg:
+        require(vector(cfg["direction"]) and cfg["direction"][1]>0,"Invalid light direction")
+    lamps=cfg.get("lamps",[])
+    require(isinstance(lamps,list) and len(lamps)<=4,"Invalid lamps")
+    for lamp in lamps:
+        require(isinstance(lamp,dict) and vector(lamp.get("position")),"Invalid lamp position")
+        require(number(lamp.get("power")) and 0<=lamp["power"]<=300,"Invalid lamp power")
+        require(number(lamp.get("range")) and 0<lamp["range"]<=100,"Invalid lamp range")
+        color=lamp.get("color","#ffd196")
+        require(isinstance(color,str) and re.fullmatch(r"#[a-fA-F0-9]{6}",color),"Invalid lamp color")
+        if "keys" in lamp:
+            keys=lamp["keys"]
+            require(isinstance(keys,list) and 1<=len(keys)<=60,"Invalid lamp keys")
+            last=-1
+            for key in keys:
+                require(isinstance(key,list) and len(key)==2 and all(number(x) for x in key)
+                        and 0<=key[0]<=s["end"]-s["start"]+1e-6 and last<key[0]
+                        and 0<=key[1]<=1,"Invalid lamp key")
+                last=key[0]
+
 def timeline(p,d,actors,ids,seen,location=None):
     check_effects(p.get("effects",[]))
     for e in p.get("effects",[]): require(window(e,d),"Invalid effect interval")
     last=0
     for index,s in enumerate(p.get("shots",[])):
+        check_sources(s)
         if "cameraBlend" in s:
             require(index>0,"No previous camera")
             prev=p["shots"][index-1]

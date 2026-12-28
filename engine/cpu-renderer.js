@@ -109,12 +109,13 @@ export class CpuRenderer{
      o.getMatrixAt(i,instance);model.multiply(instance);
      if(o.instanceColor)tint.multiply(new T.Color().fromBufferAttribute(o.instanceColor,i));
     }
-    this.mesh(o,m,group,model,vp,tex,tint.convertLinearToSRGB());
+    this.mesh(o,m,group,model,vp,tex,tint.convertLinearToSRGB(),scene.userData.directSources);
    }
   }
   this.ctx.putImageData(this.frame,0,0);
  }
- mesh(o,m,group,model,vp,tex,tint){
+ mesh(o,m,group,model,vp,tex,tint,sources){
+  const world=new T.Vector3(),dir=new T.Vector3();
   const g=o.geometry,{position,uv,normal}=g.attributes,index=g.index;
   const transform=new T.Matrix4().multiplyMatrices(vp,model);
   const normals=new T.Matrix3().getNormalMatrix(model);
@@ -132,17 +133,34 @@ export class CpuRenderer{
    if(o.isSkinnedMesh){
     const v=o.getVertexPosition(i,new T.Vector3());p.set(v.x,v.y,v.z,1);
    }else p.set(position.getX(i),position.getY(i),position.getZ(i),1);
+   if(sources&&lit)world.set(p.x,p.y,p.z).applyMatrix4(model);
    p.applyMatrix4(transform);
-   let light=1,gloss=0;
+   let light=1,gloss=0,green=1,blue=1;
    if(lit){
     n.fromBufferAttribute(normal,i).applyNormalMatrix(normals);
+    if(sources){
+     let r=0,g=0,b=0;
+     for(const l of sources){
+      dir.copy(l.position);
+      let power=l.intensity;
+      if(l.isPointLight){
+       dir.sub(world);
+       const d2=dir.lengthSq();
+       power*=Math.max(0,1-(d2/(l.distance*l.distance))**2)**2/Math.max(.01,d2);
+      }
+      const f=power*Math.max(0,n.dot(dir.normalize()))/Math.PI;
+      r+=l.color.r*f;g+=l.color.g*f;b+=l.color.b*f;
+     }
+     light=Math.sqrt(r);green=Math.sqrt(g);blue=Math.sqrt(b);
+    }else{
     if(shine){
      const rim=(1-clamp(n.dot(view)))**4;
      gloss=shine*(Math.max(0,n.dot(half))**20+.3*rim);
     }
-    light=.78+.28*Math.max(0,.4*n.x+.8*n.y+.44*n.z);
+    light=green=blue=.78+.28*Math.max(0,.4*n.x+.8*n.y+.44*n.z);
+    }
    }
-   return points[i]=[p.x,p.y,p.z,p.w,uv?uv.getX(i):0,uv?uv.getY(i):0,light,gloss];
+   return points[i]=[p.x,p.y,p.z,p.w,uv?uv.getX(i):0,uv?uv.getY(i):0,light,gloss,green,blue];
   };
   const end=Math.min(index?.count??position.count,group.start+group.count,g.drawRange.start+g.drawRange.count);
   const flip=model.determinant()<0;
@@ -178,7 +196,7 @@ export class CpuRenderer{
    if(z>1||(m.depthTest&&z>this.depth[id]+1e-7))continue;
    const shine=u*a[7]+v*b[7]+s*c[7];
    const gain=u*a[6]+v*b[6]+s*c[6];
-   let red=color.r*gain,green=color.g*gain,blue=color.b*gain,alpha=m.opacity;
+   let red=color.r*gain,green=color.g*(u*a[8]+v*b[8]+s*c[8]),blue=color.b*(u*a[9]+v*b[9]+s*c[9]),alpha=m.opacity;
    if(tex){
     const f=u*ia,g=v*ib,k=s*ic,d=f+g+k;
     const tx=uvCoord((a[4]*f+b[4]*g+c[4]*k)/d,m.map.wrapS),ty=uvCoord((a[5]*f+b[5]*g+c[5]*k)/d,m.map.wrapT);
