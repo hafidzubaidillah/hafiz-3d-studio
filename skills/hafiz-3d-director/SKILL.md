@@ -3,7 +3,7 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.29.0
+# HAFIZ 3D Director — v1.30.0
 
 For water entry, wading, floating, flames or extinguishing, read references/effects.md. Adapt examples/pond-565.json and examples/fire-565.json. Use water for depth and puddle for decorative wet ground.
 

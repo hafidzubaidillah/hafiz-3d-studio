@@ -1,3 +1,9 @@
+## Water and fire appearance • Studio 5.3.66
+
+Existing water and fire entries use the updated look automatically. Use shots with an oblique view of the surface for moving highlights and the wake. Leave room for the wave crests. Set shots[].timeOfDay to night or sunset for a darker or warmer water palette. Highlights approximate reflected light and do not mirror scene objects.
+
+Keep the fire base near the fuel and frame nearby surfaces so the flickering light is visible. The direct lighting mode keeps the flame as a light source. Avoid a second orange lamp at the fire base. Embers, smoke and steam follow the effect clock. Check examples/pond-565.json and examples/fire-565.json with the current renderer.
+
 ## Water and fire • Studio 5.3.65
 
 Add these to effects, using scene-local times for stories. Choose the matching entries for your shot.

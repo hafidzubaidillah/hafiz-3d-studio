@@ -1,8 +1,8 @@
 import {outputPlan,selectEncoder,frameSource,exportDetails} from './engine/export-quality.js?v=5.3.58';
-import {sourceLighting,validateSources} from './engine/source-light.js?v=5.3.56';
+import {sourceLighting,validateSources} from './engine/source-light.js?v=5.3.66';
 import {chooseRenderer} from './engine/cpu-renderer.js?v=5.3.63';
 import {audioSelection,outputDuration,pictureTime,planarBlock} from './engine/audio-timeline.js?v=5.3.51.1';
-import {createEffects,validateEffects} from './engine/effects.js?v=5.3.65';
+import {createEffects,validateEffects} from './engine/effects.js?v=5.3.66';
 let effects;
 import {planContacts,roundedPathClear} from './engine/contact.js?v=5.3.43.1';
 import {act,applyPoseTargets,expressiveAct,actingBlocked,validateActing} from './engine/acting.js?v=5.3.64';
@@ -103,7 +103,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='HAFIZ 5.3.65'+(r.isCPU?' · CPU':' · WebGL');
+$('engineVersion').textContent='HAFIZ 5.3.66'+(r.isCPU?' · CPU':' · WebGL');
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 let decoding=false;
 function setAudio(data,name,role,pending=false){
@@ -189,7 +189,7 @@ const cue=dialogueAt(p.dialogue??[],screen,p.duration);
 if(!classroom){if(p.acting==='expressive')expressiveAct(castActors,owners,t,p.attachments,cue,shot,clips,p.dialogue);else act(castActors,owners,t,p.attachments);}
 if(p.dialogue?.length){for(const [id,a] of castActors){const active=id===cue?.actor;const mouthLevel=active?(buffer?level(screen):.25+.65*Math.abs(Math.sin(screen*13))):0;if(a.speak)a.speak(mouthLevel);else a.joints.mouth.scale.y=.025+.09*mouthLevel}}effects?.immerse(t,castActors,owners);if(!classroom)applyPoseTargets(castActors,owners,t,p.attachments);attachments.reset();applyTracks(tracks,t,(id,target)=>actingBlocked(id,owners.get(id),t,p.attachments)||(target.endsWith('.head')&&owners.get(id)?.clip?.lookAt));const activeAttachments=attachments.apply(t);
 for(const [id,{clip}] of owners)if(clip?.faceIntensity&&castActors.get(id).root.visible)castActors.get(id).accent(t,clip);
-effects?.draw(t);
+
 if(classroom){
  for(const [id,a] of castActors)if(id!=='guru'){for(const side of ['left','right']){a.joints[side+'Arm'].rotation.x=-1.36;a.joints[side+'Elbow'].rotation.x=-.52}}
  const guru=castActors.get('guru');guru.speak(.22+.54*Math.abs(Math.sin(t*8)));
@@ -209,6 +209,7 @@ direct?.(shot,t,camera,castActors,scene);
 const sourceConfig=shot.sources??($('sourcesOnly').checked?{}:null);
 const mode=$('day').value;
 const day=sourceConfig?(['morning','noon','sunset','night'].includes(mode)?mode:shot.timeOfDay??p.timeOfDay??(shot.environment==='bedroom'?'night':'noon')):daylight(mode,shot,p,c.lighting,stage52);
+effects?.draw(t,day);
 const extras=scenery?.frame(shot,t,$('living').checked,!visual.useFilm(),day);
 if(!shot.pov&&!shot.rig&&!capturingPhone&&phoneScreenAt(screen))return;
 if(!shot.orbit&&!shot.pov&&!shot.rig&&!capturingPhone&&lens.capture(camera,castActors,dynamic,extras,c.camera?.target??shot.target,shot))return;
@@ -439,7 +440,7 @@ const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarge
 if(!r.isCPU&&(r.getContext().isContextLost()||r.getContext().drawingBufferWidth!==renderWidth||r.getContext().drawingBufferHeight!==renderHeight))throw Error('GPU tidak cukup. Matikan supersampling atau turunkan resolusi.');
 const timestamp=Math.round(i*1e6/fps);
 const f=new VideoFrame(frame(),{timestamp,duration:Math.round((i+1)*1e6/fps)-timestamp});
-try{enc.encode(f,{keyFrame:i%(2*fps)===0})}finally{f.close()}if(enc.encodeQueueSize>(width*height>4000000?1:5))await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.65'+' • '+width+'×'+height+' '+fps+' fps • '+config.codec+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase()+' '+audioBitrate/1000+' kbps':''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false);
+try{enc.encode(f,{keyFrame:i%(2*fps)===0})}finally{f.close()}if(enc.encodeQueueSize>(width*height>4000000?1:5))await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.66'+' • '+width+'×'+height+' '+fps+' fps • '+config.codec+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase()+' '+audioBitrate/1000+' kbps':''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false);
 if(resized){detailPass?.restore();detailPass=null;visual.release();size();draw(+$('seek').value)}
 }};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
 

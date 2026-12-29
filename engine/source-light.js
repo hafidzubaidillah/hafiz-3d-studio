@@ -42,11 +42,13 @@ export function sourceLighting(scene,sun){
   if(!config)return draw();
   const [dir,color,power]=sky[period]??sky.noon;
   const previous=[sun.position.clone(),sun.color.clone(),sun.intensity,sun.visible];
-  const hidden=[],maps=new Map(),original=scene.environment;
+  const flames=[],hidden=[],maps=new Map(),original=scene.environment;
   const saved=scene.userData.directSources;
   try{
    scene.traverseVisible(o=>{
-    if(o.isLight&&o!==sun)hidden.push(o);
+    if(o.isPointLight&&o.userData.fireSource){
+     flames.push({isPointLight:true,position:o.getWorldPosition(new T.Vector3()),color:o.color,intensity:o.intensity,distance:o.distance});
+    }else if(o.isLight&&o!==sun)hidden.push(o);
     if(o.isMesh)for(const mat of [].concat(o.material)){
      if(mat.envMap&&mat.envMapIntensity&&!maps.has(mat))maps.set(mat,mat.envMapIntensity);
     }
@@ -56,7 +58,7 @@ export function sourceLighting(scene,sun){
    scene.environment=null;
    sun.visible=true;sun.position.set(...(config.direction??dir)).normalize().multiplyScalar(16);
    sun.color.set(color);sun.intensity=power*(config.skyPower??1);
-   const active=[sun];
+   const active=[sun,...flames];
    for(const [i,l] of (config.lamps??[]).entries()){
     const lamp=lamps[i];lamp.position.set(...l.position);lamp.distance=l.range;
     lamp.color.set(l.color??'#ffd196');lamp.intensity=l.power*dimmer(l.keys,time);

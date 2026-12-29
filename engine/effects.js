@@ -109,16 +109,18 @@ export function createEffects(scene,p){
     layers[rows.indexOf(zone)].wake(t,pos.x-x,pos.z-z,h,moving||w>.1);
    }
   },
-  draw(t){
+  draw(t,period){
    let lights=0;
    for(const l of layers){
-    l.draw(t);
+    l.draw(t,period);
     if(l.lamp)l.lamp.visible=l.obj.visible&&l.lamp.intensity>0&&lights++<4;
    }
   },
   dispose(){for(const {obj} of layers){
    scene.remove(obj);
-   obj.traverse(o=>{o.dispose?.();o.geometry?.dispose();o.material?.dispose()});
+   const maps=new Set();
+   obj.traverse(o=>{o.dispose?.();o.geometry?.dispose();if(o.material?.map)maps.add(o.material.map);o.material?.dispose()});
+   for(const map of maps)map.dispose();
   }}
  };
 }
@@ -127,39 +129,91 @@ function mesh(parent,geometry,color,opacity=1){
  const mat=new T.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthWrite:opacity===1});
  const m=new T.Mesh(geometry,mat);parent.add(m);return m;
 }
+// Shared deterministic noise. Both render paths sample the same RGBA fields.
+const noiseTable=Float32Array.from({length:65536},(_,i)=>random(i));
+const ease=q=>q*q*(3-2*q);
+function noise(x,y){
+ const a=Math.floor(x),b=Math.floor(y),u=ease(x-a),v=ease(y-b);
+ const k=(a&255),j=(a+1)&255,h=(b&255)*256,l=((b+1)&255)*256;
+ return (noiseTable[h+k]*(1-u)+noiseTable[h+j]*u)*(1-v)+(noiseTable[l+k]*(1-u)+noiseTable[l+j]*u)*v;
+}
+function field(w,h){
+ const map=new T.DataTexture(new Uint8Array(w*h*4),w,h);
+ map.colorSpace=T.SRGBColorSpace;map.magFilter=map.minFilter=T.LinearFilter;
+ map.needsUpdate=true;return map;
+}
 function waterLayer(scene,e,active){
  const obj=new T.Group(),r=e.size??1;
  obj.name='Water';obj.position.fromArray(e.position);scene.add(obj);
- const surface=mesh(obj,new T.CircleGeometry(r,80),e.color??palette.water,.925);
- surface.rotation.x=-Math.PI/2;surface.renderOrder=1;
- const lines=Array.from({length:32},(_,i)=>{
-  const a=i*2.4,d=Math.sqrt((i+.5)/32)*r*.91;
-  const line=mesh(obj,new T.CircleGeometry(1,10),i%3?'#99f0ed':'#e0ffff',.48);
-  line.rotation.x=-Math.PI/2;line.renderOrder=2;
-  line.position.set(Math.cos(a)*d,.009,Math.sin(a)*d);
-  return line;
- });
- const rings=new T.InstancedMesh(new T.RingGeometry(.945,1,36),new T.MeshBasicMaterial({color:0xd5ffff,transparent:true,opacity:.77,depthWrite:false}),62);
+ const N=288,map=field(N,N),data=new Uint8ClampedArray(map.image.data.buffer);
+ const water=new T.Color(e.color??palette.water).convertLinearToSRGB().multiplyScalar(255);
+ const surface=mesh(obj,new T.RingGeometry(0,r,80,28),'#ffffff',.98);
+ surface.material.map=map;surface.rotation.x=-Math.PI/2;surface.renderOrder=1;
+ // Wave crests separate into short arcs as they propagate.
+ const arc=new T.RingGeometry(.87,1,128,3),uv=arc.attributes.uv;
+ const foam=field(192,12);
+ for(let i=0;i<uv.count;i++)uv.setXY(i,(i%129)/128,Math.floor(i/129)/3);
+ for(let y=0;y<12;y++)for(let x=0;x<192;x++){
+  const i=(y*192+x)*4,q=6.283*x/192,k=noise(7*Math.cos(q),7*Math.sin(q));
+  foam.image.data.set([198,249,250,230*Math.max(0,k-.24)*Math.exp(-((y-6)**2)/4)],i);
+ }
+ const rings=new T.InstancedMesh(arc,new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.9,depthWrite:false}),62);
  rings.count=0;rings.frustumCulled=false;rings.renderOrder=3;obj.add(rings);
- const tmp=new T.Object3D();tmp.rotation.x=-Math.PI/2;
- return {obj,clear(){rings.count=0},wake(t,x,z,h,moving){
+ const tmp=new T.Object3D(),contacts=[];
+ return {obj,clear(){rings.count=0;contacts.length=0},wake(t,x,z,h,moving){
   const limit=r-Math.hypot(x,z);
+  contacts.push([x,z,h]);
   for(let i=0;i<2&&rings.count<62;i++){
-   const f=(t*(moving?1.35:.52)+i*.5)%1;
-   const radius=Math.min(limit,(.39+f*(moving?.68:.34))*h);
+   const f=(t*(moving?1.1:.52)+i*.5)%1;
+   const radius=Math.min(limit,(.37+f*(moving?.97:.54))*h);
    if(radius<.08)continue;
-   tmp.position.set(x,.017,z);tmp.scale.set(radius,radius,1);tmp.updateMatrix();
+   tmp.rotation.set(-Math.PI/2,0,t*.28+i*2);
+   tmp.position.set(x,.023,z);tmp.scale.set(radius,radius*.94,1);tmp.updateMatrix();
    rings.setMatrixAt(rings.count,tmp.matrix);
-   rings.setColorAt(rings.count++,new T.Color().setScalar(.25+.75*Math.sin(Math.PI*f)));
+   rings.setColorAt(rings.count++,new T.Color().setScalar(.65+.35*Math.sin(Math.PI*f)));
   }
   rings.instanceMatrix.needsUpdate=true;
   if(rings.instanceColor)rings.instanceColor.needsUpdate=true;
- },draw(t){
+ },draw(t,period){
   obj.visible=active(e,t);if(!obj.visible)return;
-  lines.forEach((m,i)=>{
-   const u=.5+.5*Math.sin(2.5*t+i*3.1);
-   m.scale.set(r*(.022+.057*u),r*.0035,1);m.material.opacity=.1+.48*u;
-  });
+  const verts=surface.geometry.attributes.position;
+  const night=period==='night',sunset=period==='sunset';
+  for(let k=0;k<verts.count;k++){
+   const x=verts.getX(k),z=-verts.getY(k);
+   let h=.009*Math.sin(3*x+6*z-2*t)+.005*Math.sin(7*x-4*z+3*t);
+   for(const [cx,cz,scale] of contacts){
+    const dist=Math.hypot(x-cx,z-cz)/scale;
+    h+=.021*scale*Math.sin(16*dist-8*t)*(1-T.MathUtils.smoothstep(dist,.4,1.9));
+   }
+   verts.setZ(k,h*Math.min(1,r/1.2)*(1-T.MathUtils.smoothstep(Math.hypot(x,z)/r,.82,1)));
+  }
+  verts.needsUpdate=true;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+   const u=(i+.5)*2/N-1,v=1-(j+.5)*2/N,d=Math.hypot(u,v);
+   if(d>1.012)continue;
+   const a=noise(u*5+t*.32,v*8-t*.39),b=noise(u*14-a+t*.6,v*32+3*a+t*.79);
+   const fine=noise(u*29+b-t*.66,v*78+a*5+b+t*1.4);
+   const slope=.3*a+.45*b+.25*fine;
+   const shallow=T.MathUtils.smoothstep(d+.035*(a-.5),.58,1);
+   let shimmer=0,shadow=0;
+   for(const [x,z,h] of contacts){
+    const dist=Math.hypot(u*r-x,v*r-z)/h;
+    if(dist>2.15)continue;
+    const wave=Math.sin(16*dist-8*t+2.7*b+.95*fine);
+    shimmer+=(wave*28+Math.max(0,wave-.82)*175)*(1-T.MathUtils.smoothstep(dist,.32,2.15));
+    shadow+=Math.max(0,1-dist*1.28);
+   }
+   const sun=137*T.MathUtils.smoothstep(slope,.715,.86);
+   const sky=40*T.MathUtils.smoothstep(slope+.06*v,.5,.75);
+   const glint=shimmer+sun+sky+32*(b-.5);
+   const light=.58+.36*a-.46*shadow;
+   const k=4*(j*N+i);
+   data[k]=(water.r*light+shallow*39+glint+(sunset?sky*1.75:0))*(night?.29:1);
+   data[k+1]=(water.g*light+shallow*56+glint)*(night?.37:sunset?.85:1);
+   data[k+2]=(water.b*light+shallow*29+glint)*(night?.54:sunset?.73:1);
+   data[k+3]=245-shallow*55;
+  }
+  map.needsUpdate=true;
  }};
 }
 
@@ -174,42 +228,69 @@ function fireLayer(scene,e,rows,active){
    wet=Math.min(wet,Math.max(a.start,e.start));
  }
  const lamp=new T.PointLight(0xff852f,0,4*s);lamp.position.y=.53;obj.add(lamp);
- const flames=Array.from({length:11},(_,i)=>{
-  const g=new T.SphereGeometry(1,9,7),v=g.attributes.position;
-  for(let j=0;j<v.count;j++){
-   const h=(v.getY(j)+1)*.5,k=1.49-1.24*h;
-   v.setXYZ(j,k*v.getX(j)+.66*h*h,h,k*v.getZ(j));
-  }
-  const m=mesh(obj,g,i===0?'#ffef98':i%2?e.color??palette.fire:'#ffbc32',.88);
-  m.renderOrder=i%2?3:i?4:5;
+ lamp.userData.fireSource=true;
+ const tint=new T.Color(e.color??palette.fire).convertLinearToSRGB();
+ const W=120,H=156,flameMap=field(W,H),pixels=new Uint8ClampedArray(flameMap.image.data.buffer);
+ // Crossed sheets have distinct offsets in the volume. Temperature drives alpha and emission.
+ const flames=Array.from({length:4},(_,i)=>{
+  const m=mesh(obj,new T.PlaneGeometry(1.48,1.64),'#ffffff',.89);
+  m.material.map=flameMap;m.material.side=T.DoubleSide;m.material.forceSinglePass=true;
+  m.position.set(.085*Math.sin(i*2),.74,.085*Math.cos(i*2));
+  m.rotation.y=i*.785;m.renderOrder=3;
   return m;
  });
+ const haze=field(48,48);
+ for(let y=0;y<48;y++)for(let x=0;x<48;x++){
+  const d=Math.hypot(x-23.5,y-23.5)/24;
+  haze.image.data.set([255,255,255,255*Math.max(0,1-d*d)**3],4*(y*48+x));
+ }
+ const smokeColor=new T.Color('#685f59'),steamColor=new T.Color('#f4fbff');
  const motes=Array.from({length:e.count??24},(_,i)=>{
   const smoke=i%3===0;
-  const m=mesh(obj,new T.IcosahedronGeometry(1,1),smoke?'#685f59':'#ffcd50',.8);
+  const m=mesh(obj,smoke?new T.SphereGeometry(1,9,7):new T.IcosahedronGeometry(1,0),smoke?'#685f59':'#ffcd50',.8);
+  if(smoke){
+   const {uv,position}=m.geometry.attributes;
+   for(let k=0;k<uv.count;k++)uv.setXY(k,.5+.5*position.getX(k),uv.getY(k));
+   m.material.map=haze;
+  }
   m.renderOrder=5;return m;
  });
  return {obj,lamp,draw(t){
   obj.visible=active(e,t)&&t<wet+1.55;if(!obj.visible)return;
   const elapsed=t-e.start,after=t-wet;
   const power=wet===e.start?0:1-T.MathUtils.smoothstep(after,0,.28);
-  lamp.intensity=power*s*s*(7+Math.sin(t*17)+.72*Math.sin(t*25));
+  lamp.intensity=power*s*s*(3.8+.62*Math.sin(t*17)+.38*Math.sin(t*25));
+  if(power>0){
+   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const h=j/H,x=i/W*2-1,y=h*4.7-t*3.55;
+    const a=noise(x*3.1+.45*t,y),b=noise(x*6+1.9*a,y*1.65-t*.8);
+    const curl=noise(x*14-2*b,y*3+a*3);
+    const offset=.3*h*Math.sin(5*h-4*t)+(.09+.44*h)*(b-.5);
+    const edge=Math.abs(x+offset);
+    const heat=.81-h-1.04*edge-.8*Math.max(0,Math.abs(x)-.48)+.74*(a-.5)+.4*(b-.5)+.21*(curl-.5);
+    const k=4*(j*W+i),core=T.MathUtils.smoothstep(heat,.08,.68);
+    const alpha=T.MathUtils.smoothstep(heat,-.19,.19);
+    pixels[k]=255*(tint.r+(1-tint.r)*core);
+    pixels[k+1]=255*(tint.g*(.47+.63*alpha)*(1-core)+.99*core);
+    pixels[k+2]=255*(tint.b*.38+.78*core*core);
+    pixels[k+3]=255*ease(Math.min(1,h*13))*Math.min(1,(1-h)*6)*Math.min(1,(1-Math.abs(x))*7)*(.09*Math.max(0,1-edge-h)+alpha*.92);
+   }
+   flameMap.needsUpdate=true;
+  }
   flames.forEach((m,i)=>{
    m.visible=power>0;
-   const a=2.4*i,r=.099*Math.sqrt(i),u=Math.sin(11*t+i*7);
-   m.position.set(r*Math.cos(a),-.035,r*Math.sin(a));
-   m.rotation.set(.12*Math.sin(t*6+i),a,.23*u);
-   m.scale.set(.185,(i%2?.68:.41)+.42*(1-i/11)+.17*u,.19).multiplyScalar(power);
+   m.scale.set((i%2?-1:1)*(.87+.1*Math.sin(i*2+t*4)),(.82+.14*Math.cos(3*i+t*5))*power,1);
+   m.position.y=.82*m.scale.y-.08;
   });
   motes.forEach((m,i)=>{
    const smoke=i%3===0,f=(elapsed*(smoke?.72:1.4)+random(i))%1;
-   const steam=after>=0;
+   const steam=T.MathUtils.smoothstep(after-.39*f,0,.32);
    m.visible=smoke||power>0;
    const a=i*2.4,r=.13+f*.28;
    m.position.set(r*Math.cos(a)+.16*Math.sin(4*f+t),.42+1.65*f,r*Math.sin(a));
-   if(smoke)m.material.color.set(steam?'#f4fbff':'#685f59');
-   m.material.opacity=Math.sin(f*Math.PI)*(smoke?(steam?.42:.17):power)*(1-T.MathUtils.smoothstep(after,.48,1.55));
-   m.scale.setScalar(smoke?.09+f*.26:.017);if(!smoke)m.scale.y*=2.7;
+   if(smoke)m.material.color.copy(smokeColor).lerp(steamColor,steam);
+   m.material.opacity=Math.sin(f*Math.PI)*(smoke?.16+steam*.16:power)*(1-T.MathUtils.smoothstep(after,.48,1.55));
+   m.scale.setScalar(smoke?.14+f*.36:.0065);if(!smoke)m.scale.y*=2.7;
   });
  }};
 }

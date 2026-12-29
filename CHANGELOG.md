@@ -1,3 +1,8 @@
+## Studio 5.3.66 + Director 1.30.0 — 2026-12-29
+
+- Animate displaced water, highlights, broken wake arcs and contact shading. Render moving flame gradients, smaller sparks and soft smoke. Blend smoke into steam after impact.
+- Keep flame illumination active in the direct lighting pass and resolve its world position for CPU rendering. Preserve existing project data and actor motion.
+
 ## Studio 5.3.65 + Director 1.29.0 — 2026-12-29
 
 - Add circular water zones, shallow entry, floating, treading and surface rings before manual poses and grips. Preserve decorative puddles.
