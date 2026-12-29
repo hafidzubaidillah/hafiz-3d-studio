@@ -1,3 +1,20 @@
+## Water and fire • Studio 5.3.65
+
+Add these to effects, using scene-local times for stories. Choose the matching entries for your shot.
+
+```json
+[
+ {"type":"water","position":[0,0,0],"size":3.5,"depth":2.25,"start":0,"end":6},
+ {"type":"fire","position":[5,0,0],"size":1.24,"count":38,"start":0,"end":6},
+ {"type":"splash","position":[5,0,0],"size":0.91,"start":3.62,"end":4.58}
+]
+```
+
+- Water is a circular surface. Position is its center at water level. Size is radius. Depth is required in (0,20]. Keep the approach at water level with a clear opening. Build the bed below the water, leave the surface clear of opaque floors and use a bridge at least 0.2 actor heights in rig units above it. Keep water active for the whole crossing.
+- The shore slopes over the smaller of 70% radius or 1.7 scaled rig units. The deepest overlapping pool wins. Walk paths retain their authored horizontal timing. At depths from 1.12 to 1.72 scaled units the base gait blends into treading water. Manual upper poses and grips have priority. Check hand and prop clearance. Use a fixed orbit baseY when the subject sinks. Two surface rings follow each immersed actor. Time separate splash bursts to the actual entry frame.
+- Fire position is the base. Size scales tongues and light range. Count sets smoke and ember density. The first four visible fires may illuminate nearby surfaces. A splash starting within its own radius of the base in XZ and within 45% of that radius vertically triggers extinction. A water zone covering the base also extinguishes it. The fire fades over 0.28 s and steam clears by 1.55 s after contact. Keep fire active long enough to show this. Rain is decorative. Add an explicit splash at the intended impact time. A new fire entry starts a new flame.
+- Budget 96 units per water zone and 12 plus count per fire (default count 24). These are scripted interactions. There is no fluid transport, flame spread or automatic prop buoyancy.
+
 ## Slow motion or frozen action • Studio 5.3.63
 
 Place this inside one shot in an articulated project or story scene. Times are local seconds from shot start, even when the scene starts later.
@@ -38,4 +55,4 @@ Pilih satu efek per adegan. Gunakan off untuk mematikan efek. Pada mode Otomatis
 - Gunakan hujan dan daun pada adegan luar ruangan. Partikel mengikuti waktu proyek dan memakai ketinggian tanah standar. Efek belum mendeteksi atap, benturan, genangan atau permukaan yang basah.
 - Pengaturan ini berlaku pada jalur render Studio, di luar mode GLB mandiri. Jika pemutaran lambat, gunakan mode Ringan atau matikan Atmosfer.
 
-For built-in projects add an effects array at project level. In hafiz-story-v1 put effects on scenes in local seconds. Example: `"effects":[{"type":"splash","position":[0,0,0.4],"start":1,"end":1.85,"size":1.1,"count":36,"color":"#59cffa"}]`. Required fields: type, position [x,y,z] in world coordinates, start, end. Types: puddle, ripple, splash, rain, steam, dust, sparkle. Optional size .05–20 (default 1), count 1–256 (puddle always one), hex color #RRGGBB. Limit 128 effects and 4096 particles across the timeline. Place a puddle and ripple at floor height. Time splash start to foot contact and set its position manually. Rain falls in a box above its origin. Effects are deterministic with no automatic collision, tracking or fluid simulation. Check face visibility and floor height. See examples/water-548.json.
+For built-in projects add an effects array at project level. In hafiz-story-v1 put effects on scenes in local seconds. Example: `"effects":[{"type":"splash","position":[0,0,0.4],"start":1,"end":1.85,"size":1.1,"count":36,"color":"#59cffa"}]`. Required fields: type, position [x,y,z] in world coordinates, start, end. Types: water, fire, puddle, ripple, splash, rain, steam, dust, sparkle. Optional size .05–20 (default 1), count 1–256 (puddle always one), hex color #RRGGBB. Limit 128 effects and 4096 particles across the timeline. Place a puddle and ripple at floor height. Time splash start to foot contact and set its position manually. Rain falls in a box above its origin. Decorative puddles do not affect footsteps. Check face visibility and floor height. See examples/water-548.json.

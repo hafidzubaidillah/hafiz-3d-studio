@@ -45,6 +45,12 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Air dan api • 5.3.65
+
+- [Kolam hutan](skills/hafiz-3d-director/examples/pond-565.json) memperlihatkan Hafiz turun dari tepian lalu mengapung dan mengayuh. Gunakan `water` dengan kedalaman `depth`. Genangan `puddle` tetap dekoratif.
+- [Api unggun](skills/hafiz-3d-director/examples/fire-565.json) memperlihatkan nyala api, bara dan uap. Hujan hanya efek visual. Letakkan `splash` di pangkal api untuk memadamkannya pada waktu yang diinginkan.
+- Baca [panduan efek](skills/hafiz-3d-director/references/effects.md) untuk mengatur ukuran, kedalaman dan kontak.
+
 ## Tangan saat jalan dan lari • 5.3.64
 
 Gunakan `bodyMode: "upper"` pada klip jalan atau lari grounded. Atur sendi yang perlu bergerak. Lengan yang dibiarkan bebas tetap mengayun. Untuk barang yang mengikuti badan saat berbelok, gunakan `carry.space: "torso"` dan tambahkan `secondGrip` untuk tangan kedua.

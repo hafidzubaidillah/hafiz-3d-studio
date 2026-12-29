@@ -106,12 +106,15 @@ def tracks(rows,d,targets,seen,upper=None):
             require(not any(a<y and x<b for x,y in group),"Overlapping additive track")
             group.append((a,b))
 def particle_count(e):
+    if e["type"]=="water": return 96
+    if e["type"]=="fire": return 12+e.get("count",24)
     return 1 if e["type"]=="puddle" else e.get("count",3 if e["type"]=="ripple" else 32)
 def check_effects(rows):
     require(isinstance(rows,list) and len(rows)<=128,"Invalid effects list")
     for e in rows:
-        require(isinstance(e,dict) and e.get("type") in {"puddle","ripple","splash","rain","steam","dust","sparkle"} and vector(e.get("position")),"Invalid effect")
+        require(isinstance(e,dict) and e.get("type") in {"water","fire","puddle","ripple","splash","rain","steam","dust","sparkle"} and vector(e.get("position")),"Invalid effect")
         require(type(e.get("count",1)) is int and 1<=e.get("count",1)<=256 and number(e.get("size",1)) and .05<=e.get("size",1)<=20,"Invalid effect size/count")
+        if e["type"]=="water": require(number(e.get("depth")) and 0<e["depth"]<=20,"Invalid water depth")
         if "color" in e: require(isinstance(e["color"],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",e["color"]),"Invalid effect color")
     require(sum(map(particle_count,rows))<=4096,"Too many particles")
 def check_sources(s):

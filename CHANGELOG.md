@@ -1,3 +1,8 @@
+## Studio 5.3.65 + Director 1.29.0 — 2026-12-29
+
+- Add circular water zones, shallow entry, floating, treading and surface rings before manual poses and grips. Preserve decorative puddles.
+- Add animated flames, smoke, embers and localized light with seekable extinction on splash or water contact. Include two examples and matching packer validation.
+
 ## Studio 5.3.64 + Director 1.28.0 — 2026-12-29
 
 - Support independent upper-body poses on grounded walks and runs. Add torso-relative props with one or two wrist anchors, rotation and world release. Include two curved walking examples and checks for grip contact, stride preservation and random seeking.
