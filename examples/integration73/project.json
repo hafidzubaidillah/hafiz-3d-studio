@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "aspect": "landscape",
+  "character": "HAFIZ_001",
+  "title": "HAFIZ • Bola di halaman",
+  "duration": 6,
+  "shots": [
+    {
+      "start": 0,
+      "end": 6,
+      "environment": "custom",
+      "position": [
+        -3,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {},
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -1,
+              4.1,
+              9.4
+            ],
+            "target": [
+              0,
+              1.25,
+              0
+            ],
+            "fov": 36
+          },
+          {
+            "time": 6,
+            "eye": [
+              1,
+              4.1,
+              9.4
+            ],
+            "target": [
+              0,
+              1.25,
+              0
+            ],
+            "fov": 36
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "floor",
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "size": [
+        12,
+        0.2,
+        10
+      ],
+      "type": "box",
+      "color": "#bacbaf"
+    },
+    {
+      "id": "bench",
+      "position": [
+        0,
+        0.45,
+        0.25
+      ],
+      "size": [
+        1.7,
+        0.9,
+        1.5
+      ],
+      "type": "box",
+      "color": "#a85e30"
+    },
+    {
+      "id": "ball",
+      "position": [
+        0,
+        3.6,
+        0.25
+      ],
+      "type": "sphere",
+      "size": [
+        0.55,
+        0.55,
+        0.55
+      ],
+      "color": "#e34826",
+      "finish": "plastic"
+    }
+  ],
+  "tracks": [],
+  "cast": [],
+  "wearables": [],
+  "performance": [],
+  "bake": {
+    "physics": {
+      "dynamic": [
+        "ball"
+      ],
+      "fixed": [
+        "floor",
+        "bench"
+      ],
+      "restitution": 0.65
+    },
+    "navigation": {
+      "floor": "floor",
+      "obstacles": [
+        "bench"
+      ],
+      "agents": [
+        {
+          "actor": "hafiz",
+          "from": [
+            -3,
+            0,
+            0
+          ],
+          "to": [
+            3,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "head": [
+      {
+        "text": "nod",
+        "start": 0.4
+      }
+    ],
+    "reaches": [
+      {
+        "target": [
+          0.06,
+          -0.15,
+          0.49
+        ],
+        "start": 2,
+        "end": 4
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.72; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.73; not a renderer."""
 import argparse
+import tempfile
 from urllib.parse import urlsplit
 import json
 import math
@@ -98,6 +99,8 @@ def tracks(rows,d,targets,seen,upper=None):
         if not additive: seen.add((target,prop))
         last=-1
         require(tr.get("keys") and len(tr["keys"])<=1000, "Empty or excessive track keys")
+        if "reachWindow" in tr:
+            require(tr["reachWindow"] is True and not additive and upper and target in upper and target.endswith(("Arm","Elbow")) and prop=="rotation" and len(tr["keys"])==4,"Invalid reach window")
         for k in tr["keys"]:
             t=k.get("time")
             require(number(t) and last<t<=d and t>=0 and vector(k.get("value"),prop=="scale"), "Invalid track key")
@@ -399,7 +402,7 @@ def check_wearables(project):
             require(isinstance(e,dict) and window(e,scene["duration"]),"Invalid panel times")
             span=e["end"]-e["start"]
             cloth_time+=span
-            require(cloth_time<=36+1e-7 and 2.4<=span<=12 and e.get("pin") in ("rail","corners","corner"),"Invalid cloth panel")
+            require(cloth_time<=36+1e-7 and 2.4<=span<=12 and e.get("pin") in ("rail","corners","corner","fourCorners"),"Invalid cloth panel")
             require(vector(e.get("position")) and all(abs(x)<=20 for x in e["position"]) and all(number(e.get(k)) and .2<=e[k]<=4 for k in ("width","height")),"Invalid panel dimensions")
             require(isinstance(e.get("color"),str) and re.fullmatch(r"#[0-9a-fA-F]{6}",e["color"]) and number(e.get("wind",0)) and abs(e.get("wind",0))<=2,"Invalid panel color or wind")
             require(e.get("fabric","cotton") in ("cotton","denim","jacket","scarf","stretch") and not any(k in e for k in ("to","rotation","rotationEnd")),"Invalid panel material")
@@ -462,6 +465,7 @@ def check_wearables(project):
         no_overlap(expanded,lambda r:(r["actor"],r["slot"]))
 
 def validate(p,root):
+    require("bake" not in p,"Compile with node tools/bake.mjs first")
     require(not ("blocking" in p and p.get("format")=="hafiz-story-v1"),"Put blocking in scenes")
     ids=set(); seen=set(); models=[]
     require(p.get("acting","legacy") in {"legacy","expressive"},"Invalid acting mode")
@@ -580,9 +584,20 @@ def check_references(project, rows, strict=False):
                 require(not missing,"Undeclared moving parts: "+", ".join(missing))
     print(f"Research records: {len(rows)} for {len(seen)} IDs. Links and likeness not verified.")
 
-def pack(root,out,references=None,strict=False):
+def pack(root,out,references=None,strict=False,bake=False):
     require(not strict or references is not None,"Provide --references for full coverage")
-    root=root.resolve();p=json.loads((root/"project.json").read_text(encoding="utf-8"));d,models=validate(p,root)
+    root=root.resolve()
+    source=safe_asset(root,"project.json")
+    payload=source.read_bytes()
+    if bake:
+        tool=Path(__file__).resolve().parents[3]/"tools"/"bake.mjs"
+        require(tool.is_file(),"Run --bake from the full Studio repository after npm ci")
+        with tempfile.TemporaryDirectory() as tmp:
+            target=Path(tmp)/"output.json"
+            subprocess.run(["node",str(tool),str(source),str(target)],check=True,timeout=90)
+            payload=target.read_bytes()
+    p=json.loads(payload.decode("utf-8"))
+    d,models=validate(p,root)
     if references is not None:
         require(references.resolve()!=out.resolve(),"Output overlaps research")
         check_references(p,json.loads(references.read_text(encoding="utf-8")),strict)
@@ -609,7 +624,9 @@ def pack(root,out,references=None,strict=False):
     out.parent.mkdir(parents=True,exist_ok=True)
     require(out.resolve() not in [safe_asset(root,n).resolve() for n in files],"Output overlaps source")
     with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z:
-        for n in files: z.write(safe_asset(root,n),n)
+        for n in files:
+            if n=="project.json" and bake: z.writestr(n,payload)
+            else: z.write(safe_asset(root,n),n)
     if out.stat().st_size>100*MIB: out.unlink();raise ValueError("Compressed ZIP size exceeded")
     with zipfile.ZipFile(out) as z: require(z.testzip() is None and "project.json" in z.namelist(),"ZIP verification failed")
     print(f"Preflight OK: {out} ({d:g}s); renderer preview/export not tested")
@@ -617,6 +634,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("project",type=Path);parser.add_argument("output",type=Path)
     parser.add_argument("--references",type=Path,help="Check separate web research JSON against project IDs")
     parser.add_argument("--require-references",action="store_true",help="Require coverage of named top-level props and validate declared moving parts")
+    parser.add_argument("--bake",action="store_true",help="Compile project.bake using the Studio repository tools")
     a=parser.parse_args()
-    try: pack(a.project,a.output,a.references,a.require_references)
+    try: pack(a.project,a.output,a.references,a.require_references,a.bake)
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")

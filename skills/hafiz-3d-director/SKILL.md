@@ -3,7 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.36.0
+# HAFIZ 3D Director — v1.37.0
+
+For rigid physics, obstacle routing, arm IK or motion cues, read references/integration.md. Start from examples/integration-573.json when using Director alone. With the full repository and installed npm dependencies, compile the bake field through pack_project.py --bake. Never deliver an uncompiled bake project to Studio.
 
 For a two-hand outer garment removal, release, curtain or falling towel, read references/fabric.md. Use examples/fabric-572.json or examples/panels-572.json. Keep the performer stationary and reserve both hands for cloth. For rigid items use regular attachments.
 

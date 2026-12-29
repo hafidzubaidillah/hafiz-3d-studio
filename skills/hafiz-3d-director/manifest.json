@@ -1,6 +1,6 @@
 {
-  "version": "1.36.0",
-  "studio": "5.3.72",
+  "version": "1.37.0",
+  "studio": "5.3.73",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -520,6 +520,27 @@
       "examples": [
         "examples/fabric-572.json",
         "examples/panels-572.json"
+      ]
+    },
+    "integration": {
+      "file": "references/integration.md",
+      "keywords": [
+        "physics",
+        "fisika",
+        "rapier",
+        "recast",
+        "navigasi",
+        "bvh",
+        "ik",
+        "pantulan bola",
+        "kerumunan",
+        "meshoptimizer",
+        "fxaa",
+        "furnitur"
+      ],
+      "needs": [],
+      "examples": [
+        "examples/integration-573.json"
       ]
     }
   },

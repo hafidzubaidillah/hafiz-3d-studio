@@ -1,3 +1,8 @@
+## Studio 5.3.73 + Director 1.37.0 — 2026-12-30
+
+- Compile optional v1 rigid physics, navigation and motion cues to tracks with the repository packer. Blend reach tracks only within their authored windows.
+- Add optional FXAA and vignette, four-corner cloth anchoring, approximate fold separation and a reusable furniture GLB example.
+
 ## Studio 5.3.72 + Director 1.36.0 — 2026-12-30
 
 - Add optional two-arm cloth gestures, garment deformation and recovery, release, friction, floor and authored box contacts in a fixed-step simulation. Support pinned cloth panels with wind.

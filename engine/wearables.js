@@ -1,4 +1,4 @@
-import {checkFabric,createFabric,createPanel} from './fabric.js?v=5.3.72';
+import {checkFabric,createFabric,createPanel} from './fabric.js?v=5.3.73';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const vector=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<=1000);

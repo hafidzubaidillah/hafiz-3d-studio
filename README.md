@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Integrasi pustaka • 5.3.73
+
+Buka [petunjuk produksi](skills/hafiz-3d-director/references/integration.md) dan [daftar dependensi serta aset](docs/integration-573.md). Packer di repositori lengkap dapat menghitung fisika, navigasi, isyarat kepala dan gerakan tangan sebelum ZIP dibuka di Studio. Gunakan [contoh siap render](skills/hafiz-3d-director/examples/integration-573.json) jika memakai Director saja. Pilihan FXAA + Vignette tersedia di Studio untuk WebGL2.
+
 ## Kain dan kontak tangan • 5.3.72
 
 Buka [panduan kain](skills/hafiz-3d-director/references/fabric.md), [contoh jaket](skills/hafiz-3d-director/examples/fabric-572.json) dan [tirai serta handuk](skills/hafiz-3d-director/examples/panels-572.json). Mode cloth mengatur kedua lengan, deformasi dan pelepasan pakaian luar pada aktor diam. Panel kain mendukung angin dan penjepit. Benturan furnitur memerlukan kotak yang diatur di proyek.
