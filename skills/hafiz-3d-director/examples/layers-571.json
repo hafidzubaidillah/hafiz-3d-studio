@@ -1,0 +1,449 @@
+{
+  "version": 1,
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "aspect": "landscape",
+  "character": "HAFIZ_001",
+  "title": "HAFIZ • Busana olahraga",
+  "duration": 8,
+  "shots": [
+    {
+      "start": 0,
+      "end": 2,
+      "environment": "custom",
+      "position": [
+        1.13,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {
+        "mama": {
+          "position": [
+            -1.04,
+            0,
+            0
+          ],
+          "yaw": 0.1248,
+          "motion": "idle"
+        },
+        "papa": {
+          "position": [
+            1.04,
+            0,
+            0
+          ],
+          "yaw": -0.1248,
+          "motion": "idle"
+        }
+      },
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -0.55,
+              1.91,
+              6.72
+            ],
+            "target": [
+              0,
+              1.67,
+              0
+            ],
+            "fov": 35
+          },
+          {
+            "time": 2,
+            "eye": [
+              0.55,
+              1.91,
+              6.72
+            ],
+            "target": [
+              0,
+              1.67,
+              0
+            ],
+            "fov": 35
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      },
+      "hideCharacter": true
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "environment": "custom",
+      "position": [
+        1.13,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {
+        "mama": {
+          "position": [
+            -1.04,
+            0,
+            0
+          ],
+          "yaw": 0.1248,
+          "motion": "idle"
+        },
+        "papa": {
+          "position": [
+            1.04,
+            0,
+            0
+          ],
+          "yaw": -0.1248,
+          "motion": "idle"
+        }
+      },
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -0.65,
+              1.91,
+              6.72
+            ],
+            "target": [
+              -0.1,
+              1.67,
+              0
+            ],
+            "fov": 35
+          },
+          {
+            "time": 2,
+            "eye": [
+              0.45000000000000007,
+              1.91,
+              6.72
+            ],
+            "target": [
+              -0.1,
+              1.67,
+              0
+            ],
+            "fov": 35
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      },
+      "hideCharacter": true
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "environment": "custom",
+      "position": [
+        1.13,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {
+        "ratna": {
+          "position": [
+            -1.04,
+            0,
+            0
+          ],
+          "yaw": 0.23920000000000002,
+          "motion": "idle"
+        },
+        "sari": {
+          "position": [
+            1.04,
+            0,
+            0
+          ],
+          "yaw": -0.23920000000000002,
+          "motion": "idle"
+        }
+      },
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -0.65,
+              1.91,
+              6.72
+            ],
+            "target": [
+              -0.1,
+              1.67,
+              0
+            ],
+            "fov": 35
+          },
+          {
+            "time": 2,
+            "eye": [
+              0.45000000000000007,
+              1.91,
+              6.72
+            ],
+            "target": [
+              -0.1,
+              1.67,
+              0
+            ],
+            "fov": 35
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      },
+      "hideCharacter": true
+    },
+    {
+      "start": 6,
+      "end": 8,
+      "environment": "custom",
+      "position": [
+        1.13,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {
+        "mama": {
+          "position": [
+            -1.04,
+            0,
+            0
+          ],
+          "yaw": 0.1248,
+          "motion": "idle"
+        },
+        "papa": {
+          "position": [
+            1.04,
+            0,
+            0
+          ],
+          "yaw": -0.1248,
+          "motion": "idle"
+        }
+      },
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -0.55,
+              1.91,
+              6.72
+            ],
+            "target": [
+              0,
+              1.67,
+              0
+            ],
+            "fov": 35
+          },
+          {
+            "time": 2,
+            "eye": [
+              0.55,
+              1.91,
+              6.72
+            ],
+            "target": [
+              0,
+              1.67,
+              0
+            ],
+            "fov": 35
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      },
+      "hideCharacter": true
+    }
+  ],
+  "objects": [
+    {
+      "type": "group",
+      "id": "studio",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "children": [
+        {
+          "type": "box",
+          "position": [
+            3,
+            -0.1,
+            0
+          ],
+          "size": [
+            40,
+            0.2,
+            36
+          ],
+          "color": "#d3dce7",
+          "edgeRadius": 0,
+          "surface": "plain"
+        },
+        {
+          "type": "box",
+          "position": [
+            3,
+            5,
+            -12
+          ],
+          "size": [
+            40,
+            10,
+            0.1
+          ],
+          "color": "#e9e4dc",
+          "edgeRadius": 0,
+          "surface": "plain"
+        }
+      ]
+    }
+  ],
+  "tracks": [],
+  "cast": [
+    {
+      "id": "mama",
+      "identity": "MAMA_002"
+    },
+    {
+      "id": "papa",
+      "identity": "PAPA_003"
+    },
+    {
+      "id": "ratna",
+      "identity": "BU_RATNA_008"
+    },
+    {
+      "id": "sari",
+      "identity": "BU_SARI_010"
+    }
+  ],
+  "wearables": [
+    {
+      "actor": "mama",
+      "slot": "all",
+      "at": "stored",
+      "start": 2,
+      "end": 6
+    },
+    {
+      "actor": "papa",
+      "slot": "all",
+      "at": "stored",
+      "start": 2,
+      "end": 6
+    },
+    {
+      "actor": "ratna",
+      "slot": "all",
+      "at": "stored",
+      "start": 2,
+      "end": 6
+    },
+    {
+      "actor": "sari",
+      "slot": "all",
+      "at": "stored",
+      "start": 2,
+      "end": 6
+    }
+  ]
+}

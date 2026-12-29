@@ -58,5 +58,39 @@ test('local story intervals and offline validation agree',()=>{
   const valid=pack();assert.equal(valid.status,0,valid.stdout+valid.stderr);
   p.scenes[0].wearables.push(event('hijab','mama'));assert.notEqual(pack().status,0);
   p.scenes[0].wearables=[event('baseVest')];assert.notEqual(pack().status,0);
+  p.scenes[0].wearables=[event('all','mama')];assert.equal(pack().status,0);
+  p.scenes[0].wearables.push(event('leftSock','mama'));assert.notEqual(pack().status,0);
  }finally{rmSync(dir,{recursive:true,force:true})}
+});
+test('all stores each registered slot, restores wardrobe, preserves closed base outfits',()=>{
+ const adults=new Set(['MAMA_002','BU_RATNA_008','BU_SARI_010']);
+ for(const c of [null,...registry.slice(1),castProfile({id:'extra',npc:{cut:'hijab',glasses:true}})]){
+  const a=hafizChibi('default',c,null,['all']);
+  const actors=new Map([['test',a]]),all=event('all','test');
+  const plan=compileWearables([all],actors,3);
+  const vest=a.root.getObjectByName('baseVest');
+  assert.equal(!!a.root.getObjectByName('waist'),adults.has(c?.id));
+  assert.equal(!!a.root.getObjectByName('highWaist'),adults.has(c?.id));
+  for(const t of [0,1.5,2,1,0]){
+   const stored=t>=1&&t<2;
+   plan.apply(t);
+   assert.equal(vest.visible,stored);
+   for(const [name,slot] of a.wearables){
+    for(const node of slot.parts)assert.equal(node.visible,!stored&&!name.endsWith('Sock'),name);
+    for(const node of slot.base)assert.equal(node.visible,stored,name);
+   }
+  }
+  assert.throws(()=>compileWearables([all,event('leftSock','test')],actors,3));
+  assert.throws(()=>compileWearables([{...all,at:'rightHand'}],actors,3));
+ }
+});
+test('socks are independent and remain concealed inside shoes',()=>{
+ const a=hafizChibi('default',null,null,['leftSock','leftShoe']);
+ const plan=compileWearables([{...event('leftShoe'),start:0}, {...event('leftSock'),end:3}],new Map([['hafiz',a]]),3);
+ const sock=a.wearables.get('leftSock');
+ for(const [t,covered,bare] of [[.5,true,false],[1.5,false,true],[2.5,false,false],[0,true,false]]){
+  plan.apply(t);
+  assert.equal(sock.parts[0].visible,covered);assert.equal(sock.base[0].visible,bare);
+  assert.ok(a.wearables.get('rightShoe').parts.every(x=>x.visible));
+ }
 });

@@ -29,7 +29,7 @@ Use the existing HAFIZ_001 actor, registered identities for recurring family and
 
 ## Lapisan karakter dan aksesori
 
-Studio 5.3.70 membaca `wearables` pada proyek versi 1 atau di setiap scene cerita. Waktu lokal dalam detik, mulai inklusif, akhir eksklusif. Di luar interval benda dikenakan. Maksimal 300 interval per proyek. Satu slot per karakter tidak boleh punya interval tumpang tindih. Kelas otomatis dan proyek GLB terpisah belum mendukungnya.
+Studio 5.3.71 membaca `wearables` pada proyek versi 1 atau di setiap scene cerita. Waktu lokal dalam detik, mulai inklusif, akhir eksklusif. Di luar interval benda dikenakan. Maksimal 300 interval per proyek. Satu slot per karakter tidak boleh punya interval tumpang tindih. Kelas otomatis dan proyek GLB terpisah belum mendukungnya.
 
 ```json
 "wearables": [
@@ -39,9 +39,19 @@ Studio 5.3.70 membaca `wearables` pada proyek versi 1 atau di setiap scene cerit
 ]
 ```
 
-- Semua karakter termasuk NPC memiliki top, bottom, leftShoe dan rightShoe. Kaus dasar, celana pendek dan pelapis kaki muncul otomatis. Tidak ada slot untuk melepas lapisan dasar.
+- Semua karakter termasuk NPC memiliki top, bottom, leftShoe, rightShoe, leftSock dan rightSock. Kaus dasar dan celana pendek tetap menutup tubuh. Kaus kaki terlihat saat sepatu dilepas, kecuali jika kaus kaki juga dilepas. Tidak ada slot untuk melepas lapisan dasar.
 - Hafiz memiliki watch. Mama, Bu Ratna serta NPC cut hijab memiliki hijab dan brooch. Rambut hitam muncul saat hijab dilepas. Bros mengikuti hijab kecuali diarahkan sendiri.
 - Papa, Raka dan NPC berkacamata memiliki glasses. Naufal memiliki headphones. Pak Bayu memiliki cap. Hana memiliki leftBow dan rightBow. Bimo atau NPC spike memiliki headband. Nisa atau NPC bob memiliki hairpin. Bu Sari atau NPC bun memiliki hairTie.
 - Tie memakai nama tie untuk school atau blazer. Apron memakai apron untuk Bu Sari default atau wardrobe apron. Hana dan Nisa default memiliki bowTie. Aksesori seragam mengikuti visibilitas top saat dikenakan.
 - stored berarti disimpan di luar layar. world memerlukan position XYZ dunia. leftHand dan rightHand memakai offset lokal position opsional. Titik acuan berada di tengah alas model lepas. rotation dalam radian XYZ. Gunakan to dan rotationEnd untuk interpolasi halus dalam satu interval. Jangan beri parameter transformasi pada stored.
 - Perubahan status berlangsung tepat pada batas interval. Sesuaikan posisi tangan dengan pose dan periksa kontak dari dua sudut atau gunakan potongan kamera. Tidak ada simulasi lipatan kain, gravitasi, perpindahan antaraktor atau gerakan tangan otomatis. Jangan membuat benda duplikat atau menggunakan tangan yang sedang memegang properti lain.
+
+### Seluruh kostum sekaligus
+
+Gunakan contoh [empat karakter dewasa](../examples/layers-571.json) untuk melihat hasil sebelum dan sesudah potongan kamera.
+
+```json
+{"actor":"mama","slot":"all","at":"stored","start":2,"end":6}
+```
+
+Masukkan baris itu dalam daftar wearables. Seluruh slot terdaftar disimpan di luar layar, termasuk kedua kaus kaki. Jangan tambahkan interval slot lain yang bertumpuk untuk aktor itu. Untuk memperlihatkan letak benda satu per satu, ganti all dengan baris terpisah. Profil olahraga khusus Mama, Bu Ratna dan Bu Sari memakai atasan olahraga pendek dan celana berpinggang tinggi. Pemeran lain dan NPC memakai kaus panjang hingga pinggang. Kostum dasar mengikuti identitas dan tidak dapat dilepas. Mode ini hanya berlaku pada komponen yang terdaftar di model. Atur objek proyek tambahan melalui attachments dan tracks.

@@ -3,9 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.34.0
+# HAFIZ 3D Director — v1.35.0
 
-For character layers and removable accessories, read references/characters.md and examples/layers-570.json. Use wearables only for supported slots. Keep the base outfit permanent. Plan cuts or explicit hand and placement cues for each transfer.
+For character layers and removable accessories, read references/characters.md and examples/layers-570.json. For a full wardrobe change use slot all with at stored as in examples/layers-571.json. For individual items use supported slots only. Keep the base outfit permanent. Plan cuts or explicit hand and placement cues for each transfer.
 
 For every location, plan believable activity without clutter. Read references/living-environment.md. Use examples/morning-568.json for a village, shop and school. Place people deliberately, keep hands and faces clear, and keep the same setting across cuts.
 

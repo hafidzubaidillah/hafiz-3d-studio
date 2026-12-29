@@ -36,7 +36,9 @@ export function hafizChibi(outfit='default',c=null,w=null,requested=[]){
   if(!wearables.has(slot))wearables.set(slot,{parts:[],base:[]});
   wearables.get(slot)[base?'base':'parts'].push(...nodes);
  }
- const wants=slot=>requested.includes(slot);
+ const wants=slot=>requested.includes('all')||requested.includes(slot);
+ // Costume pattern belongs to these adult identities only. NPCs keep the full vest.
+ const sportCut=['MAMA_002','BU_RATNA_008','BU_SARI_010'].includes(c?.id);
  function bone(parent,name,x=0,y=0,z=0){
   const b=new T.Bone();b.name=name;b.position.set(x,y,z);parent.add(b);bones.push(b);return b;
  }
@@ -78,6 +80,13 @@ export function hafizChibi(outfit='default',c=null,w=null,requested=[]){
   }
   g.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4));
   g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+  if(sportCut&&name==='baseVest'){
+   for(let i=0;i<pos.count;i++){
+    const y=pos.getY(i),z=pos.getZ(i);
+    if(z>0)pos.setZ(i,z*(1+.12*Math.exp(-(((y-1.39)/.115)**2))));
+   }
+   g.computeVertexNormals();
+  }
   g.scale(1,1,depth);
   const shell=new T.SkinnedMesh(g,palette.get(col));
   shell.name=name;shell.castShadow=shell.receiveShadow=true;
@@ -136,12 +145,22 @@ export function hafizChibi(outfit='default',c=null,w=null,requested=[]){
  }
  });
  oval(body,skin,0,1.65,0,.18,.2,.17);
- const baseTop='#e0e9ed',baseShorts='#304561';
+ const baseTop=sportCut?({'MAMA_002':'#267775','BU_RATNA_008':'#894b74','BU_SARI_010':'#375a94'})[c.id]:'#e0e9ed',baseShorts='#304561';
  if(wants('top')){
   palette.set(baseTop,new T.MeshStandardMaterial({color:baseTop,roughness:.87}));
-  capture('top',[root],()=>garment(body,hips,baseTop,[[.88,0],[.89,.386],[.95,.408],[1.13,.386],[1.44,.37],[1.55,.34],[1.62,.17],[1.62,0]],.8,1.01,.16,'baseVest'),true);
+  if(sportCut)capture('top',[root,body],()=>{
+   // Only the short waist section uses skin material. The upper shell is closed clothing.
+   garment(body,hips,skin,[[.93,0],[.96,.306],[1.05,.335],[1.14,.327],[1.24,.345],[1.25,0]],.78,1.01,.16,'waist');
+   garment(body,hips,baseTop,[[1.15,0],[1.155,.349],[1.19,.354],[1.34,.38],[1.435,.385],[1.51,.353],[1.58,.294],[1.635,.156],[1.64,0]],.81,1.01,.16,'baseVest');
+   form(body,cream,[[1.164,.352],[1.177,.355],[1.184,.354]],.818);
+   for(const side of [-1,1])line(body,cream,[[side*.285,1.551,.119],[side*.256,1.464,.244],[side*.278,1.362,.232]],.012);
+  },true);
+  else capture('top',[root],()=>garment(body,hips,baseTop,[[.88,0],[.89,.386],[.95,.408],[1.13,.386],[1.44,.37],[1.55,.34],[1.62,.17],[1.62,0]],.8,1.01,.16,'baseVest'),true);
  }
  if(wants('bottom'))palette.set(baseShorts,new T.MeshStandardMaterial({color:baseShorts,roughness:.87}));
+ if(sportCut&&wants('bottom'))capture('bottom',[root],()=>{
+  garment(body,hips,baseShorts,[[.84,0],[.86,.376],[.93,.398],[1.018,.373],[1.055,.357],[1.059,0]],.818,1.01,.16,'highWaist');
+ },true);
  const eyes=[],brows=[],pupils=[],feet=[];
  for(const s of [-1,1]){
   const k=s<0?'left':'right',arm=bone(body,k+'Arm',s*.424,1.489,0),elbow=bone(arm,k+'Elbow',0,-.308,0),hand=bone(elbow,k+'Hand',0,-.31,0);
@@ -183,7 +202,16 @@ export function hafizChibi(outfit='default',c=null,w=null,requested=[]){
    garment(leg,knee,baseShorts,[[-.46,0],[-.44,.167],[-.389,.18],[-.158,.19],[.047,.19],[.08,0]],1.23,-.403,.16,k+'BaseShorts');
    oval(knee,skin,0,-.213,0,.119,.244,.129);
   },true);
-  if(wants(k+'Shoe'))capture(k+'Shoe',[foot],()=>{
+  if(wants(k+'Sock')){
+   capture(k+'Sock',[foot],()=>{
+    oval(foot,cream,0,-.052,.051,.145,.093,.238);
+    oval(foot,cream,0,.012,0,.134,.118,.144);
+   });
+   capture(k+'Sock',[foot],()=>{
+    oval(foot,skin,0,-.056,.049,.142,.089,.23);
+    oval(foot,skin,0,.012,0,.119,.108,.128);
+   },true);
+  }else if(wants(k+'Shoe'))capture(k+'Shoe',[foot],()=>{
    oval(foot,'#e5eaf1',0,-.052,.051,.145,.093,.238);
    oval(foot,'#e5eaf1',0,.012,0,.134,.118,.144);
   },true);
@@ -497,6 +525,7 @@ export function hafizChibi(outfit='default',c=null,w=null,requested=[]){
   }
  }
  for(const {base} of wearables.values())for(const node of base)node.visible=false;
+ for(const side of ['left','right'])for(const n of wearables.get(side+'Sock')?.parts??[])n.visible=false;
  return {wearables,root,joints,face,pose,speak,gaze,emote,accent,secondary,skeleton,follow};
 }
 

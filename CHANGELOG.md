@@ -1,3 +1,8 @@
+## Studio 5.3.71 + Director 1.35.0 — 2026-12-30
+
+- Add identity-specific athletic base outfits for Mama, Bu Ratna and Bu Sari, with full-length tops for other identities and NPCs.
+- Store every registered wearable with one interval, manage left and right socks separately, and reject conflicting intervals in the player and ZIP packer.
+
 ## Studio 5.3.70 + Director 1.34.0 — 2026-12-30
 
 - Add optional timed wearable slots for the built-in cast and NPCs, including separate shoes, hair under hijabs, protected base garments and hand or world placement.

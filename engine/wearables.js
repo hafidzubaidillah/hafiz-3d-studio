@@ -25,7 +25,13 @@ function detached(actor,parts){
 export function compileWearables(rows=[],actors,duration){
  if(!Array.isArray(rows)||rows.length>300)throw Error('Invalid wearables');
  const root=new T.Group(),slots=new Map();
- for(const r of rows){
+ const expanded=rows.flatMap(r=>{
+  if(r?.slot!=='all')return [r];
+  const actor=actors.get(r.actor);
+  if(!actor||r.at!=='stored')throw Error('Use stored for all wearable slots');
+  return [...actor.wearables.keys()].map(slot=>({...r,slot}));
+ });
+ for(const r of expanded){
   const actor=actors.get(r?.actor),slot=actor?.wearables.get(r?.slot);
   if(!slot||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<=r.start||r.end>duration+1e-7||
     !['stored','world','leftHand','rightHand'].includes(r.at)||
@@ -59,8 +65,9 @@ export function compileWearables(rows=[],actors,duration){
    const {actor,slot,name,proxy,pin}=state,e=active(state,t);
    const parent=name==='brooch'?'hijab':['tie','bowTie','apron'].includes(name)?'top':null;
    const covered=parent&&active(slots.get(actor.wearables.get(parent)),t);
-   for(const o of slot.parts)o.visible=!e&&!covered;
-   for(const o of slot.base)o.visible=!!e;
+   const exposed=!name.endsWith('Sock')||!!active(slots.get(actor.wearables.get(name.replace('Sock','Shoe'))),t);
+   for(const o of slot.parts)o.visible=exposed&&!e&&!covered;
+   for(const o of slot.base)o.visible=exposed&&!!e;
    if(proxy)proxy.visible=false;
    if(pin)pin.visible=false;
    if(name==='hijab'&&!slots.has(actor.wearables.get('brooch')))

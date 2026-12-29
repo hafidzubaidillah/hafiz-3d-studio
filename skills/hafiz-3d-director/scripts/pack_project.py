@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.70; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.71; not a renderer."""
 import argparse
 from urllib.parse import urlsplit
 import json
@@ -393,6 +393,7 @@ def check_wearables(project):
         require(isinstance(rows,list),"Invalid wearables")
         count+=len(rows)
         require(count<=300,"Too many wearables")
+        expanded=[]
         for row in rows:
             require(isinstance(row,dict) and window(row,scene["duration"]),"Invalid wearable interval")
             actor=row.get("actor")
@@ -400,7 +401,7 @@ def check_wearables(project):
             c=aliases[actor]
             ident=c.get("identity")
             npc=c.get("npc",{})
-            slots={"top","bottom","leftShoe","rightShoe"}
+            slots={"top","bottom","leftShoe","rightShoe","leftSock","rightSock"}
             if actor=="hafiz": slots.add("watch")
             if npc.get("cut")=="hijab" or ident in ("MAMA_002","BU_RATNA_008"): slots.update(("hijab","brooch"))
             if npc.get("glasses") or ident in ("PAPA_003","RAKA_006"): slots.add("glasses")
@@ -415,13 +416,18 @@ def check_wearables(project):
             if style=="apron" or default and ident=="BU_SARI_010": slots.add("apron")
             if style=="blazer" or c.get("outfit")=="school": slots.add("tie")
             if default and ident in ("NISA_011","HANA_004"): slots.add("bowTie")
-            require(isinstance(row.get("slot"),str) and row["slot"] in slots,"Unavailable wearable slot")
+            if row.get("slot")=="all":
+                require(row.get("at")=="stored","Use stored for all wearable slots")
+                expanded.extend(dict(row,slot=key) for key in slots)
+            else:
+                require(isinstance(row.get("slot"),str) and row["slot"] in slots,"Unavailable wearable slot")
+                expanded.append(row)
             fields=("position","rotation","to","rotationEnd")
             at=row.get("at")
             require(at in ("stored","world","leftHand","rightHand") and
                     (at!="world" or "position" in row) and
                     all(k not in row or at!="stored" and vector(row[k]) for k in fields),"Invalid wearable placement")
-        no_overlap(rows,lambda r:(r["actor"],r["slot"]))
+        no_overlap(expanded,lambda r:(r["actor"],r["slot"]))
 
 def validate(p,root):
     require(not ("blocking" in p and p.get("format")=="hafiz-story-v1"),"Put blocking in scenes")
