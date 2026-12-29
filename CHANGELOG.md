@@ -1,3 +1,8 @@
+## Studio 5.3.63 + Director 1.27.0 — 2026-12-29
+
+- Add a seekable world clock for slow motion and freezing inside shots. Retain original shot duration, camera timing, captions and audio.
+- Allow jump arcs with manual airborne poses and a fixed vertical orbit reference. Improve CPU contact shadows and render only the front surface of splash droplets.
+
 ## Studio 5.3.62 + Director 1.26.0 — 2026-12-29
 
 - Add opt-in stationary full-body poses with a hip pivot, shoulder offsets, virtual neck, bilateral or single-foot planting, and manual legs. Preserve older upper-body clips. Include two examples and motion checks.

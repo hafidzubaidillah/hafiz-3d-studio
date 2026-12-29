@@ -25,7 +25,7 @@ export function createEffects(scene,p){
   const kind=e.type,n=count(e),flat=kind==='ripple'||kind==='puddle';
   const geometry=kind==='ripple'?new T.RingGeometry(.965,1,64):flat?new T.CircleGeometry(1,64):new T.SphereGeometry(1,8,6);
   const Surface=kind==='splash'?T.MeshStandardMaterial:T.MeshBasicMaterial;
-  const material=new Surface({color:e.color??palette[kind],transparent:true,depthWrite:false,side:T.DoubleSide,opacity:({puddle:.56,steam:.19,dust:.27,rain:.63})[kind]??.9});
+  const material=new Surface({color:e.color??palette[kind],transparent:true,depthWrite:false,side:kind==='splash'?T.FrontSide:T.DoubleSide,opacity:({splash:.69,puddle:.56,steam:.19,dust:.27,rain:.63})[kind]??.9});
   const obj=new T.InstancedMesh(geometry,material,n);obj.frustumCulled=false;obj.visible=false;
   obj.position.fromArray(e.position);obj.renderOrder=kind==='puddle'?1:2;scene.add(obj);
   const seeds=Array.from({length:n},(_,i)=>[1,2,3,4].map(k=>random(index*1024+i*4+k)));

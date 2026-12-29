@@ -201,6 +201,18 @@ export class CpuRenderer{
    const shine=u*a[7]+v*b[7]+s*c[7];
    const gain=u*a[6]+v*b[6]+s*c[6];
    let red=color.r*gain,green=color.g*(u*a[8]+v*b[8]+s*c[8]),blue=color.b*(u*a[9]+v*b[9]+s*c[9]),alpha=m.opacity;
+   // CPU equivalent of the instanced sole-contact shader. Instance red
+   // contains linear contact strength, not an opaque grayscale surface.
+   if(m.userData?.soleContact){
+    const f=u*ia,g=v*ib,k=s*ic,total=f+g+k;
+    const px=2*(a[4]*f+b[4]*g+c[4]*k)/total-1;
+    const py=2*(a[5]*f+b[5]*g+c[5]*k)/total-1;
+    const d=px*px+py*py;
+    if(d>=1)continue;
+    const strength=color.r<=.04045?color.r/12.92:((color.r+.055)/1.055)**2.4;
+    alpha=strength*(.33*Math.exp(-5*d)+.18*Math.exp(-14*d))*(1-T.MathUtils.smoothstep(d,.5,1));
+    red=.028;green=.016;blue=.024;
+   }
    if(tex){
     const f=u*ia,g=v*ib,k=s*ic,d=f+g+k;
     const tx=uvCoord((a[4]*f+b[4]*g+c[4]*k)/d,m.map.wrapS),ty=uvCoord((a[5]*f+b[5]*g+c[5]*k)/d,m.map.wrapT);

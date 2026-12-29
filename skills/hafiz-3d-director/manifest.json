@@ -1,6 +1,6 @@
 {
-  "version": "1.26.0",
-  "studio": "5.3.62",
+  "version": "1.27.0",
+  "studio": "5.3.63",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -79,7 +79,11 @@
         "backward",
         "menyamping",
         "sidestep",
-        "samping"
+        "samping",
+        "lompat",
+        "melompat",
+        "jump",
+        "melayang"
       ],
       "needs": [],
       "examples": [
@@ -90,7 +94,8 @@
         "examples/pivot.json",
         "examples/stride.json",
         "examples/transition.json",
-        "examples/follow-559.json"
+        "examples/follow-559.json",
+        "examples/slow-563.json"
       ]
     },
     "camera": {
@@ -120,7 +125,9 @@
         "arrive",
         "trailRise",
         "tinggi",
-        "jalan di depan"
+        "jalan di depan",
+        "bullet time",
+        "baseY"
       ],
       "needs": [],
       "examples": [
@@ -128,7 +135,8 @@
         "examples/camera-553.json",
         "examples/pov-550.json",
         "examples/camera-552.json",
-        "examples/follow-559.json"
+        "examples/follow-559.json",
+        "examples/slow-563.json"
       ]
     },
     "acting": {
@@ -267,11 +275,19 @@
         "effects",
         "water",
         "percikan",
-        "daun jatuh"
+        "daun jatuh",
+        "gerak lambat",
+        "slow motion",
+        "slowMotion",
+        "slowmo",
+        "melambat",
+        "freeze",
+        "waktu berhenti"
       ],
       "needs": [],
       "examples": [
-        "examples/water-548.json"
+        "examples/water-548.json",
+        "examples/slow-563.json"
       ]
     },
     "audio": {

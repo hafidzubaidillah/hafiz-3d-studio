@@ -1,3 +1,7 @@
+## Airborne poses • Studio 5.3.63
+
+See examples/slow-563.json. Add `"jump":{"takeoff":1.25,"land":2.29,"height":1.07}` to an idle performance with bodyMode manual and poseKeys. Times are local to this clip on the world clock. Use 0 ≤ takeoff < land ≤ clip duration and height above 0 and at most 5 scene units. Omit supportFoot. The root rises along a parabola and returns to its starting height. Author the anticipation, arm swing, bent knees, landing and recovery with poseKeys. Keep soles level at takeoff and landing. No automatic landing collision is implied. The shot can run at regular speed or use slowMotion from references/effects.md.
+
 ## Sidestep • Studio 5.3.60
 
 Use a lateral step to make room, dodge or move along a counter while keeping the torso facing the same way. See examples/trail-560.json. Set `"sidestep":"right"` or `"sidestep":"left"` on a straight grounded walk. With yaw zero right travels towards +X. Specify position and to in travel order and leave yaw implicit. Adjacent paths must preserve body heading. The engine leads with one foot then closes with the other. Allow at least 0.45 seconds per step pair (ceil of distance divided by 0.42). Prefer 0.65–0.85 seconds. Avoid combining with gesture, backward, curve or contact avoid. Check the clear path with contact check.

@@ -1,3 +1,7 @@
+## Orbit during a jump • Studio 5.3.63
+
+Set `"baseY":0` in orbit to measure height and aim from the floor while the character rises. Omit it to follow root height as before. In shots with slowMotion, orbit, rig and POV timing continues in output seconds. See examples/slow-563.json.
+
 ## Show the road • Studio 5.3.60
 
 Prefer this rear shot for a walking approach in portrait. See examples/trail-560.json.

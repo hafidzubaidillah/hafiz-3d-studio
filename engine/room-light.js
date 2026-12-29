@@ -39,6 +39,7 @@ export function contactLayer(scene){
    void main(){float d=dot(v,v);
     gl_FragColor=vec4(.028,.016,.024,strength*(.33*exp(-5.*d)+.18*exp(-14.*d))*(1.-smoothstep(.5,1.,d)));}`
  }),62);
+ mesh.material.userData.soleContact=true;
  mesh.name='Sole contacts';mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh);
  const pose=new T.Object3D(),point=new T.Vector3(),forward=new T.Vector3(),color=new T.Color();
  mesh.setColorAt(0,color);

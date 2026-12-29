@@ -1,15 +1,15 @@
 import {outputPlan,selectEncoder,frameSource,exportDetails} from './engine/export-quality.js?v=5.3.58';
 import {sourceLighting,validateSources} from './engine/source-light.js?v=5.3.56';
-import {chooseRenderer} from './engine/cpu-renderer.js?v=5.3.57';
+import {chooseRenderer} from './engine/cpu-renderer.js?v=5.3.63';
 import {audioSelection,outputDuration,pictureTime,planarBlock} from './engine/audio-timeline.js?v=5.3.51.1';
-import {createEffects,validateEffects} from './engine/effects.js?v=5.3.48';
+import {createEffects,validateEffects} from './engine/effects.js?v=5.3.63';
 let effects;
 import {planContacts,roundedPathClear} from './engine/contact.js?v=5.3.43.1';
 import {act,applyPoseTargets,expressiveAct,actingBlocked,validateActing} from './engine/acting.js?v=5.3.62';
-import {titleLayer,orbitAt,validateDirection,applyPov,applyRig,paintPov,cameraJoin,bridgeRig} from './engine/opening.js?v=5.3.60';
+import {worldTime,titleLayer,orbitAt,validateDirection,applyPov,applyRig,paintPov,cameraJoin,bridgeRig} from './engine/opening.js?v=5.3.63';
 import {atmosphere} from './engine/atmosphere.js?v=5.3.57';
 import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.55';
-import {validateRoomLight,windowFrame,contactLayer} from './engine/room-light.js?v=5.3.51';
+import {validateRoomLight,windowFrame,contactLayer} from './engine/room-light.js?v=5.3.63';
 import {daylight} from './engine/daylight.js?v=534';
 import {focusDepth,validateFocus} from './engine/focus.js?v=533';
 import {cameraDirector} from './engine/camera-director.js?v=5.3.41.5-camera1';
@@ -37,7 +37,7 @@ import {buildObjects,disposeObjects,optimizeGeometry} from './engine/geometry-bu
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.7';
 import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41.5';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=5.3.61';
-import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.62';
+import {validatePerformance,applyPerformance,dialogueAt} from './engine/performance.js?v=5.3.63';
 import {applyPoseFrame} from './engine/motion-pipeline.js?v=5.3.41.6';
 import {compileStory,compileLocations} from './engine/story.js?v=5.3.53';
 import {hafizChibi} from './engine/hafiz-chibi.js?v=5.3.48';
@@ -103,7 +103,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='HAFIZ 5.3.62'+(r.isCPU?' · CPU':' · WebGL');
+$('engineVersion').textContent='HAFIZ 5.3.63'+(r.isCPU?' · CPU':' · WebGL');
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 let decoding=false;
 function setAudio(data,name,role,pending=false){
@@ -184,10 +184,10 @@ function mixView(alpha){
  mat.opacity=alpha;r.autoClear=false;
  try{r.render(layer,ortho)}finally{r.autoClear=clear}
 }
-function finishFrame(t){const shot=shotAt(p,t);poseSupporting(supporting,shot,t,level(t));const clips=p.performance??[];const castActors=new Map([["hafiz",actor],...[...supporting].map(([id,e])=>[id,e.actor])]);const owners=applyPoseFrame({actors:castActors,clips,motionPlan,t,duration:p.duration,fallbackAction:id=>id==="hafiz"?shot.motion:shot.cast?.[id]?.motion,applyPerformance,secondary:(id,a,info)=>(id==="hafiz"||a.root.visible)&&a.secondary?.(t,info.action),stridePose,dancePose});
-const cue=dialogueAt(p.dialogue??[],t,p.duration);
+function finishFrame(t,screen,shot){poseSupporting(supporting,shot,t,level(screen));const clips=p.performance??[];const castActors=new Map([["hafiz",actor],...[...supporting].map(([id,e])=>[id,e.actor])]);const owners=applyPoseFrame({actors:castActors,clips,motionPlan,t,duration:p.duration,fallbackAction:id=>id==="hafiz"?shot.motion:shot.cast?.[id]?.motion,applyPerformance,secondary:(id,a,info)=>(id==="hafiz"||a.root.visible)&&a.secondary?.(t,info.action),stridePose,dancePose});
+const cue=dialogueAt(p.dialogue??[],screen,p.duration);
 if(!classroom){if(p.acting==='expressive')expressiveAct(castActors,owners,t,p.attachments,cue,shot,clips,p.dialogue);else act(castActors,owners,t,p.attachments);}
-if(p.dialogue?.length){for(const [id,a] of castActors){const active=id===cue?.actor;const mouthLevel=active?(buffer?level(t):.25+.65*Math.abs(Math.sin(t*13))):0;if(a.speak)a.speak(mouthLevel);else a.joints.mouth.scale.y=.025+.09*mouthLevel}}if(!classroom)applyPoseTargets(castActors,owners,t,p.attachments);attachments.reset();applyTracks(tracks,t,(id,target)=>actingBlocked(id,owners.get(id),t,p.attachments)||(target.endsWith('.head')&&owners.get(id)?.clip?.lookAt));const activeAttachments=attachments.apply(t);
+if(p.dialogue?.length){for(const [id,a] of castActors){const active=id===cue?.actor;const mouthLevel=active?(buffer?level(screen):.25+.65*Math.abs(Math.sin(screen*13))):0;if(a.speak)a.speak(mouthLevel);else a.joints.mouth.scale.y=.025+.09*mouthLevel}}if(!classroom)applyPoseTargets(castActors,owners,t,p.attachments);attachments.reset();applyTracks(tracks,t,(id,target)=>actingBlocked(id,owners.get(id),t,p.attachments)||(target.endsWith('.head')&&owners.get(id)?.clip?.lookAt));const activeAttachments=attachments.apply(t);
 for(const [id,{clip}] of owners)if(clip?.faceIntensity&&castActors.get(id).root.visible)castActors.get(id).accent(t,clip);
 effects?.draw(t);
 if(classroom){
@@ -196,7 +196,7 @@ if(classroom){
  classroom.draw(t,shot,camera);
  ambient.intensity=2.35;sun.intensity=2.1;sun.position.set(-5,8,5);
 }
-const c=cinematicAt(shotAt(p,t),t);
+const c=cinematicAt(shot,screen);
 if(c.camera){camera.position.set(...c.camera.eye);camera.lookAt(...c.camera.target);camera.fov=c.camera.fov;camera.updateProjectionMatrix()}
 if(c.lighting){const l=c.lighting;sun.intensity=l.sun;ambient.intensity=l.ambient;sun.position.set(...l.sunPosition);sun.color.setRGB(...l.sunColor,T.SRGBColorSpace);scene.background.setRGB(...l.background,T.SRGBColorSpace);scene.fog.color.copy(scene.background)}
 if(stage52){
@@ -210,19 +210,19 @@ const sourceConfig=shot.sources??($('sourcesOnly').checked?{}:null);
 const mode=$('day').value;
 const day=sourceConfig?(['morning','noon','sunset','night'].includes(mode)?mode:shot.timeOfDay??p.timeOfDay??(shot.environment==='bedroom'?'night':'noon')):daylight(mode,shot,p,c.lighting,stage52);
 const extras=scenery?.frame(shot,t,$('living').checked,!visual.useFilm(),day);
-if(!shot.pov&&!shot.rig&&!capturingPhone&&phoneScreenAt(t))return;
+if(!shot.pov&&!shot.rig&&!capturingPhone&&phoneScreenAt(screen))return;
 if(!shot.orbit&&!shot.pov&&!shot.rig&&!capturingPhone&&lens.capture(camera,castActors,dynamic,extras,c.camera?.target??shot.target,shot))return;
-const join=(shot.rig||shot.pov)?cameraJoin(p.shots,shot,t):null;
+const join=(shot.rig||shot.pov)?cameraJoin(p.shots,shot,screen):null;
 const phoneInsert=false;
 function paintView(view){
 let orbitFocus;
-if(join&&!join.mix)orbitFocus=bridgeRig(join,camera,castActors,dynamic,t);else if(view.pov){orbitFocus=applyPov(view.pov,camera,castActors,dynamic,t-view.start)}else if(view.rig){orbitFocus=applyRig(view.rig,camera,castActors,dynamic,t-view.start)}else if(shot.orbit){
- const pose=orbitAt(shot,t,castActors.get(shot.orbit.actor).root.position.toArray());
+if(join&&!join.mix)orbitFocus=bridgeRig(join,camera,castActors,dynamic,screen);else if(view.pov){orbitFocus=applyPov(view.pov,camera,castActors,dynamic,screen-view.start)}else if(view.rig){orbitFocus=applyRig(view.rig,camera,castActors,dynamic,screen-view.start)}else if(shot.orbit){
+ const pose=orbitAt(shot,screen,castActors.get(shot.orbit.actor).root.position.toArray());
  camera.position.set(...pose.eye);camera.lookAt(...pose.target);orbitFocus=pose.target;
 }
-const focus=orbitFocus??(!capturingPhone&&$('cine').checked?lens.apply(shot,t,camera):null)??c.camera?.target;
+const focus=orbitFocus??(!capturingPhone&&$('cine').checked?lens.apply(shot,screen,camera):null)??c.camera?.target;
 const aperture=!phoneInsert&&$('dof').checked&&visual.useFilm()?(shot.cinematic?.aperture??1):0;
-const distance=aperture?focusDepth(camera,shot,t,castActors,dynamic,focus):0;
+const distance=aperture?focusDepth(camera,shot,screen,castActors,dynamic,focus):0;
 visual.light(focus,shot.environment==='bedroom'||shot.light==='off');
 const lightSet=roomFrame(day&&shot.windowLight,extras);
 visual.daylight(day,ambient,lightSet,shot.windowLight);
@@ -233,7 +233,7 @@ paintPov(view.pov&&castActors.get(view.pov.actor).joints.head,()=>renderLook(r,s
 if(join?.mix){
  paintView(join.a);saveView();paintView(join.b);mixView(1-join.u);
 }else paintView(shot);
-if(!capturingPhone)paintOpening(r,fadeCamera,shot,t,camera.aspect);if(cue&&!capturingPhone&&!phoneInsert)drawSubtitle(cue);camera.up.set(0,1,0);
+if(!capturingPhone)paintOpening(r,fadeCamera,shot,screen,camera.aspect);if(cue&&!capturingPhone&&!phoneInsert)drawSubtitle(cue);camera.up.set(0,1,0);
 if(c.fade>0){fadeMaterial.opacity=c.fade;const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(fadeScene,fadeCamera)}finally{r.autoClear=auto}}}
 let independent=null;
 function draw(t){
@@ -245,7 +245,8 @@ if(independent){
 }
 const active=shotAt(p,t);
 if(!active.orbit&&!active.pov&&!active.rig&&!capturingPhone&&$('cine').checked&&!classroom&&!stage52&&(!direct||active.cinematic?.subject||active.cinematic?.subjects?.length))lens.prepare(active,camera,draw);
-resetPose();ambient.intensity=2;sun.color.set(0xffe4bf);sun.position.set(4,8,5);if(camera.fov!==35){camera.fov=35;camera.updateProjectionMatrix()}const s=shotAt(p,t),u=t-s.start;const custom=s.environment==='custom';dynamic.visible=custom;locations.select(s.location);if(custom){town.visible=false;room.group.visible=false;scene.background.set(0xbfcddd);scene.fog.color.copy(scene.background);sun.intensity=3;actor.root.visible=s.hideCharacter!==true;actor.pose(t,s.motion,s.expression,level(t));actor.root.position.set(...(s.position||[2,0,0]));actor.root.rotation.set(0,s.yaw||0,0);const a=s.eye||[5,3,7],b=s.eyeEnd||a;const q=Math.max(0,Math.min(1,u/(s.end-s.start)));camera.position.set(...a.map((v,i)=>v+(b[i]-v)*q));camera.lookAt(...(s.target||[0,1,0]));finishFrame(t);return}const night=s.environment==='bedroom';town.visible=!night;room.group.visible=night;scene.background.set(night?0x11182b:0xd6c9b8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:3;if(night){const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};const q=smooth(u/Math.max(.1,s.end-s.start));actor.pose(t,s.motion,s.expression,level(t));actor.root.visible=s.framing!=='clock';actor.root.position.set(...(s.position||[-.8,0,-.5]));actor.root.rotation.set(0,s.yaw||0,0);if(s.action==='wake'){actor.root.rotation.x=-Math.PI/2*(1-smooth(u/3));actor.root.position.y=.9*(1-smooth(u/3));}const from=s.eye||[3,2.7,5],to=s.eyeEnd||from;camera.position.set(...from.map((v,i)=>v+(to[i]-v)*q));camera.lookAt(...(s.target||[-.8,1.5,-.5]));room.lamp.intensity=s.light==='off'?0:12;finishFrame(t);return}actor.root.visible=true;actor.root.rotation.set(0,0,0);let x=0;for(const k of p.shots){if(k.start>t)break;if(k.motion==='walk')x+=Math.min(t-k.start,k.end-k.start)*.4}actor.root.position.x=x;actor.pose(t,s.motion,s.expression,level(t));const a=s.camera==='orbit'?.35*Math.sin(u*.7):.15,d=s.camera==='close'?4.6:7;camera.position.set(x+Math.sin(a)*d,s.camera==='close'?2.3:2.8,Math.cos(a)*d);camera.lookAt(x,s.camera==='close'?2.155:1.51,0);finishFrame(t)}
+const screen=t; t=worldTime(active,screen);
+resetPose();ambient.intensity=2;sun.color.set(0xffe4bf);sun.position.set(4,8,5);if(camera.fov!==35){camera.fov=35;camera.updateProjectionMatrix()}const s=active,u=screen-s.start;const custom=s.environment==='custom';dynamic.visible=custom;locations.select(s.location);if(custom){town.visible=false;room.group.visible=false;scene.background.set(0xbfcddd);scene.fog.color.copy(scene.background);sun.intensity=3;actor.root.visible=s.hideCharacter!==true;actor.pose(t,s.motion,s.expression,level(screen));actor.root.position.set(...(s.position||[2,0,0]));actor.root.rotation.set(0,s.yaw||0,0);const a=s.eye||[5,3,7],b=s.eyeEnd||a;const q=Math.max(0,Math.min(1,u/(s.end-s.start)));camera.position.set(...a.map((v,i)=>v+(b[i]-v)*q));camera.lookAt(...(s.target||[0,1,0]));finishFrame(t,screen,active);return}const night=s.environment==='bedroom';town.visible=!night;room.group.visible=night;scene.background.set(night?0x11182b:0xd6c9b8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:3;if(night){const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};const q=smooth(u/Math.max(.1,s.end-s.start));actor.pose(t,s.motion,s.expression,level(screen));actor.root.visible=s.framing!=='clock';actor.root.position.set(...(s.position||[-.8,0,-.5]));actor.root.rotation.set(0,s.yaw||0,0);if(s.action==='wake'){actor.root.rotation.x=-Math.PI/2*(1-smooth((t-s.start)/3));actor.root.position.y=.9*(1-smooth((t-s.start)/3));}const from=s.eye||[3,2.7,5],to=s.eyeEnd||from;camera.position.set(...from.map((v,i)=>v+(to[i]-v)*q));camera.lookAt(...(s.target||[-.8,1.5,-.5]));room.lamp.intensity=s.light==='off'?0:12;finishFrame(t,screen,active);return}actor.root.visible=true;actor.root.rotation.set(0,0,0);let x=0;for(const k of p.shots){if(k.start>t)break;if(k.motion==='walk')x+=Math.min(t-k.start,k.end-k.start)*.4}actor.root.position.x=x;actor.pose(t,s.motion,s.expression,level(screen));const a=s.camera==='orbit'?.35*Math.sin((t-s.start)*.7):.15,d=s.camera==='close'?4.6:7;camera.position.set(x+Math.sin(a)*d,s.camera==='close'?2.3:2.8,Math.cos(a)*d);camera.lookAt(x,s.camera==='close'?2.155:1.51,0);finishFrame(t,screen,active)}
 function load(q){
 selection.reset();
 const plan=q.environment==='classroom'?classroomPlan(q):null;
@@ -438,7 +439,7 @@ const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarge
 if(!r.isCPU&&(r.getContext().isContextLost()||r.getContext().drawingBufferWidth!==renderWidth||r.getContext().drawingBufferHeight!==renderHeight))throw Error('GPU tidak cukup. Matikan supersampling atau turunkan resolusi.');
 const timestamp=Math.round(i*1e6/fps);
 const f=new VideoFrame(frame(),{timestamp,duration:Math.round((i+1)*1e6/fps)-timestamp});
-try{enc.encode(f,{keyFrame:i%(2*fps)===0})}finally{f.close()}if(enc.encodeQueueSize>(width*height>4000000?1:5))await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.62'+' • '+width+'×'+height+' '+fps+' fps • '+config.codec+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase()+' '+audioBitrate/1000+' kbps':''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false);
+try{enc.encode(f,{keyFrame:i%(2*fps)===0})}finally{f.close()}if(enc.encodeQueueSize>(width*height>4000000?1:5))await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.63'+' • '+width+'×'+height+' '+fps+' fps • '+config.codec+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase()+' '+audioBitrate/1000+' kbps':''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false);
 if(resized){detailPass?.restore();detailPass=null;visual.release();size();draw(+$('seek').value)}
 }};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
 

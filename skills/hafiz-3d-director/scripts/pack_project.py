@@ -173,6 +173,11 @@ def timeline(p,d,actors,ids,seen,location=None):
     last=0
     for index,s in enumerate(p.get("shots",[])):
         check_sources(s)
+        if "slowMotion" in s:
+            m=s["slowMotion"]
+            require(isinstance(m,dict) and all(number(m.get(k)) for k in ("at","duration","rate","ramp")) and number(s.get("start")) and number(s.get("end")),"Invalid slow motion fields")
+            span=s["end"]-s["start"]
+            require(m["at"]>0 and m["at"]+m["duration"]<span and 0<=m["rate"]<1 and 0<2*m["ramp"]<m["duration"] and (1-m["rate"])*(m["duration"]-m["ramp"])<=1.5*(span-m["duration"]),"Invalid slow motion timing")
         if "cameraBlend" in s:
             require(index>0,"No previous camera")
             prev=p["shots"][index-1]
@@ -229,6 +234,7 @@ def timeline(p,d,actors,ids,seen,location=None):
             require(("object" in v)!=("subject" in v) and (v.get("object") in ids if "object" in v else v.get("subject") in actors and v["subject"]!=v["actor"]),"Invalid POV target")
         if "orbit" in s:
             o=s["orbit"]
+            require(isinstance(o,dict) and number(o.get("baseY",0)) and abs(o.get("baseY",0))<=100,"Invalid orbit base")
             require(isinstance(o,dict) and o.get("actor") in actors and all(number(o.get(k)) for k in ("from","to","height","aim","radius")) and .5<=o["radius"]<=100 and max(abs(o["from"]),abs(o["to"]))<=3600 and max(abs(o["height"]),abs(o["aim"]))<=100 and "camera" not in s.get("cinematic",{}),"Invalid orbit")
         last=s["end"]
         for a,c in s.get("cast",{}).items():
@@ -269,6 +275,9 @@ def timeline(p,d,actors,ids,seen,location=None):
                 if item.get("to") and item["start"]<a["end"] and item["end"]>a["start"]:
                     require(a["actor"] not in (item["actor"],item["to"]["actor"]),"Pose sequence overlaps handoff")
         mode=a.get("bodyMode")
+        if "jump" in a:
+            j=a["jump"]
+            require(isinstance(j,dict) and mode=="manual" and "supportFoot" not in a and a["action"]=="idle" and "poseKeys" in a and all(number(j.get(k)) for k in ("takeoff","land","height")) and 0<=j["takeoff"]<j["land"]<=a["end"]-a["start"]+1e-7 and 0<j["height"]<=5,"Invalid jump")
         if "bodyMode" in a:
             require(mode in ("manual","planted") and poses and not (mode=="planted" and ("yawEnd" in a or a["action"]=="sit")),"Invalid body pose mode")
         if "supportFoot" in a:

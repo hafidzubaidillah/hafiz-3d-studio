@@ -1,3 +1,17 @@
+## Slow motion or frozen action • Studio 5.3.63
+
+Place this inside one shot in an articulated project or story scene. Times are local seconds from shot start, even when the scene starts later.
+
+```json
+"slowMotion":{"at":1.6,"duration":2.8,"ramp":0.45,"rate":0.1}
+```
+
+In a 6 s shot, the slowdown begins at 1.60 s, reaches 10% speed at 2.05 s, holds to 3.95 s and ends at 4.40 s. Set rate to 0 for a complete hold. Use one smooth orbit to reveal that the camera is still moving. A fixed orbit baseY keeps the ground in frame during a jump.
+
+Characters, poses, attachments, object tracks, scenery, weather and effect particles use the world clock. Audio, subtitles, opening text, cuts and orbit/rig camera timing use output seconds. Keep important spoken action outside the warp or test the sync. Do not retime narration. Use a single shot around a short action and review both ramps. This is not a standalone GLB effect.
+
+The shot keeps its length by gently speeding up the lead-in and tail. Leave positive room at both ends. Rate is in [0,1), ramp must be positive and shorter than half the effect duration. The time recovered, (1−rate) × (duration−ramp), must be at most 1.5 times the unused shot length. Center the event and the world animation on the same midpoint for an easy sync. No slower sampling or repeated video frames are needed.
+
 ## Atmosfer
 
 Contoh terkait di examples/water-548.json. Gunakan Render Studio untuk meninjau hasilnya.

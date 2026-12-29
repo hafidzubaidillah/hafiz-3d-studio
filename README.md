@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Gerak lambat dan lompatan • 5.3.63
+
+[Contoh Hafiz melompat di air](skills/hafiz-3d-director/examples/slow-563.json) memperlambat gerak dunia sampai 10% selama kamera mengorbit. Ubah `rate` menjadi 0 untuk menghentikan gerak dunia sesaat. Durasi video tetap sama, sehingga bagian sebelum dan sesudah efek dipercepat secara bertahap. Baca [pengaturan waktu](skills/hafiz-3d-director/references/effects.md) dan [pose saat melompat](skills/hafiz-3d-director/references/motion.md).
+
 ## Pose tubuh manual • 5.3.62
 
 Gunakan `bodyMode` di klip performance dengan pose atau poseKeys. [Mengambil balok di lantai](skills/hafiz-3d-director/examples/body-562.json) memakai `planted` agar kedua kaki tetap menapak. [Mengangkat kaki kanan](skills/hafiz-3d-director/examples/lift-562.json) memakai `manual` dan `supportFoot` kiri. Lihat [panduan sendi dan batas gerak](skills/hafiz-3d-director/references/acting.md). Gerakan diatur melalui JSON proyek.

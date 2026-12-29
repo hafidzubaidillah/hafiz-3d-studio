@@ -12,6 +12,13 @@ export function validateDirection(p){
     owners.some(o=>o.subject&&(!available(prev,o.subject)||!available(s,o.subject))))
     throw Error('Invalid camera blend');
   }
+  if(s.slowMotion!==undefined){
+   const m=s.slowMotion,span=s.end-s.start;
+   if(!m||![m.at,m.duration,m.rate,m.ramp].every(Number.isFinite)||
+      m.at<=0||m.at+m.duration>=span||m.rate<0||m.rate>=1||
+      m.ramp<=0||m.duration<=2*m.ramp||(1-m.rate)*(m.duration-m.ramp)>1.5*(span-m.duration))
+    throw Error('Invalid slow motion: leave room before and after the ramps');
+  }
   const v=s.pov,r=s.rig;
   const vec=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
   const shown=id=>ids.has(id)&&(id==='hafiz'?!s.hideCharacter:s.cast?.[id]&&s.cast[id].visible!==false);
@@ -47,7 +54,7 @@ export function validateDirection(p){
   }
   const o=s.orbit;
   if(o!==undefined&&(!o||!ids.has(o.actor)||![o.from,o.to,o.radius,o.height,o.aim].every(Number.isFinite)||
-   o.radius<.5||o.radius>100||Math.abs(o.height)>100||Math.abs(o.aim)>100||
+   (o.baseY!==undefined&&(!Number.isFinite(o.baseY)||Math.abs(o.baseY)>100))||o.radius<.5||o.radius>100||Math.abs(o.height)>100||Math.abs(o.aim)>100||
    Math.abs(o.from)>3600||Math.abs(o.to)>3600||s.cinematic?.camera))
    throw Error('Invalid orbit or conflicting camera keys');
   if(s.opening!==undefined&&(!Array.isArray(s.opening)||s.opening.length!==2||
@@ -57,6 +64,7 @@ export function validateDirection(p){
 }
 export function orbitAt(s,t,[x,y,z]){
  const o=s.orbit,u=Math.max(0,Math.min(1,(t-s.start)/(s.end-s.start)));
+ y=o.baseY??y;
  const angle=(o.from+(o.to-o.from)*u*u*(3-2*u))*Math.PI/180;
  return {eye:[x+o.radius*Math.sin(angle),y+o.height,z+o.radius*Math.cos(angle)],target:[x,y+o.aim,z]};
 }
@@ -247,4 +255,23 @@ export function bridgeRig({a,b,u},camera,actors,objects,t){
  camera.rotateY(Math.atan(2*lerp(A.frameX??0,B.frameX??0)*camera.aspect*Math.tan(camera.fov*Math.PI/360)));
  camera.updateProjectionMatrix();
  return aim.toArray();
+}
+
+// Integrate speed in closed form. The plateau can freeze completely.
+// Recover the lost time on either side, with unit speed at shot boundaries.
+export function worldTime(shot,screen){
+ const m=shot.slowMotion;
+ if(!m||screen<=shot.start||screen>=shot.end)return screen;
+ const {at,duration,rate,ramp}=m;
+ const x=screen-shot.start,span=shot.end-shot.start,after=span-at-duration;
+ const lost=(1-rate)*(duration-ramp),extra=lost/(span-duration);
+ if(x<=at)return screen+at*extra*ease(x/at);
+ if(x>=at+duration)return screen-after*extra*ease((span-x)/after);
+ const u=x-at;
+ if(u>=ramp&&u<=duration-ramp)
+  return shot.start+at*(1+extra)+ramp*(1-rate)*.5+rate*u;
+ // Integral of smoothstep over a ramp of length ramp.
+ const area=y=>ramp*y*y*y*(1-.5*y);
+ const slow=u<ramp?area(u/ramp):duration-ramp-area((duration-u)/ramp);
+ return screen+at*extra-(1-rate)*slow;
 }

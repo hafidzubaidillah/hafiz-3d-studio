@@ -15,6 +15,13 @@ export function validatePerformance(p){
   if(!Array.isArray(clips)||clips.length>500||!Array.isArray(cues)||cues.length>500)throw Error('Invalid performance timeline');
   if(clips.length&&p.motionRig!=='articulated')throw Error('Performance requires articulated motionRig');
   for(const c of clips)if(!validWindow(c,p.duration)||!ids.has(c.actor)||!actions.includes(c.action)||!vec(c.position)||(c.to!==undefined&&!vec(c.to))||(c.yaw!==undefined&&!Number.isFinite(c.yaw))||(c.yawEnd!==undefined&&!Number.isFinite(c.yawEnd))||(c.expression!==undefined&&!expressions.includes(c.expression))||(c.lookAt!==undefined&&(!ids.has(c.lookAt)||c.lookAt===c.actor))||(c.reachTarget!==undefined&&(!vec(c.reachTarget)||!['reach','pickUp'].includes(c.action))))throw Error('Invalid performance clip');
+  for(const c of clips)if(c.jump!==undefined){
+    const j=c.jump;
+    if(!j||c.bodyMode!=='manual'||c.supportFoot!==undefined||c.action!=='idle'||!c.poseKeys||
+       ![j.takeoff,j.land,j.height].every(Number.isFinite)||j.takeoff<0||j.land<=j.takeoff||
+       j.land>c.end-c.start+1e-7||j.height<=0||j.height>5)
+      throw Error('Jump requires a manual idle pose sequence with takeoff, land and height');
+  }
   for(const c of cues)if(!validWindow(c,p.duration)||!ids.has(c.actor)||typeof c.text!=='string'||c.text.length<1||c.text.length>120)throw Error('Invalid dialogue cue');
   noOverlap(clips,c=>c.actor);noOverlap(cues,()=>0);return p;
 }
@@ -42,6 +49,10 @@ export function poseAt(c,t){
     armZ[1]=.08+(1.85+.25*Math.sin(u*7))*envelope;elbows[1]=-.35*envelope;
   }else if(c.action==='talk'){arms[1]=-.25*envelope*(.5+.5*Math.sin(u*5));elbows[1]=-.38*envelope;}
   if(c.action==='idle'||c.action==='talk'){if(!c.bodyMode)hip+=.009*Math.sin(u*2.1);head+=.025*Math.sin(u*2.7);arms[0]+=.045*Math.sin(u*2.3);elbows[0]-=.06;}
+  if(c.jump&&u>c.jump.takeoff&&u<c.jump.land){
+    const flight=(u-c.jump.takeoff)/(c.jump.land-c.jump.takeoff);
+    hip+=4*c.jump.height*flight*(1-flight);
+  }
   p[1]+=hip;
   return {position:p,yaw,legs,knees,arms,elbows,armZ,head,expression:c.expression??'neutral'};
 }

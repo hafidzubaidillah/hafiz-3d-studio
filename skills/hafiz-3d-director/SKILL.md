@@ -3,7 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.26.0
+# HAFIZ 3D Director — v1.27.0
+
+For slow motion, a frozen world with a moving camera or jump poses, read references/effects.md and references/motion.md. See examples/slow-563.json.
 
 For body posing, crouches, shoulder motion or a lifted leg, read references/acting.md. Start with examples/body-562.json for low pickups or examples/lift-562.json for one-foot support.
 
