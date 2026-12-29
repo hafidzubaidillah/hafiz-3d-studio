@@ -1,3 +1,19 @@
+## Carry while walking or running • Studio 5.3.64
+
+Use the top-level prop ID and a single attachment with joint leftHand or rightHand. In carry set space to `torso`. Give grip as an XYZ wrist anchor in prop-local units. For two hands add secondGrip on the same prop for the opposite wrist. Optional wrist and secondWrist are XYZ radians relative to the prop. Reserve each occupied arm exclusively. Use simple palm contact unless the script needs finger detail.
+
+- Already carrying a parcel for a six-second project, starting at zero
+
+```json
+{"actor":"hafiz","object":"box","joint":"rightHand","start":0,"end":6,
+ "carry":{"space":"torso","pick":0,"grip":[0.455,0.04,-0.038],"secondGrip":[-0.455,0.04,-0.038],
+ "keys":[{"time":0,"position":[0,1.21,0.58]},{"time":6,"position":[0,1.21,0.58]}]}}
+```
+
+- Use 2–64 increasing keys timed in seconds from attachment start. Positions follow spine-local coordinates, including actor scale and turns. Rotation defaults to zero at each key. For pick zero start at time zero. For a pickup use positive pick and a first key after pick. The object stays at its authored starting position until contact.
+- End a held object at project end with the last time equal to end minus start. For a drop-off put `"space":"world"` on the final key and leave time before attachment end for the hands to withdraw. Use absolute scene coordinates for this key. Avoid other position and rotation tracks on the prop.
+- Check reach, clearance and balance in preview. The arm solver limits reach. Author the load shift, swing and path around obstacles yourself. See examples/parcel-564.json and examples/bag-564.json.
+
 ## Picking up and setting down • Studio 5.3.61
 
 See examples/carry-561.json. Use one named top-level object (a group for a complete prop). Set the initial position on the object. Use one entry in attachments per movement.

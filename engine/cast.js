@@ -51,12 +51,17 @@ export function compileAttachments(items=[],objects,actors,duration){
     return {a,node,from:resolve(a),to:a.to?resolve(a.to):null};
   });
   if(items.some(a=>a.carry))compiled.sort((x,y)=>x.a.start-y.a.start);
+  const rotations=new Map(compiled.filter(({a})=>a.carry?.space==='torso').map(({node})=>[node,node.quaternion.clone()]));
   const base=new Map(compiled.map(({node})=>[node,node.position.clone()]));
   return {
-    reset(){for(const [node,pos] of base)node.position.copy(pos)},
+    reset(){for(const [n,q] of rotations)n.quaternion.copy(q);for(const [node,pos] of base)node.position.copy(pos)},
     apply(t){
       let count=0;
       for(const {a,node,from,to} of compiled){
+        if(a.carry?.space==='torso'){
+          if(movingCarry(a,node,actors.get(a.actor).joints,t,duration))count++;
+          continue;
+        }
         if(a.carry){if(carryPose(a,node,from,t))count++;continue}
         const v=attachmentAt(a,t,duration);if(!v)continue;
         const world=from.localToWorld(node.position.clone().set(...v.from.offset));
@@ -87,14 +92,26 @@ function validateCarry(project,a,items){
  const c=a.carry,keys=c?.keys,span=a.end-a.start;
  if(!record(c)||!['leftHand','rightHand'].includes(a.joint)||a.to!==undefined||a.offset!==undefined||
     (c.clearance!==undefined&&(!Number.isFinite(c.clearance)||c.clearance<0||c.clearance>.35))||
-    !Number.isFinite(c.pick)||c.pick<=0||!vec(c.grip)||!Array.isArray(keys)||keys.length<2||keys.length>64||
-    keys.some((k,i)=>!record(k)||!Number.isFinite(k.time)||k.time<=c.pick||k.time>=span||
-      (i&&k.time<=keys[i-1].time)||!vec(k.position)))throw Error('Invalid carry keys or grip');
- if(project.tracks?.some(t=>t.target===a.object&&t.property==='position'))throw Error('Carry conflicts with position track');
+    !Number.isFinite(c.pick)||c.pick<0||!vec(c.grip)||!Array.isArray(keys)||keys.length<2||keys.length>64)
+   throw Error('Invalid carry keys or grip');
+ const moving=c.space==='torso';
+ if(c.space!==undefined&&!moving||!moving&&(c.pick===0||c.secondGrip!==undefined||c.wrist!==undefined||c.secondWrist!==undefined)||
+    c.secondWrist!==undefined&&!c.secondGrip||
+    [c.secondGrip,c.wrist,c.secondWrist].some(v=>v!==undefined&&!vec(v)))throw Error('Invalid carry space or wrist');
+ for(const [i,k] of keys.entries()){
+  if(!record(k)||!Number.isFinite(k.time)||!vec(k.position)||
+     (i?k.time<=keys[i-1].time:c.pick===0?k.time!==0:k.time<=c.pick)||
+     (moving?k.time>span+1e-7:k.time>=span)||
+     k.rotation!==undefined&&(!moving||!vec(k.rotation))||
+     k.space!==undefined&&(!moving||k.space!=='world'))throw Error('Invalid carry key');
+ }
+ if(moving&&keys.at(-1).space!=='world'&&(Math.abs(keys.at(-1).time-span)>1e-7||a.end!==project.duration))
+  throw Error('End carry at a world position or hold through the last key');
+ if(project.tracks?.some(t=>t.target===a.object&&(t.property==='position'||moving&&t.property==='rotation')))throw Error('Carry conflicts with prop track');
  for(const b of items){
   if(a===b||!b)continue;
   if(a.object===b.object&&!b.carry)throw Error('Mixed attachment and carry');
-  if(a.start<b.end&&b.start<a.end&&[b,b.to].some(x=>x?.actor===a.actor&&x.joint===a.joint))
+  if(a.start<b.end&&b.start<a.end&&[b,b.to].some(x=>x?.actor===a.actor&&(x.joint===a.joint||c.secondGrip&&['leftHand','rightHand'].includes(x.joint))))
    throw Error('Overlapping hand use');
  }
 }
@@ -114,11 +131,15 @@ function carryPose(a,node,hand,t){
  }
  if(t>=a.end)return false;
  const phase=Math.min(1,clock/pick,(a.end-t)/(a.end-a.start-last.time));
+ const goal=node.parent.localToWorld(pos.clone().add(from.set(...grip)));
+ solveGrip(a,hand,goal,phase,t);
+ return true;
+}
+function solveGrip(a,hand,goal,phase,t,orientation=null){
  const w=smoothCarry(phase);
  // Wrist target is an offset in scene axes. Solve in the shoulder parent's
  // frame, accounting for cast height, body lean and authored root yaw.
  const elbow=hand.parent,arm=elbow.parent;
- const goal=node.parent.localToWorld(pos.clone().add(from.set(...grip)));
  const v=arm.parent.worldToLocal(goal).sub(arm.position);
  // For a tabletop grip, fold the elbow at the side first. Then pass
  // above the prop and descend vertically. Reverse this path at release.
@@ -144,6 +165,57 @@ function carryPose(a,node,hand,t){
  };
  set(arm,pitch,yaw);set(elbow,bend,0);
  // Counter-rotate the wrist to keep the palm on top of the item.
- hand.quaternion.slerp(elbow.getWorldQuaternion(hand.quaternion.clone()).invert(),blend);
+ const wrist=elbow.getWorldQuaternion(hand.quaternion.clone()).invert();
+ if(orientation)wrist.multiply(orientation);
+ hand.quaternion.slerp(wrist,blend);
+ return true;
+}
+
+// Sample both endpoints against the current torso, so a turn never interpolates
+// through the inside of the path. Only world keys remain fixed during travel.
+function movingCarry(a,node,j,t,duration){
+ const c=a.carry,u=t-a.start,last=c.keys.at(-1),span=a.end-a.start;
+ if(u<0)return false;
+ const held=Math.abs(last.time-span)<=1e-7;
+ if(t>=a.end&&!(held&&t===duration&&t===a.end)){
+  if(last.space==='world'){
+   node.position.set(...last.position);
+   node.rotation.set(...(last.rotation??[0,0,0]));
+  }
+  return false;
+ }
+ const basis=j.spine;
+ const local=k=>{
+  const pos=node.position.clone().set(...k.position);
+  const rot=node.quaternion.clone().setFromEuler(node.rotation.clone().set(...(k.rotation??[0,0,0])));
+  if(k.space!=='world'){
+   node.parent.worldToLocal(basis.localToWorld(pos));
+   rot.premultiply(basis.getWorldQuaternion(rot.clone())).premultiply(node.parent.getWorldQuaternion(rot.clone()).invert());
+  }
+  return {pos,rot};
+ };
+ if(u>=c.pick){
+  const i=c.keys.findIndex(k=>k.time>=u);
+  if(i<0||i===0&&c.pick===0){
+   const key=local(i<0?last:c.keys[0]);
+   node.position.copy(key.pos);node.quaternion.copy(key.rot);
+  }else{
+   const next=c.keys[i],prev=c.keys[i-1],start=prev?.time??c.pick;
+   const w=smoothCarry((u-start)/(next.time-start)),b=local(next);
+   if(prev){
+    const v=local(prev);node.position.copy(v.pos);node.quaternion.copy(v.rot);
+   }
+   node.position.lerp(b.pos,w);node.quaternion.slerp(b.rot,w);
+  }
+ }
+ const phase=Math.min(1,c.pick?u/c.pick:1,held?1:(a.end-t)/(span-last.time));
+ function solve(joint,grip,angles){
+  const goal=node.localToWorld(node.position.clone().set(...grip));
+  const q=node.getWorldQuaternion(node.quaternion.clone());
+  if(angles)q.multiply(q.clone().setFromEuler(node.rotation.clone().set(...angles)));
+  solveGrip({...a,joint},j[joint],goal,phase,t,q);
+ }
+ solve(a.joint,c.grip,c.wrist);
+ if(c.secondGrip)solve(a.joint==='rightHand'?'leftHand':'rightHand',c.secondGrip,c.secondWrist);
  return true;
 }

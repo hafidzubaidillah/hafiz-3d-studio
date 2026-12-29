@@ -45,6 +45,14 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Tangan saat jalan dan lari • 5.3.64
+
+Gunakan `bodyMode: "upper"` pada klip jalan atau lari grounded. Atur sendi yang perlu bergerak. Lengan yang dibiarkan bebas tetap mengayun. Untuk barang yang mengikuti badan saat berbelok, gunakan `carry.space: "torso"` dan tambahkan `secondGrip` untuk tangan kedua.
+
+- [Membawa paket](skills/hafiz-3d-director/examples/parcel-564.json)
+- [Menenteng tas sambil melambaikan tangan](skills/hafiz-3d-director/examples/bag-564.json)
+- [Cara mengatur pegangan dan meletakkan barang](skills/hafiz-3d-director/references/interaction.md)
+
 ## Gerak lambat dan lompatan • 5.3.63
 
 [Contoh Hafiz melompat di air](skills/hafiz-3d-director/examples/slow-563.json) memperlambat gerak dunia sampai 10% selama kamera mengorbit. Ubah `rate` menjadi 0 untuk menghentikan gerak dunia sesaat. Durasi video tetap sama, sehingga bagian sebelum dan sesudah efek dipercepat secara bertahap. Baca [pengaturan waktu](skills/hafiz-3d-director/references/effects.md) dan [pose saat melompat](skills/hafiz-3d-director/references/motion.md).

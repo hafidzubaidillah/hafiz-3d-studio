@@ -1,3 +1,7 @@
+## Studio 5.3.64 + Director 1.28.0 — 2026-12-29
+
+- Support independent upper-body poses on grounded walks and runs. Add torso-relative props with one or two wrist anchors, rotation and world release. Include two curved walking examples and checks for grip contact, stride preservation and random seeking.
+
 ## Studio 5.3.63 + Director 1.27.0 — 2026-12-29
 
 - Add a seekable world clock for slow motion and freezing inside shots. Retain original shot duration, camera timing, captions and audio.

@@ -141,26 +141,37 @@ def check_sources(s):
                         and 0<=key[1]<=1,"Invalid lamp key")
                 last=key[0]
 
-def check_carry(rows,tracks,objects):
+def check_carry(rows,tracks,objects,d):
     top={o.get("id") for o in objects}
     for a in rows:
         if "carry" not in a: continue
         c=a["carry"]
         require(a["object"] in top and a.get("joint") in ("leftHand","rightHand") and "to" not in a and "offset" not in a,"Use a top-level carry object and one hand")
-        require(isinstance(c,dict) and vector(c.get("grip")) and number(c.get("pick")) and c["pick"]>0 and number(c.get("clearance",0)) and 0<=c.get("clearance",0)<=.35,"Invalid carry grip, clearance or pickup")
+        require(isinstance(c,dict) and vector(c.get("grip")) and number(c.get("pick")) and c["pick"]>=0 and number(c.get("clearance",0)) and 0<=c.get("clearance",0)<=.35,"Invalid carry grip, clearance or pickup")
         keys=c.get("keys")
         require(isinstance(keys,list) and 2<=len(keys)<=64,"Use 2–64 carry keys")
+        moving=c.get("space")=="torso"
+        span=a["end"]-a["start"]
+        require("space" not in c or moving,"Invalid carry space")
+        require(moving or (c["pick"]>0 and not {"wrist","secondGrip","secondWrist"}.intersection(c)),"Use torso space for moving grips")
+        require("secondWrist" not in c or "secondGrip" in c,"Missing second grip")
+        for field in ("wrist","secondGrip","secondWrist"):
+            if field in c: require(vector(c[field]),"Invalid grip vector")
         prev=c["pick"]
-        for k in keys:
-            require(isinstance(k,dict) and number(k.get("time")) and prev<k["time"]<a["end"]-a["start"] and vector(k.get("position")),"Invalid carry time or position")
+        for i,k in enumerate(keys):
+            require(isinstance(k,dict) and number(k.get("time")) and vector(k.get("position")),"Invalid carry key")
+            require((k["time"]==0 if i==0 and prev==0 else prev<k["time"]) and (k["time"]<=span+1e-7 if moving else k["time"]<span),"Invalid carry time")
+            if "rotation" in k: require(moving and vector(k["rotation"]),"Invalid prop rotation")
+            if "space" in k: require(moving and k["space"]=="world","Invalid key space")
             prev=k["time"]
-        require(not any(t.get("target")==a["object"] and t.get("property")=="position" for t in tracks),"Carry conflicts with position track")
+        require(not moving or keys[-1].get("space")=="world" or (abs(prev-span)<=1e-7 and a["end"]==d),"Missing world release")
+        require(not any(t.get("target")==a["object"] and (t.get("property")=="position" or moving and t.get("property")=="rotation") for t in tracks),"Carry conflicts with prop track")
         for b in rows:
             if a is b: continue
             require(b["object"]!=a["object"] or "carry" in b,"Mixed attachment and carry")
             if a["start"]<b["end"] and b["start"]<a["end"]:
                 for anchor in (b,b.get("to")):
-                    if isinstance(anchor,dict): require(anchor.get("actor")!=a["actor"] or anchor.get("joint")!=a["joint"],"Overlapping hand use")
+                    if isinstance(anchor,dict): require(anchor.get("actor")!=a["actor"] or (anchor.get("joint")!=a["joint"] and "secondGrip" not in c),"Overlapping hand use")
 
 BODY_LIMITS={"hipOffset":(.24,.52,.32),"pelvis":(.36,.55,.3),"neck":(.4,.45,.32),"spine":(.98,.75,.48)}
 for side in ("left","right"):
@@ -279,13 +290,14 @@ def timeline(p,d,actors,ids,seen,location=None):
             j=a["jump"]
             require(isinstance(j,dict) and mode=="manual" and "supportFoot" not in a and a["action"]=="idle" and "poseKeys" in a and all(number(j.get(k)) for k in ("takeoff","land","height")) and 0<=j["takeoff"]<j["land"]<=a["end"]-a["start"]+1e-7 and 0<j["height"]<=5,"Invalid jump")
         if "bodyMode" in a:
-            require(mode in ("manual","planted") and poses and not (mode=="planted" and ("yawEnd" in a or a["action"]=="sit")),"Invalid body pose mode")
+            require(mode in ("manual","planted","upper") and poses and not (mode=="planted" and ("yawEnd" in a or a["action"]=="sit")),"Invalid body pose mode")
         if "supportFoot" in a:
             require(mode=="manual" and a["supportFoot"] in ("left","right") and a["action"]!="sit" and "yawEnd" not in a,"Invalid support foot")
         for pose in poses:
-            require(isinstance(pose,dict) and pose and a["action"] in {"idle","talk","sit"} and not a.get("locomotion") and not a.get("to"),"Invalid stationary pose")
+            require(isinstance(pose,dict) and pose and ((a["action"] in {"idle","talk","sit"} and not a.get("locomotion") and not a.get("to")) or (mode=="upper" and a["action"] in ("walk","run") and a.get("locomotion")=="grounded" and a.get("to"))),"Invalid pose action")
             for joint,v in pose.items():
                 if mode and joint in BODY_LIMITS:
+                    require(mode!="upper" or joint not in ("hipOffset","pelvis"),"Upper pose cannot move hips")
                     require((mode=="manual" and not joint.startswith(a.get("supportFoot","-"))) or not joint.endswith(("Leg","Knee","Foot")),"Planted legs are solved automatically")
                     require(vector(v) and all(abs(x)<=limit for x,limit in zip(v,BODY_LIMITS[joint])) and not (joint.endswith("Knee") and v[0]<0 or joint=="hipOffset" and v[1]>.12),"Invalid body pose joint")
                     continue
@@ -336,7 +348,7 @@ def timeline(p,d,actors,ids,seen,location=None):
     for a in p.get("attachments",[]):
         require(window(a,d) and a.get("actor") in actors and a.get("object") in ids and a.get("joint") in {"leftHand","rightHand"},"Invalid attachment")
     no_overlap(p.get("attachments",[]),lambda r:r["object"])
-    check_carry(p.get("attachments",[]),p.get("tracks",[]),(location or p).get("objects",[]))
+    check_carry(p.get("attachments",[]),p.get("tracks",[]),(location or p).get("objects",[]),d)
     joints="root spine pelvis head leftFoot rightFoot leftArm rightArm leftLeg rightLeg mouth leftElbow rightElbow leftKnee rightKnee leftHand rightHand".split()
     tracks(p.get("tracks",[]),d,ids|{a+"."+j for a in actors for j in joints},seen,{a+"."+j for a in actors for j in "head leftArm rightArm leftElbow rightElbow leftHand rightHand".split()})
 def glb_check(path):

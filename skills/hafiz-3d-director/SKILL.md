@@ -3,7 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.27.0
+# HAFIZ 3D Director — v1.28.0
+
+For hand gestures during a walk or run, use bodyMode upper. For moving props read references/interaction.md and references/acting.md. Adapt examples/parcel-564.json for two hands or examples/bag-564.json for one hand plus a gesture.
 
 For slow motion, a frozen world with a moving camera or jump poses, read references/effects.md and references/motion.md. See examples/slow-563.json.
 

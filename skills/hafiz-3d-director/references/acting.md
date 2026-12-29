@@ -1,3 +1,7 @@
+## Moving upper-body controls • Studio 5.3.64
+
+On a grounded walk or run with to, choose bodyMode upper and set pose or poseKeys. Omit a joint to retain its gait motion. Set leftArm, leftElbow and leftHand to wave independently while rightHand carries a bag. Mirror for the opposite side. Use head, neck, spine and shoulder offsets to anticipate a turn. Leave pelvis, hipOffset, supportFoot and both legs to the stride. Arrange matching endpoint poses across cuts. Prop grips solve after the manual pose and control the occupied arms. See references/interaction.md.
+
 ## Manual body controls • Studio 5.3.62
 
 Set bodyMode on a stationary performance clip with pose or poseKeys. Use idle or talk. Leave to, locomotion and yawEnd out. Keep yaw fixed. Older clips without bodyMode retain the original upper-body limits. Use poseSparse and poseEase flow to stagger the head, shoulders, torso and hips. Angles are local XYZ radians. Displacements are local rig units before actor scale.

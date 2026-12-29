@@ -5,7 +5,7 @@ export function validateActing(project){
  if(project.acting!==undefined&&project.acting!=='expressive'&&project.acting!=='legacy')throw Error('Invalid acting mode');
  for(const c of project.performance??[]){
   if(c.faceIntensity!==undefined&&(!Number.isFinite(c.faceIntensity)||c.faceIntensity<0||c.faceIntensity>1))throw Error('Invalid face intensity');
-  if(c.bodyMode!==undefined&&(!['manual','planted'].includes(c.bodyMode)||(!c.poseKeys&&!c.pose)||
+  if(c.bodyMode!==undefined&&(!['manual','planted','upper'].includes(c.bodyMode)||(!c.poseKeys&&!c.pose)||
     (c.bodyMode==='planted'&&(c.yawEnd!==undefined||c.action==='sit'))))
    throw Error('Invalid body pose mode');
   if(c.supportFoot!==undefined&&(c.bodyMode!=='manual'||!['left','right'].includes(c.supportFoot)||
@@ -27,7 +27,8 @@ export function validateActing(project){
       (a.actor===c.actor||a.to.actor===c.actor)))throw Error('Pose sequence overlaps handoff');
   }
   if(c.pose!==undefined||c.poseKeys!==undefined){
-   if(!['idle','talk','sit'].includes(c.action)||c.locomotion||c.to||
+   const walking=c.bodyMode==='upper'&&['walk','run'].includes(c.action)&&c.locomotion==='grounded'&&c.to;
+   if((!walking&&(!['idle','talk','sit'].includes(c.action)||c.locomotion||c.to))||
       (c.pose!==undefined&&!validPose(c.pose,c.bodyMode,c.supportFoot)))throw Error('Invalid stationary pose');
   }
   if(c.actingGesture!==undefined&&!ACTING_GESTURES.includes(c.actingGesture))throw Error('Invalid acting gesture');
@@ -241,6 +242,7 @@ function validPose(pose,mode,support){
   Object.entries(pose).every(([k,v])=>{
    if(!Array.isArray(v)||v.length!==3||!v.every(Number.isFinite))return false;
    if(mode&&Object.hasOwn(bodyLimits,k)){
+    if(mode==='upper'&&['hipOffset','pelvis'].includes(k))return false;
     if(/(Leg|Knee|Foot)$/.test(k)&&(mode!=='manual'||support&&k.startsWith(support)))return false;
     if(k.endsWith('Knee')&&v[0]<0||k==='hipOffset'&&v[1]>.12)return false;
     return v.every((x,i)=>Math.abs(x)<=bodyLimits[k][i]);
@@ -272,14 +274,16 @@ function plantLegs(j,support){
  }
 }
 function bodyPose(j,pose,w,mode,support){
- const hip=j.pelvis;
- // The skeleton stores its pelvis at the root. Rotate about the hip sockets.
- const pivot=hip.position.clone().set(0,.925,0);
- const offset=hip.position.clone().set(...(pose.hipOffset??[0,0,0]));
- const q=hip.quaternion.clone().setFromEuler(hip.rotation.clone().set(...(pose.pelvis??[0,0,0])));
- hip.quaternion.slerp(q,w);
- offset.add(pivot).sub(pivot.applyQuaternion(hip.quaternion));
- hip.position.lerp(offset,w);
+ if(mode!=='upper'){
+  const hip=j.pelvis;
+  // The skeleton stores its pelvis at the root. Rotate about the hip sockets.
+  const pivot=hip.position.clone().set(0,.925,0);
+  const offset=hip.position.clone().set(...(pose.hipOffset??[0,0,0]));
+  const q=hip.quaternion.clone().setFromEuler(hip.rotation.clone().set(...(pose.pelvis??[0,0,0])));
+  hip.quaternion.slerp(q,w);
+  offset.add(pivot).sub(pivot.applyQuaternion(hip.quaternion));
+  hip.position.lerp(offset,w);
+ }
  for(const side of ['left','right']){
   const delta=pose[side+'Shoulder'],arm=j[side+'Arm'];
   if(delta)arm.position.addScaledVector(arm.position.clone().set(...delta),w);
@@ -337,10 +341,10 @@ export function applyPoseTargets(actors,owners,t,attachments=[]){
   const c=info.clip,a=actors.get(id);
   if(!a?.root.visible||(!c?.pose&&!c?.poseKeys))continue;
   // Only opt-in keys can drive a held prop. Attachment positions resolve after posing.
-  if(actingBlocked(id,info,t,c.poseKeys?[]:attachments))continue;
+  if(actingBlocked(id,info,t,c.poseKeys||c.bodyMode==='upper'?[]:attachments))continue;
   const pose=c.poseKeys?(c.poseSparse?sampleSparse:sampleKeys)(c.poseKeys,t-c.start,c.poseEase):c.pose;
   const fade=Math.min(.25,(c.end-c.start)*.32);
-  const w=c.poseKeys?1:smooth((t-c.start)/fade)*smooth((c.end-t)/fade);
+  const w=c.poseKeys||c.bodyMode==='upper'?1:smooth((t-c.start)/fade)*smooth((c.end-t)/fade);
   for(const [key,angles] of Object.entries(pose)){
    if(c.bodyMode&&['hipOffset','pelvis','neck','leftShoulder','rightShoulder'].includes(key))continue;
    if(c.lookAt&&(key==='head'||key==='spine'))continue;
