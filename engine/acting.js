@@ -5,6 +5,7 @@ export function validateActing(project){
  if(project.acting!==undefined&&project.acting!=='expressive'&&project.acting!=='legacy')throw Error('Invalid acting mode');
  for(const c of project.performance??[]){
   if(c.faceIntensity!==undefined&&(!Number.isFinite(c.faceIntensity)||c.faceIntensity<0||c.faceIntensity>1))throw Error('Invalid face intensity');
+  if(c.poseSparse!==undefined&&(typeof c.poseSparse!=="boolean"||!c.poseKeys))throw Error("Invalid sparse pose");
   if(c.poseEase!==undefined&&(c.poseEase!=='flow'||!c.poseKeys))throw Error('Invalid pose easing');
   if(c.poseKeys!==undefined){
    const keys=c.poseKeys;
@@ -14,7 +15,7 @@ export function validateActing(project){
    for(const [i,key] of keys.entries()){
     if(!Number.isFinite(key?.time)||key.time<0||key.time>duration+1e-7||
        (i&&key.time<=keys[i-1].time)||!validPose(key.pose)||
-       Object.keys(key.pose).sort().join()!==Object.keys(keys[0].pose).sort().join())
+       !c.poseSparse&&Object.keys(key.pose).sort().join()!==Object.keys(keys[0].pose).sort().join())
      throw Error('Invalid pose key');
    }
    if((project.attachments??[]).some(a=>a.to&&a.start<c.end&&a.end>c.start&&
@@ -248,6 +249,24 @@ function sampleKeys(keys,time,ease){
   })]));
 }
 
+// Separate timelines let the gaze lead the torso without inserting
+// artificial stops in the curves of joints that were not keyed.
+const timelines=new WeakMap();
+function sampleSparse(keys,time,ease){
+ let tracks=timelines.get(keys);
+ if(!tracks){
+  tracks=new Map();
+  for(const {time,pose} of keys)for(const [name,value] of Object.entries(pose)){
+   if(!tracks.has(name))tracks.set(name,[]);
+   tracks.get(name).push({time,pose:{[name]:value}});
+  }
+  timelines.set(keys,tracks);
+ }
+ const result={};
+ for(const track of tracks.values())Object.assign(result,sampleKeys(track,time,ease));
+ return result;
+}
+
 // Sparse target poses on stationary clips. Sample from the current base pose on each seek.
 export function applyPoseTargets(actors,owners,t,attachments=[]){
  for(const [id,info] of owners){
@@ -255,7 +274,7 @@ export function applyPoseTargets(actors,owners,t,attachments=[]){
   if(!a?.root.visible||(!c?.pose&&!c?.poseKeys))continue;
   // Only opt-in keys can drive a held prop. Attachment positions resolve after posing.
   if(actingBlocked(id,info,t,c.poseKeys?[]:attachments))continue;
-  const pose=c.poseKeys?sampleKeys(c.poseKeys,t-c.start,c.poseEase):c.pose;
+  const pose=c.poseKeys?(c.poseSparse?sampleSparse:sampleKeys)(c.poseKeys,t-c.start,c.poseEase):c.pose;
   const fade=Math.min(.25,(c.end-c.start)*.32);
   const w=c.poseKeys?1:smooth((t-c.start)/fade)*smooth((c.end-t)/fade);
   for(const [key,angles] of Object.entries(pose)){

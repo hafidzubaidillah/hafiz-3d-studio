@@ -3,7 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.24.0
+# HAFIZ 3D Director — v1.25.0
+
+For pickups and placement, read references/interaction.md and examples/carry-561.json. Keep a single prop through release, time gaze before reach and leave finger detail out unless the story calls for it.
 
 For new rear walking shots, prefer the elevated follow in examples/trail-560.json so the route stays visible. Use references/camera.md and references/motion.md for framing and lateral steps.
 

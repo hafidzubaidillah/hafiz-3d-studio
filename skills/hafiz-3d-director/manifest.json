@@ -1,6 +1,6 @@
 {
-  "version": "1.24.0",
-  "studio": "5.3.60",
+  "version": "1.25.0",
+  "studio": "5.3.61",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -176,13 +176,20 @@
         "pick up",
         "interaksi",
         "interaction",
-        "tangan"
+        "tangan",
+        "carry",
+        "menaruh",
+        "meletakkan",
+        "mengangkat",
+        "poseSparse",
+        "melepas"
       ],
       "needs": [
         "acting",
         "characters"
       ],
       "examples": [
+        "examples/carry-561.json",
         "examples/phone-549.json"
       ]
     },

@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Mengambil dan meletakkan benda • 5.3.61
+
+[Contoh 6 detik](skills/hafiz-3d-director/examples/carry-561.json) memperlihatkan Hafiz memindahkan satu roti antar piring. Gunakan `carry` pada attachment untuk menentukan titik pegang, waktu mengambil, lintasan dan titik lepas. Aktifkan `poseSparse` untuk mengatur waktu tatapan, badan dan lengan secara terpisah. [Panduan interaksi](skills/hafiz-3d-director/references/interaction.md).
+
 ## Kamera lebih tinggi dan langkah menyamping • 5.3.60
 
 [Contoh 10 detik](skills/hafiz-3d-director/examples/trail-560.json) menampilkan tikungan dari belakang, putaran kamera ke wajah, langkah mundur dan gerakan menyamping. Gunakan `"trailRise":2.2` di dalam rig follow untuk membuka pandangan ke jalan. Nilainya turun perlahan selama putaran arrive. Untuk melangkah ke samping gunakan `"sidestep":"right"` atau `"sidestep":"left"` pada walk grounded. Proyek lama mempertahankan komposisinya.

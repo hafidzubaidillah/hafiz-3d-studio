@@ -1,3 +1,8 @@
+## Studio 5.3.61 + Director 1.25.0 — 2026-12-29
+
+- Support independent joint timing on stationary clips with poseSparse.
+- Add carry attachments for one-handed pickup, transport and release. Solve the wrist target from the prop path with optional tabletop clearance and preserve each drop on seek. Include a 6 s demo and regression tests.
+
 ## Studio 5.3.60 + Director 1.24.0 — 2026-12-29
 
 - Elevate the trailing camera and lead the route with trailRise. Return to the original composition during arrival.

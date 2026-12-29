@@ -141,6 +141,27 @@ def check_sources(s):
                         and 0<=key[1]<=1,"Invalid lamp key")
                 last=key[0]
 
+def check_carry(rows,tracks,objects):
+    top={o.get("id") for o in objects}
+    for a in rows:
+        if "carry" not in a: continue
+        c=a["carry"]
+        require(a["object"] in top and a.get("joint") in ("leftHand","rightHand") and "to" not in a and "offset" not in a,"Use a top-level carry object and one hand")
+        require(isinstance(c,dict) and vector(c.get("grip")) and number(c.get("pick")) and c["pick"]>0 and number(c.get("clearance",0)) and 0<=c.get("clearance",0)<=.35,"Invalid carry grip, clearance or pickup")
+        keys=c.get("keys")
+        require(isinstance(keys,list) and 2<=len(keys)<=64,"Use 2–64 carry keys")
+        prev=c["pick"]
+        for k in keys:
+            require(isinstance(k,dict) and number(k.get("time")) and prev<k["time"]<a["end"]-a["start"] and vector(k.get("position")),"Invalid carry time or position")
+            prev=k["time"]
+        require(not any(t.get("target")==a["object"] and t.get("property")=="position" for t in tracks),"Carry conflicts with position track")
+        for b in rows:
+            if a is b: continue
+            require(b["object"]!=a["object"] or "carry" in b,"Mixed attachment and carry")
+            if a["start"]<b["end"] and b["start"]<a["end"]:
+                for anchor in (b,b.get("to")):
+                    if isinstance(anchor,dict): require(anchor.get("actor")!=a["actor"] or anchor.get("joint")!=a["joint"],"Overlapping hand use")
+
 def timeline(p,d,actors,ids,seen,location=None):
     check_effects(p.get("effects",[]))
     for e in p.get("effects",[]): require(window(e,d),"Invalid effect interval")
@@ -226,6 +247,7 @@ def timeline(p,d,actors,ids,seen,location=None):
         require(number(a.get("intensity",0)) and 0<=a.get("intensity",0)<=1,"Invalid intensity")
         require(number(a.get("faceIntensity",0)) and 0<=a.get("faceIntensity",0)<=1,"Invalid face intensity")
         require(a.get("actingGesture","auto") in {"auto","explain","shrug","recoil","laugh","insist","think","celebrate","listen"},"Invalid acting gesture")
+        if "poseSparse" in a: require(type(a["poseSparse"]) is bool and "poseKeys" in a,"Invalid sparse pose")
         if "poseEase" in a: require(a["poseEase"]=="flow" and "poseKeys" in a,"Invalid pose easing")
         poses=[a["pose"]] if "pose" in a else []
         if "poseKeys" in a:
@@ -236,7 +258,7 @@ def timeline(p,d,actors,ids,seen,location=None):
                 require(isinstance(key,dict) and number(key.get("time")) and 0<=key["time"]<=a["end"]-a["start"]+1e-7 and key["time"]>prev,"Invalid pose time")
                 prev=key["time"]
                 pose=key.get("pose")
-                require(isinstance(pose,dict) and (not poses or pose.keys()==poses[0].keys()),"Invalid pose key")
+                require(isinstance(pose,dict) and (a.get("poseSparse") or not poses or pose.keys()==poses[0].keys()),"Invalid pose key")
                 poses.append(pose)
             for item in p.get("attachments",[]):
                 if item.get("to") and item["start"]<a["end"] and item["end"]>a["start"]:
@@ -291,6 +313,7 @@ def timeline(p,d,actors,ids,seen,location=None):
     for a in p.get("attachments",[]):
         require(window(a,d) and a.get("actor") in actors and a.get("object") in ids and a.get("joint") in {"leftHand","rightHand"},"Invalid attachment")
     no_overlap(p.get("attachments",[]),lambda r:r["object"])
+    check_carry(p.get("attachments",[]),p.get("tracks",[]),(location or p).get("objects",[]))
     joints="root spine pelvis head leftFoot rightFoot leftArm rightArm leftLeg rightLeg mouth leftElbow rightElbow leftKnee rightKnee leftHand rightHand".split()
     tracks(p.get("tracks",[]),d,ids|{a+"."+j for a in actors for j in joints},seen,{a+"."+j for a in actors for j in "head leftArm rightArm leftElbow rightElbow leftHand rightHand".split()})
 def glb_check(path):
@@ -381,6 +404,10 @@ def validate(p,root):
                 require(s["id"] not in scenes and s["location"] in locations,"Invalid scene");scenes.add(s["id"])
                 span=duration(s["duration"]);timeline(s,span,actors,ids,seen,locations[s["location"]]);d+=span
             duration(d)
+            all_attachments=[a for sc in p["scenes"] for a in sc.get("attachments",[])]
+            held={a["object"] for a in all_attachments if "carry" in a}
+            require(not any(a["object"] in held and "carry" not in a for a in all_attachments),"Mixed attachment and carry")
+            require(not any(t.get("target") in held and t.get("property")=="position" for t in all_tracks),"Carry conflicts with story position track")
         else:
             require(p.get("version")==1 and p.get("character")=="HAFIZ_001","Invalid built-in project")
             d=duration(p.get("duration"));objects(p.get("objects",[]),ids);timeline(p,d,actors,ids,seen)

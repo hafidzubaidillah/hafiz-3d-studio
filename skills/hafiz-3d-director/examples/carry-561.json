@@ -1,0 +1,913 @@
+{
+  "version": 1,
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "aspect": "portrait",
+  "character": "HAFIZ_001",
+  "title": "Hafiz \u2022 Roti terakhir",
+  "duration": 6,
+  "shots": [
+    {
+      "start": 0,
+      "end": 6,
+      "hideCharacter": false,
+      "environment": "custom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "sources": {
+        "direction": [
+          3,
+          5,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              -2,
+              3,
+              2
+            ],
+            "color": "#ffecd6",
+            "power": 10,
+            "range": 8
+          }
+        ]
+      },
+      "scenery": "off",
+      "orbit": {
+        "actor": "hafiz",
+        "from": 32,
+        "to": -10,
+        "height": 2.96,
+        "aim": 1.67,
+        "radius": 6.05
+      }
+    }
+  ],
+  "objects": [
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.08,
+        0
+      ],
+      "size": [
+        25,
+        0.16,
+        25
+      ],
+      "color": "#c68c58"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        0.895,
+        0.91
+      ],
+      "size": [
+        3.8,
+        0.11,
+        1.19
+      ],
+      "color": "#bf7545"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        0.414,
+        0.95
+      ],
+      "size": [
+        3.48,
+        0.83,
+        0.98
+      ],
+      "color": "#24504c"
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        0.68,
+        0.967,
+        0.515
+      ],
+      "size": [
+        0.535,
+        0.034,
+        0.535
+      ],
+      "color": "#f0ddaa",
+      "finish": "ceramic"
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        0.68,
+        0.988,
+        0.515
+      ],
+      "size": [
+        0.465,
+        0.012,
+        0.465
+      ],
+      "color": "#fff6df"
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        0.105,
+        0.967,
+        0.515
+      ],
+      "size": [
+        0.535,
+        0.034,
+        0.535
+      ],
+      "color": "#7bcfc1",
+      "finish": "ceramic"
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        0.105,
+        0.988,
+        0.515
+      ],
+      "size": [
+        0.465,
+        0.012,
+        0.465
+      ],
+      "color": "#fff6df"
+    },
+    {
+      "type": "group",
+      "id": "roti",
+      "position": [
+        0.68,
+        1.085,
+        0.515
+      ],
+      "children": [
+        {
+          "type": "sphere",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.402,
+            0.182,
+            0.306
+          ],
+          "color": "#d07924"
+        },
+        {
+          "type": "sphere",
+          "position": [
+            0,
+            -0.042,
+            0
+          ],
+          "size": [
+            0.381,
+            0.083,
+            0.287
+          ],
+          "color": "#ffbf5e"
+        },
+        {
+          "type": "sphere",
+          "position": [
+            -0.103,
+            0.065155,
+            0
+          ],
+          "size": [
+            0.041,
+            0.039,
+            0.184
+          ],
+          "color": "#ffdf90",
+          "rotation": [
+            0,
+            -0.38,
+            0.206
+          ]
+        },
+        {
+          "type": "sphere",
+          "position": [
+            0,
+            0.077,
+            0
+          ],
+          "size": [
+            0.041,
+            0.039,
+            0.184
+          ],
+          "color": "#ffdf90",
+          "rotation": [
+            0,
+            -0.38,
+            0
+          ]
+        },
+        {
+          "type": "sphere",
+          "position": [
+            0.103,
+            0.065155,
+            0
+          ],
+          "size": [
+            0.041,
+            0.039,
+            0.184
+          ],
+          "color": "#ffdf90",
+          "rotation": [
+            0,
+            -0.38,
+            -0.206
+          ]
+        }
+      ]
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        -0.74,
+        1.124,
+        0.8
+      ],
+      "size": [
+        0.31,
+        0.348,
+        0.31
+      ],
+      "color": "#258587",
+      "finish": "ceramic"
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        -0.74,
+        1.3,
+        0.8
+      ],
+      "size": [
+        0.28,
+        0.008,
+        0.28
+      ],
+      "color": "#512714"
+    },
+    {
+      "type": "torus",
+      "position": [
+        -0.901,
+        1.134,
+        0.8
+      ],
+      "majorRadius": 0.09,
+      "radius": 0.023,
+      "color": "#258587"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        2,
+        -2.5
+      ],
+      "size": [
+        11,
+        5,
+        0.18
+      ],
+      "color": "#417a73"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        0.8,
+        -2.34
+      ],
+      "size": [
+        10,
+        1.6,
+        0.18
+      ],
+      "color": "#224941"
+    },
+    {
+      "type": "box",
+      "position": [
+        0,
+        1.64,
+        -2.32
+      ],
+      "size": [
+        10,
+        0.085,
+        0.18
+      ],
+      "color": "#e1b371"
+    },
+    {
+      "type": "box",
+      "position": [
+        -2.85,
+        2.8,
+        -2.27
+      ],
+      "size": [
+        1.49,
+        1.88,
+        0.095
+      ],
+      "color": "#e5bc85"
+    },
+    {
+      "type": "box",
+      "position": [
+        -2.85,
+        2.8,
+        -2.2
+      ],
+      "size": [
+        1.38,
+        1.75,
+        0.055
+      ],
+      "color": "#a9d5d8"
+    },
+    {
+      "type": "box",
+      "position": [
+        -2.85,
+        2.77,
+        -2.12
+      ],
+      "size": [
+        1.46,
+        0.065,
+        0.055
+      ],
+      "color": "#fff2ca"
+    },
+    {
+      "type": "box",
+      "position": [
+        -2.85,
+        2.77,
+        -2.12
+      ],
+      "size": [
+        0.06,
+        1.8,
+        0.055
+      ],
+      "color": "#fff2ca"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.2,
+        2.8,
+        -2.27
+      ],
+      "size": [
+        1.49,
+        1.88,
+        0.095
+      ],
+      "color": "#e5bc85"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.2,
+        2.8,
+        -2.2
+      ],
+      "size": [
+        1.38,
+        1.75,
+        0.055
+      ],
+      "color": "#a9d5d8"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.2,
+        2.77,
+        -2.12
+      ],
+      "size": [
+        1.46,
+        0.065,
+        0.055
+      ],
+      "color": "#fff2ca"
+    },
+    {
+      "type": "box",
+      "position": [
+        -1.2,
+        2.77,
+        -2.12
+      ],
+      "size": [
+        0.06,
+        1.8,
+        0.055
+      ],
+      "color": "#fff2ca"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.45,
+        2.8,
+        -2.27
+      ],
+      "size": [
+        1.49,
+        1.88,
+        0.095
+      ],
+      "color": "#e5bc85"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.45,
+        2.8,
+        -2.2
+      ],
+      "size": [
+        1.38,
+        1.75,
+        0.055
+      ],
+      "color": "#a9d5d8"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.45,
+        2.77,
+        -2.12
+      ],
+      "size": [
+        1.46,
+        0.065,
+        0.055
+      ],
+      "color": "#fff2ca"
+    },
+    {
+      "type": "box",
+      "position": [
+        0.45,
+        2.77,
+        -2.12
+      ],
+      "size": [
+        0.06,
+        1.8,
+        0.055
+      ],
+      "color": "#fff2ca"
+    },
+    {
+      "type": "box",
+      "position": [
+        2.1,
+        2.8,
+        -2.27
+      ],
+      "size": [
+        1.49,
+        1.88,
+        0.095
+      ],
+      "color": "#e5bc85"
+    },
+    {
+      "type": "box",
+      "position": [
+        2.1,
+        2.8,
+        -2.2
+      ],
+      "size": [
+        1.38,
+        1.75,
+        0.055
+      ],
+      "color": "#a9d5d8"
+    },
+    {
+      "type": "box",
+      "position": [
+        2.1,
+        2.77,
+        -2.12
+      ],
+      "size": [
+        1.46,
+        0.065,
+        0.055
+      ],
+      "color": "#fff2ca"
+    },
+    {
+      "type": "box",
+      "position": [
+        2.1,
+        2.77,
+        -2.12
+      ],
+      "size": [
+        0.06,
+        1.8,
+        0.055
+      ],
+      "color": "#fff2ca"
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        -1.9,
+        3.88,
+        -1.4
+      ],
+      "size": [
+        0.035,
+        1.32,
+        0.035
+      ],
+      "color": "#424549"
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        -1.9,
+        3.32,
+        -1.4
+      ],
+      "size": [
+        0.56,
+        0.13,
+        0.56
+      ],
+      "color": "#ca592b"
+    },
+    {
+      "type": "sphere",
+      "position": [
+        -1.9,
+        3.26,
+        -1.4
+      ],
+      "size": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "color": "#ffe7a1"
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        0.61,
+        3.88,
+        -1.4
+      ],
+      "size": [
+        0.035,
+        1.32,
+        0.035
+      ],
+      "color": "#424549"
+    },
+    {
+      "type": "cylinder",
+      "position": [
+        0.61,
+        3.32,
+        -1.4
+      ],
+      "size": [
+        0.56,
+        0.13,
+        0.56
+      ],
+      "color": "#ca592b"
+    },
+    {
+      "type": "sphere",
+      "position": [
+        0.61,
+        3.26,
+        -1.4
+      ],
+      "size": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "color": "#ffe7a1"
+    }
+  ],
+  "tracks": [],
+  "acting": "expressive",
+  "performance": [
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "expression": "happy",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "start": 0,
+      "end": 6,
+      "poseEase": "flow",
+      "poseKeys": [
+        {
+          "time": 0,
+          "pose": {
+            "head": [
+              0.03,
+              0,
+              0
+            ],
+            "spine": [
+              0,
+              0,
+              0
+            ],
+            "leftArm": [
+              -0.12,
+              0,
+              -0.145
+            ],
+            "leftElbow": [
+              -0.35,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 0.34,
+          "pose": {
+            "head": [
+              0.21,
+              0.33,
+              -0.02
+            ]
+          }
+        },
+        {
+          "time": 0.65,
+          "pose": {
+            "head": [
+              0.34,
+              0.36,
+              -0.05
+            ],
+            "spine": [
+              0.08,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 1.4,
+          "pose": {
+            "head": [
+              0.27,
+              0.39,
+              -0.04
+            ],
+            "spine": [
+              0.1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 2.15,
+          "pose": {
+            "leftArm": [
+              -0.19,
+              0,
+              -0.23
+            ],
+            "leftElbow": [
+              -0.55,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 2.4,
+          "pose": {
+            "head": [
+              0.18,
+              0.25,
+              0.06
+            ],
+            "spine": [
+              0.05,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 3,
+          "pose": {
+            "head": [
+              0.22,
+              0.22,
+              -0.06
+            ],
+            "spine": [
+              0.04,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 3.63,
+          "pose": {
+            "head": [
+              0.24,
+              0.08,
+              0.01
+            ]
+          }
+        },
+        {
+          "time": 4.25,
+          "pose": {
+            "head": [
+              0.28,
+              0.06,
+              0.04
+            ],
+            "spine": [
+              0.12,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 4.51,
+          "pose": {
+            "leftElbow": [
+              -0.37,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 4.8,
+          "pose": {
+            "head": [
+              0.26,
+              0.05,
+              0.03
+            ],
+            "spine": [
+              0.08,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 5.65,
+          "pose": {
+            "head": [
+              0.01,
+              -0.05,
+              -0.07
+            ],
+            "spine": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 6,
+          "pose": {
+            "head": [
+              0.01,
+              -0.05,
+              -0.07
+            ],
+            "spine": [
+              0,
+              0,
+              0
+            ],
+            "leftArm": [
+              -0.12,
+              0,
+              -0.145
+            ],
+            "leftElbow": [
+              -0.35,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "poseSparse": true
+    }
+  ],
+  "attachments": [
+    {
+      "actor": "hafiz",
+      "joint": "rightHand",
+      "object": "roti",
+      "start": 0.55,
+      "end": 5.45,
+      "carry": {
+        "grip": [
+          0,
+          0.247,
+          -0.05
+        ],
+        "keys": [
+          {
+            "time": 1.7,
+            "position": [
+              0.58,
+              1.399,
+              0.55
+            ]
+          },
+          {
+            "time": 2.32,
+            "position": [
+              0.58,
+              1.399,
+              0.55
+            ]
+          },
+          {
+            "time": 3.08,
+            "position": [
+              0.17,
+              1.35,
+              0.54
+            ]
+          },
+          {
+            "time": 3.84,
+            "position": [
+              0.105,
+              1.085,
+              0.515
+            ]
+          }
+        ],
+        "pick": 0.96,
+        "clearance": 0.105
+      }
+    }
+  ]
+}

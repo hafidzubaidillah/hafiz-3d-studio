@@ -1,3 +1,21 @@
+## Picking up and setting down • Studio 5.3.61
+
+See examples/carry-561.json. Use one named top-level object (a group for a complete prop). Set the initial position on the object. Use one entry in attachments per movement.
+
+```json
+{"actor":"hafiz","joint":"rightHand","object":"roti","start":0.55,"end":5.45,
+ "carry":{"grip":[0,0.247,-0.05],"pick":0.96,"clearance":0.105,
+ "keys":[{"time":1.7,"position":[0.58,1.399,0.55]},
+         {"time":2.32,"position":[0.58,1.399,0.55]},
+         {"time":3.08,"position":[0.17,1.35,0.54]},
+         {"time":3.84,"position":[0.105,1.085,0.515]}]}}
+```
+
+- All carry times are seconds from attachment start. The prop stays put during approach. Contact starts at pick. Author 2–64 strictly increasing keys after pick and before end minus start. The last key sets the resting position while the wrist withdraws. A later carry of the same object starts there. Repeat positions to hold.
+- grip is the wrist offset from prop origin in scene axes. Orient the item beforehand. The palm faces down. Either hand works. Optional clearance between 0 and 0.35 adds an overhead approach and exit in the torso frame. Try 0.10 for small tabletop items. Keep the elbow free and the wrist near the shoulder, within 0.618 local units for this rig. Check every frame for reach. Move the character closer, bend the spine or adjust the path if the renderer reports a time and object. The packer checks data, the renderer checks reach.
+- The carry owns the arm including wrist and elbow. Keep the actor visible. Avoid arm tracks during carry. Do not mix a position track, normal attachment, offset or handoff with carry on that prop. Use separate non-overlapping windows to pick it up again. Plan clearance for surrounding geometry and rest the base on the real surface. No automatic collision or gravity is implied.
+- On idle, talk or sit set `"poseSparse":true` with poseKeys to key each joint independently. Every timestamp can name different joints. Each channel holds its first and last values outside its keyed range. Use `"poseEase":"flow"` for smooth motion and lead with the gaze before the body. Leave the active hand to carry.
+
 ## timed poses with handheld props
 
 Use performance `poseKeys` instead of `pose` for a timed sequence on idle, sit or talk without travel. See examples/phone-549.json. Each of 2–64 keys has clip-relative time in seconds and the same joint names, e.g. `"poseKeys":[{"time":0,"pose":{"head":[0,0,0]}},{"time":0.6,"pose":{"head":[0.25,0,0]}}]`. Times must increase within clip duration. Absolute local XYZ radians per axis are bounded by ±0.85 for head, ±0.42 for spine and ±2.4 for left/right Arm, Elbow and Hand. Smooth interpolation holds endpoints. Match neighboring poses at cuts. Avoid redundant keys as each key eases to a stop.
