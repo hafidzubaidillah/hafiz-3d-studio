@@ -45,6 +45,12 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Suasana lingkungan • 5.3.68
+
+Coba [Pagi di Kampung](skills/hafiz-3d-director/examples/morning-568.json) dengan opsi **Lingkungan hidup** aktif. Hafiz melewati teras rumah, mampir ke toko, lalu disapa teman di sekolah.
+
+Atur `dressing` pada shot menjadi `balanced` untuk suasana sehari-hari, `quiet` untuk latar lebih sederhana, atau `classic` untuk tampilan lama. Di lokasi custom tanpa properti khusus, Studio menyesuaikan detail dengan jumlah pemeran yang terlihat. AI tetap menentukan orang dan aktivitas sesuai naskah. Baca [panduan lingkungan](skills/hafiz-3d-director/references/living-environment.md) untuk cakupan dan contoh penempatan.
+
 ## Pantulan permukaan air • 5.3.67
 
 Efek `water` sekarang memantulkan karakter, objek dan nyala api sesuai posisi kamera. Lihat [contoh kolam malam](skills/hafiz-3d-director/examples/reflection-567.json). Atur `reflection` dari 0 sampai 1 pada efek air. Nilai bawaan 0.62. Gunakan 0 jika pratinjau terasa berat. Genangan `puddle` tetap dekoratif.

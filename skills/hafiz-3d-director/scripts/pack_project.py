@@ -188,6 +188,7 @@ def timeline(p,d,actors,ids,seen,location=None):
     last=0
     for index,s in enumerate(p.get("shots",[])):
         check_sources(s)
+        if "dressing" in s: require(s["dressing"] in ("classic","quiet","balanced"),"Invalid scenery dressing")
         if "slowMotion" in s:
             m=s["slowMotion"]
             require(isinstance(m,dict) and all(number(m.get(k)) for k in ("at","duration","rate","ramp")) and number(s.get("start")) and number(s.get("end")),"Invalid slow motion fields")
@@ -253,7 +254,7 @@ def timeline(p,d,actors,ids,seen,location=None):
             require(isinstance(o,dict) and o.get("actor") in actors and all(number(o.get(k)) for k in ("from","to","height","aim","radius")) and .5<=o["radius"]<=100 and max(abs(o["from"]),abs(o["to"]))<=3600 and max(abs(o["height"]),abs(o["aim"]))<=100 and "camera" not in s.get("cinematic",{}),"Invalid orbit")
         last=s["end"]
         for a,c in s.get("cast",{}).items():
-            require(a in actors-{"hafiz"} and vector(c.get("position")) and c.get("motion","idle") in MOTIONS, "Invalid shot cast")
+            require(a in actors-{"hafiz"} and isinstance(c,dict) and vector(c.get("position")) and c.get("motion","idle") in ("idle","walk","talk","wave") and c.get("expression","neutral") in ("neutral","surprised") and number(c.get("yaw",0)) and isinstance(c.get("visible",True),bool), "Invalid shot cast. Use performance for other expressions.")
         local=s["end"]-s["start"]; cin=s.get("cinematic",{}); prev=-1
         for k in cin.get("camera",[]):
             t=k.get("time")

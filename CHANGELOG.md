@@ -1,3 +1,8 @@
+## Studio 5.3.68 + Director 1.32.0 — 2026-12-29
+
+- Add balanced and quiet dressing for village, market, warung, street and yard. Keep one automatic density per location based on peak visible cast. Keep classic scenery for authored custom sets and allow explicit overrides.
+- Add a three-location example and check shot cast expressions during packaging.
+
 ## Studio 5.3.67 + Director 1.31.0 — 2026-12-29
 
 - Project the posed scene onto horizontal water from the reflected camera position. Clip underwater geometry and distort reflections with waves and wakes. Add adjustable strength and a night example with two fires.

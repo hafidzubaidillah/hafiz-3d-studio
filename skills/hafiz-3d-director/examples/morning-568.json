@@ -1,0 +1,359 @@
+{
+  "format": "hafiz-story-v1",
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "title": "Hafiz \u2022 Pagi di Kampung",
+  "aspect": "portrait",
+  "locations": [
+    {
+      "id": "village",
+      "objects": [
+        {
+          "id": "floor0",
+          "type": "box",
+          "size": [
+            38,
+            0.16,
+            34
+          ],
+          "position": [
+            0,
+            -0.125,
+            0
+          ],
+          "color": "#b4a48a"
+        }
+      ]
+    },
+    {
+      "id": "warung",
+      "objects": [
+        {
+          "id": "floor1",
+          "type": "box",
+          "size": [
+            38,
+            0.16,
+            34
+          ],
+          "position": [
+            0,
+            -0.125,
+            0
+          ],
+          "color": "#c2b69b"
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "objects": [
+        {
+          "id": "floor2",
+          "type": "box",
+          "size": [
+            38,
+            0.16,
+            34
+          ],
+          "position": [
+            0,
+            -0.082,
+            0
+          ],
+          "color": "#c6ad87"
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "beat0",
+      "location": "village",
+      "duration": 4,
+      "shots": [
+        {
+          "start": 0,
+          "end": 4,
+          "motion": "idle",
+          "position": [
+            0,
+            0,
+            1
+          ],
+          "camera": "wide",
+          "scenery": "village",
+          "dressing": "balanced",
+          "contactFloor": 0,
+          "timeOfDay": "morning",
+          "sources": {
+            "direction": [
+              3,
+              6,
+              5
+            ],
+            "lamps": [
+              {
+                "position": [
+                  -3,
+                  4,
+                  4
+                ],
+                "power": 25,
+                "range": 9,
+                "color": "#ffead1"
+              }
+            ]
+          },
+          "eye": [
+            -3.65,
+            2.67,
+            12.72
+          ],
+          "eyeEnd": [
+            1.66,
+            2.34,
+            10.95
+          ],
+          "target": [
+            0,
+            1.69,
+            0.45
+          ]
+        }
+      ],
+      "performance": [
+        {
+          "action": "walk",
+          "position": [
+            -0.79,
+            0,
+            -0.32
+          ],
+          "curve": [
+            -0.24,
+            0,
+            1.48
+          ],
+          "to": [
+            0.58,
+            0,
+            2.39
+          ],
+          "locomotion": "grounded",
+          "gait": "natural",
+          "actor": "hafiz",
+          "start": 0,
+          "end": 4
+        }
+      ]
+    },
+    {
+      "id": "beat1",
+      "location": "warung",
+      "duration": 4,
+      "shots": [
+        {
+          "start": 0,
+          "end": 4,
+          "motion": "idle",
+          "position": [
+            0,
+            0,
+            1
+          ],
+          "camera": "wide",
+          "scenery": "warung",
+          "dressing": "balanced",
+          "contactFloor": 0,
+          "timeOfDay": "morning",
+          "sources": {
+            "direction": [
+              3,
+              6,
+              5
+            ],
+            "lamps": [
+              {
+                "position": [
+                  -3,
+                  4,
+                  4
+                ],
+                "power": 25,
+                "range": 9,
+                "color": "#ffead1"
+              }
+            ]
+          },
+          "eye": [
+            -2.14,
+            2.36,
+            10.81
+          ],
+          "eyeEnd": [
+            -1.31,
+            2.19,
+            9.84
+          ],
+          "target": [
+            0.17,
+            1.89,
+            -0.88
+          ],
+          "cast": {
+            "sari": {
+              "position": [
+                -0.44,
+                0,
+                -2.78
+              ],
+              "motion": "talk",
+              "yaw": 0.26
+            }
+          }
+        }
+      ],
+      "performance": [
+        {
+          "action": "idle",
+          "position": [
+            0.83,
+            0,
+            0.14
+          ],
+          "yaw": -2.69,
+          "expression": "happy",
+          "actor": "hafiz",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "actor": "sari",
+          "start": 0,
+          "end": 4,
+          "position": [
+            -0.44,
+            0,
+            -2.78
+          ],
+          "yaw": 0.26,
+          "action": "talk",
+          "expression": "happy"
+        }
+      ]
+    },
+    {
+      "id": "beat2",
+      "location": "yard",
+      "duration": 4,
+      "shots": [
+        {
+          "start": 0,
+          "end": 4,
+          "motion": "idle",
+          "position": [
+            0,
+            0,
+            1
+          ],
+          "camera": "wide",
+          "scenery": "yard",
+          "dressing": "balanced",
+          "contactFloor": 0,
+          "timeOfDay": "morning",
+          "sources": {
+            "direction": [
+              3,
+              6,
+              5
+            ],
+            "lamps": [
+              {
+                "position": [
+                  -3,
+                  4,
+                  4
+                ],
+                "power": 25,
+                "range": 9,
+                "color": "#ffead1"
+              }
+            ]
+          },
+          "eye": [
+            -0.36,
+            2.37,
+            12.85
+          ],
+          "eyeEnd": [
+            0.86,
+            2.13,
+            11.64
+          ],
+          "target": [
+            0,
+            1.96,
+            0.32
+          ],
+          "cast": {
+            "raka": {
+              "position": [
+                1.0,
+                0,
+                -1.19
+              ],
+              "motion": "wave",
+              "yaw": -0.84
+            }
+          }
+        }
+      ],
+      "performance": [
+        {
+          "action": "walk",
+          "position": [
+            -0.91,
+            0,
+            2.62
+          ],
+          "to": [
+            -0.83,
+            0,
+            0.15
+          ],
+          "locomotion": "grounded",
+          "gait": "natural",
+          "actor": "hafiz",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "actor": "raka",
+          "start": 0,
+          "end": 4,
+          "position": [
+            1.0,
+            0,
+            -1.19
+          ],
+          "yaw": -0.84,
+          "action": "wave",
+          "expression": "happy"
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "id": "sari",
+      "identity": "BU_SARI_010"
+    },
+    {
+      "id": "raka",
+      "identity": "RAKA_006",
+      "outfit": "school"
+    }
+  ],
+  "outfit": "school"
+}

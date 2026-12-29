@@ -1,6 +1,6 @@
 {
-  "version": "1.31.0",
-  "studio": "5.3.67",
+  "version": "1.32.0",
+  "studio": "5.3.68",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -466,10 +466,20 @@
         "jalanan",
         "eksterior",
         "interior",
-        "background"
+        "background",
+        "dressing",
+        "balanced",
+        "suasana",
+        "kampung",
+        "warung",
+        "ramai",
+        "sepi",
+        "keramaian"
       ],
       "needs": [],
-      "examples": []
+      "examples": [
+        "examples/morning-568.json"
+      ]
     }
   },
   "assets": {
