@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.71; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.72; not a renderer."""
 import argparse
 from urllib.parse import urlsplit
 import json
@@ -386,9 +386,26 @@ def clothing(c):
 def check_wearables(project):
     aliases={"hafiz":project,**{c["id"]:c for c in project.get("cast",[])}}
     story=project.get("format")=="hafiz-story-v1"
-    require(not story or "wearables" not in project,"Put wearables in scenes")
+    require(not story or not {"wearables","clothPanels"}.intersection(project),"Put wearables in scenes")
+    panel_count=0
+    cloth_time=0
     count=0
     for scene in project["scenes"] if story else [project]:
+        panels=scene.get("clothPanels",[])
+        require(isinstance(panels,list),"Invalid cloth panels")
+        panel_count+=len(panels)
+        require(panel_count<=15,"Too many panels")
+        for e in panels:
+            require(isinstance(e,dict) and window(e,scene["duration"]),"Invalid panel times")
+            span=e["end"]-e["start"]
+            cloth_time+=span
+            require(cloth_time<=36+1e-7 and 2.4<=span<=12 and e.get("pin") in ("rail","corners","corner"),"Invalid cloth panel")
+            require(vector(e.get("position")) and all(abs(x)<=20 for x in e["position"]) and all(number(e.get(k)) and .2<=e[k]<=4 for k in ("width","height")),"Invalid panel dimensions")
+            require(isinstance(e.get("color"),str) and re.fullmatch(r"#[0-9a-fA-F]{6}",e["color"]) and number(e.get("wind",0)) and abs(e.get("wind",0))<=2,"Invalid panel color or wind")
+            require(e.get("fabric","cotton") in ("cotton","denim","jacket","scarf","stretch") and not any(k in e for k in ("to","rotation","rotationEnd")),"Invalid panel material")
+            require("release" not in e or number(e["release"]) and 1.1<=e["release"]<=span-.75,"Invalid panel release")
+            boxes=e.get("barriers",[])
+            require(isinstance(boxes,list) and len(boxes)<=8 and all(isinstance(b,list) and len(b)==6 and all(number(x) and abs(x)<=20 for x in b) and all(b[i]<b[i+3] for i in range(3)) for b in boxes),"Invalid panel barriers")
         rows=scene.get("wearables",[])
         require(isinstance(rows,list),"Invalid wearables")
         count+=len(rows)
@@ -424,9 +441,24 @@ def check_wearables(project):
                 expanded.append(row)
             fields=("position","rotation","to","rotationEnd")
             at=row.get("at")
+            if at=="cloth":
+                span=row["end"]-row["start"]
+                cloth_time+=span
+                require(cloth_time<=36+1e-7 and 2.4<=span<=12 and row["slot"] in ("top","bottom","apron","hijab","tie","bowTie","leftSock","rightSock"),"Invalid cloth slot or time")
+                require(row.get("fabric","cotton") in ("cotton","denim","jacket","scarf","stretch") and not any(k in row for k in fields),"Invalid fabric settings")
+                require("release" not in row or number(row["release"]) and 1.1<=row["release"]<=span-.75,"Invalid cloth release")
+                boxes=row.get("barriers",[])
+                require(isinstance(boxes,list) and len(boxes)<=8 and all(isinstance(b,list) and len(b)==6 and all(number(x) and abs(x)<=20 for x in b) and all(b[i]<b[i+3] for i in range(3)) for b in boxes),"Invalid cloth barriers")
+                continue
+            require(not any(k in row for k in ("fabric","release","barriers")),"Fabric settings need cloth")
             require(at in ("stored","world","leftHand","rightHand") and
                     (at!="world" or "position" in row) and
                     all(k not in row or at!="stored" and vector(row[k]) for k in fields),"Invalid wearable placement")
+        for event in expanded:
+            if event.get("at")!="cloth": continue
+            for other in expanded+scene.get("attachments",[]):
+                if other is event or other.get("actor")!=event["actor"] or other["end"]<=event["start"] or other["start"]>=event["end"]: continue
+                require(other.get("at") in ("world","stored") and not (event["slot"]=="hijab" and other.get("slot")=="brooch"),"Conflicting cloth or hand intervals")
         no_overlap(expanded,lambda r:(r["actor"],r["slot"]))
 
 def validate(p,root):
@@ -448,7 +480,7 @@ def validate(p,root):
         require(isinstance(a,list) and "HAFIZ_001" in a and len(a)<=n and all(i in allowed for i in a) and len(set(a))==len(a),"Invalid student list")
         v=p.get("views",["wide","students","teacher"])
         require(isinstance(v,list) and 1<=len(v)<=30 and all(x in ["wide","students","teacher","hafiz"] for x in v),"Invalid views")
-        require("wearables" not in p,"Wearables require a built-in cast")
+        require("wearables" not in p and "clothPanels" not in p,"Wearables require a built-in cast")
         return d,models
     if p.get("format")=="hafiz-custom-v1":
         d=duration(p.get("duration"));require(isinstance(p.get("title"),str) and p.get("aspect") in {"landscape","portrait"},"Custom title/aspect required")
@@ -502,7 +534,7 @@ def validate(p,root):
         else:
             require(p.get("version")==1 and p.get("character")=="HAFIZ_001","Invalid built-in project")
             d=duration(p.get("duration"));objects(p.get("objects",[]),ids);timeline(p,d,actors,ids,seen)
-    if "wearables" in p or p.get("format")=="hafiz-story-v1":
+    if "wearables" in p or "clothPanels" in p or p.get("format")=="hafiz-story-v1":
         require(p.get("format")!="hafiz-custom-v1","Wearables require a built-in cast")
         check_wearables(p)
     return d,models

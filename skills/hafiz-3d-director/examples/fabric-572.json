@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "aspect": "portrait",
+  "character": "HAFIZ_001",
+  "title": "HAFIZ • Kain dan gravitasi",
+  "duration": 8,
+  "shots": [
+    {
+      "start": 0,
+      "end": 4,
+      "environment": "custom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {},
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -1.32,
+              2.24,
+              5.55
+            ],
+            "target": [
+              0,
+              1.49,
+              0.22
+            ],
+            "fov": 36
+          },
+          {
+            "time": 4,
+            "eye": [
+              0.55,
+              2.24,
+              5.55
+            ],
+            "target": [
+              0,
+              1.49,
+              0.22
+            ],
+            "fov": 36
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      }
+    },
+    {
+      "start": 4,
+      "end": 8,
+      "environment": "custom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {},
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              1.15,
+              2.24,
+              5.55
+            ],
+            "target": [
+              0,
+              1.49,
+              0.22
+            ],
+            "fov": 36
+          },
+          {
+            "time": 4,
+            "eye": [
+              2.1,
+              2.24,
+              5.55
+            ],
+            "target": [
+              0,
+              1.49,
+              0.22
+            ],
+            "fov": 36
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "type": "group",
+      "id": "studio",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "children": [
+        {
+          "type": "box",
+          "position": [
+            3,
+            -0.1,
+            0
+          ],
+          "size": [
+            40,
+            0.2,
+            36
+          ],
+          "color": "#d3dce7",
+          "edgeRadius": 0,
+          "surface": "plain"
+        },
+        {
+          "type": "box",
+          "position": [
+            3,
+            5,
+            -12
+          ],
+          "size": [
+            40,
+            10,
+            0.1
+          ],
+          "color": "#e9e4dc",
+          "edgeRadius": 0,
+          "surface": "plain"
+        }
+      ]
+    }
+  ],
+  "tracks": [],
+  "cast": [],
+  "wearables": [
+    {
+      "actor": "hafiz",
+      "slot": "top",
+      "start": 0.1,
+      "end": 3.9,
+      "at": "cloth",
+      "fabric": "jacket"
+    },
+    {
+      "actor": "hafiz",
+      "slot": "top",
+      "start": 4.1,
+      "end": 8,
+      "at": "cloth",
+      "fabric": "jacket",
+      "release": 1.98
+    }
+  ]
+}

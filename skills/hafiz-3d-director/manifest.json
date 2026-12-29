@@ -1,6 +1,6 @@
 {
-  "version": "1.35.0",
-  "studio": "5.3.71",
+  "version": "1.36.0",
+  "studio": "5.3.72",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -497,6 +497,29 @@
       "needs": [],
       "examples": [
         "examples/morning-568.json"
+      ]
+    },
+    "fabric": {
+      "file": "references/fabric.md",
+      "keywords": [
+        "cloth",
+        "fabric",
+        "kain",
+        "tirai",
+        "handuk",
+        "kain jatuh",
+        "lepas jaket",
+        "melepas pakaian",
+        "lepas baju",
+        "gravitasi",
+        "jaket"
+      ],
+      "needs": [
+        "characters"
+      ],
+      "examples": [
+        "examples/fabric-572.json",
+        "examples/panels-572.json"
       ]
     }
   },

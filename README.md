@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Kain dan kontak tangan • 5.3.72
+
+Buka [panduan kain](skills/hafiz-3d-director/references/fabric.md), [contoh jaket](skills/hafiz-3d-director/examples/fabric-572.json) dan [tirai serta handuk](skills/hafiz-3d-director/examples/panels-572.json). Mode cloth mengatur kedua lengan, deformasi dan pelepasan pakaian luar pada aktor diam. Panel kain mendukung angin dan penjepit. Benturan furnitur memerlukan kotak yang diatur di proyek.
+
 ## Lapisan olahraga • 5.3.71
 
 Gunakan [contoh perubahan kostum](skills/hafiz-3d-director/examples/layers-571.json) untuk menyimpan semua slot bawaan dengan satu interval wearables per aktor. Kaus kaki kanan dan kiri dapat diatur terpisah. Profil dasar khusus Mama, Bu Ratna dan Bu Sari mengikuti identitas. Proyek lama tetap dapat menggunakan slot individual.

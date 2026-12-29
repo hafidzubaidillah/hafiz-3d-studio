@@ -3,7 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.35.0
+# HAFIZ 3D Director — v1.36.0
+
+For a two-hand outer garment removal, release, curtain or falling towel, read references/fabric.md. Use examples/fabric-572.json or examples/panels-572.json. Keep the performer stationary and reserve both hands for cloth. For rigid items use regular attachments.
 
 For character layers and removable accessories, read references/characters.md and examples/layers-570.json. For a full wardrobe change use slot all with at stored as in examples/layers-571.json. For individual items use supported slots only. Keep the base outfit permanent. Plan cuts or explicit hand and placement cues for each transfer.
 

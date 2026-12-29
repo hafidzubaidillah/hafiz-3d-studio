@@ -29,7 +29,7 @@ Use the existing HAFIZ_001 actor, registered identities for recurring family and
 
 ## Lapisan karakter dan aksesori
 
-Studio 5.3.71 membaca `wearables` pada proyek versi 1 atau di setiap scene cerita. Waktu lokal dalam detik, mulai inklusif, akhir eksklusif. Di luar interval benda dikenakan. Maksimal 300 interval per proyek. Satu slot per karakter tidak boleh punya interval tumpang tindih. Kelas otomatis dan proyek GLB terpisah belum mendukungnya.
+Studio 5.3.72 membaca `wearables` pada proyek versi 1 atau di setiap scene cerita. Waktu lokal dalam detik, mulai inklusif, akhir eksklusif. Di luar interval benda dikenakan. Maksimal 300 interval per proyek. Satu slot per karakter tidak boleh punya interval tumpang tindih. Kelas otomatis dan proyek GLB terpisah belum mendukungnya.
 
 ```json
 "wearables": [
@@ -44,7 +44,7 @@ Studio 5.3.71 membaca `wearables` pada proyek versi 1 atau di setiap scene cerit
 - Papa, Raka dan NPC berkacamata memiliki glasses. Naufal memiliki headphones. Pak Bayu memiliki cap. Hana memiliki leftBow dan rightBow. Bimo atau NPC spike memiliki headband. Nisa atau NPC bob memiliki hairpin. Bu Sari atau NPC bun memiliki hairTie.
 - Tie memakai nama tie untuk school atau blazer. Apron memakai apron untuk Bu Sari default atau wardrobe apron. Hana dan Nisa default memiliki bowTie. Aksesori seragam mengikuti visibilitas top saat dikenakan.
 - stored berarti disimpan di luar layar. world memerlukan position XYZ dunia. leftHand dan rightHand memakai offset lokal position opsional. Titik acuan berada di tengah alas model lepas. rotation dalam radian XYZ. Gunakan to dan rotationEnd untuk interpolasi halus dalam satu interval. Jangan beri parameter transformasi pada stored.
-- Perubahan status berlangsung tepat pada batas interval. Sesuaikan posisi tangan dengan pose dan periksa kontak dari dua sudut atau gunakan potongan kamera. Tidak ada simulasi lipatan kain, gravitasi, perpindahan antaraktor atau gerakan tangan otomatis. Jangan membuat benda duplikat atau menggunakan tangan yang sedang memegang properti lain.
+- Perubahan status berlangsung tepat pada batas interval. Sesuaikan posisi tangan dengan pose dan periksa kontak dari dua sudut atau gunakan potongan kamera. Untuk gerak dua tangan, lipatan dan gravitasi pilih [mode cloth](fabric.md). Perpindahan antaraktor masih manual. Jangan membuat benda duplikat atau menggunakan tangan yang sedang memegang properti lain.
 
 ### Seluruh kostum sekaligus
 

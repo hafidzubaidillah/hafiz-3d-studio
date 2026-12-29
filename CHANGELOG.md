@@ -1,3 +1,8 @@
+## Studio 5.3.72 + Director 1.36.0 — 2026-12-30
+
+- Add optional two-arm cloth gestures, garment deformation and recovery, release, friction, floor and authored box contacts in a fixed-step simulation. Support pinned cloth panels with wind.
+- Validate project and scene intervals, hand conflicts and simulation budgets. Add regression tests for seeking and surface contact.
+
 ## Studio 5.3.71 + Director 1.35.0 — 2026-12-30
 
 - Add identity-specific athletic base outfits for Mama, Bu Ratna and Bu Sari, with full-length tops for other identities and NPCs.
