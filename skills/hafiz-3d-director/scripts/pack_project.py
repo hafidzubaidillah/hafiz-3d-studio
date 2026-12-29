@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.57; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.70; not a renderer."""
 import argparse
 from urllib.parse import urlsplit
 import json
@@ -383,6 +383,46 @@ def clothing(c):
     w=c["wardrobe"]
     require("outfit" not in c and isinstance(w,dict) and set(w)<={"style","top","pants","trim","shoes"} and w.get("style") in {"shirt","blazer","apron","hoodie"},"Invalid wardrobe")
     require(all(isinstance(v,str) and re.fullmatch(r"#[0-9a-fA-F]{6}",v) for k,v in w.items() if k!="style"),"Invalid wardrobe color")
+def check_wearables(project):
+    aliases={"hafiz":project,**{c["id"]:c for c in project.get("cast",[])}}
+    story=project.get("format")=="hafiz-story-v1"
+    require(not story or "wearables" not in project,"Put wearables in scenes")
+    count=0
+    for scene in project["scenes"] if story else [project]:
+        rows=scene.get("wearables",[])
+        require(isinstance(rows,list),"Invalid wearables")
+        count+=len(rows)
+        require(count<=300,"Too many wearables")
+        for row in rows:
+            require(isinstance(row,dict) and window(row,scene["duration"]),"Invalid wearable interval")
+            actor=row.get("actor")
+            require(isinstance(actor,str) and actor in aliases,"Invalid wearable actor")
+            c=aliases[actor]
+            ident=c.get("identity")
+            npc=c.get("npc",{})
+            slots={"top","bottom","leftShoe","rightShoe"}
+            if actor=="hafiz": slots.add("watch")
+            if npc.get("cut")=="hijab" or ident in ("MAMA_002","BU_RATNA_008"): slots.update(("hijab","brooch"))
+            if npc.get("glasses") or ident in ("PAPA_003","RAKA_006"): slots.add("glasses")
+            if ident=="NAUFAL_007": slots.add("headphones")
+            if ident=="PAK_BAYU_009": slots.add("cap")
+            if ident=="HANA_004": slots.update(("leftBow","rightBow"))
+            if ident=="BIMO_012" or npc.get("cut")=="spike": slots.add("headband")
+            if ident=="NISA_011" or npc.get("cut")=="bob": slots.add("hairpin")
+            if ident=="BU_SARI_010" or npc.get("cut")=="bun": slots.add("hairTie")
+            style=c.get("wardrobe",{}).get("style")
+            default=not style and c.get("outfit","default")=="default"
+            if style=="apron" or default and ident=="BU_SARI_010": slots.add("apron")
+            if style=="blazer" or c.get("outfit")=="school": slots.add("tie")
+            if default and ident in ("NISA_011","HANA_004"): slots.add("bowTie")
+            require(isinstance(row.get("slot"),str) and row["slot"] in slots,"Unavailable wearable slot")
+            fields=("position","rotation","to","rotationEnd")
+            at=row.get("at")
+            require(at in ("stored","world","leftHand","rightHand") and
+                    (at!="world" or "position" in row) and
+                    all(k not in row or at!="stored" and vector(row[k]) for k in fields),"Invalid wearable placement")
+        no_overlap(rows,lambda r:(r["actor"],r["slot"]))
+
 def validate(p,root):
     require(not ("blocking" in p and p.get("format")=="hafiz-story-v1"),"Put blocking in scenes")
     ids=set(); seen=set(); models=[]
@@ -402,6 +442,7 @@ def validate(p,root):
         require(isinstance(a,list) and "HAFIZ_001" in a and len(a)<=n and all(i in allowed for i in a) and len(set(a))==len(a),"Invalid student list")
         v=p.get("views",["wide","students","teacher"])
         require(isinstance(v,list) and 1<=len(v)<=30 and all(x in ["wide","students","teacher","hafiz"] for x in v),"Invalid views")
+        require("wearables" not in p,"Wearables require a built-in cast")
         return d,models
     if p.get("format")=="hafiz-custom-v1":
         d=duration(p.get("duration"));require(isinstance(p.get("title"),str) and p.get("aspect") in {"landscape","portrait"},"Custom title/aspect required")
@@ -455,6 +496,9 @@ def validate(p,root):
         else:
             require(p.get("version")==1 and p.get("character")=="HAFIZ_001","Invalid built-in project")
             d=duration(p.get("duration"));objects(p.get("objects",[]),ids);timeline(p,d,actors,ids,seen)
+    if "wearables" in p or p.get("format")=="hafiz-story-v1":
+        require(p.get("format")!="hafiz-custom-v1","Wearables require a built-in cast")
+        check_wearables(p)
     return d,models
 def check_references(project, rows, strict=False):
     def collect(items):

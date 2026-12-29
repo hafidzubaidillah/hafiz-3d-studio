@@ -1,3 +1,8 @@
+## Studio 5.3.70 + Director 1.34.0 — 2026-12-30
+
+- Add optional timed wearable slots for the built-in cast and NPCs, including separate shoes, hair under hijabs, protected base garments and hand or world placement.
+- Validate local story intervals, reject unknown slots and test reverse playback.
+
 ## Studio 5.3.69 + Director 1.33.0 — 2026-12-30
 
 - Add adjustable box edges with projected UVs, clear plastic and CPU material highlights.

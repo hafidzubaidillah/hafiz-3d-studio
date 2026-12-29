@@ -26,3 +26,22 @@ Use the existing HAFIZ_001 actor, registered identities for recurring family and
 - For Hafiz set project-level `"wardrobe":{"style":"blazer","top":"#163856","trim":"#326482","pants":"#223040","shoes":"#422E29"}`. Supporting actors use their own wardrobe field. Choose wardrobe OR legacy outfit. Styles: shirt, hoodie, blazer, apron. Colors optional, six-digit hex. Clothing persists across scenes. No cloth simulation.
 - In cast, choose either a registered identity or a procedural NPC, e.g. `{"id":"seller","npc":{"cut":"hijab","scarf":"#216857","glasses":true},"wardrobe":{"style":"apron","trim":"#9A342C"}}`. Cuts: crop, part, curl, spike, bob, bun, hijab. Optional NPC skin and hijab scarf colors use hex, height scale .8–1.15, glasses boolean. Hair remains black. The 30 supporting actor limit includes registered characters. Use fewer simultaneous actors on low-memory devices. Each visible alias needs a shot.cast entry. Stagger reactions.
 - In idle, talk or sit performance clips use `"pose":{"head":[0,-0.25,0.08],"rightArm":[-0.85,0,1.15],"rightElbow":[-1.2,0,0.12]}`. Sparse absolute local XYZ radians blend in/out over up to .25s. Per-axis limits: head .85, spine .42, left/right Arm, Elbow and Hand 2.4. No travel, pivot, leg or root pose targets. LookAt owns head and spine. Active attachments suppress targets. Joint tracks are applied last. Inspect hands and clothing in the renderer for intersections.
+
+## Lapisan karakter dan aksesori
+
+Studio 5.3.70 membaca `wearables` pada proyek versi 1 atau di setiap scene cerita. Waktu lokal dalam detik, mulai inklusif, akhir eksklusif. Di luar interval benda dikenakan. Maksimal 300 interval per proyek. Satu slot per karakter tidak boleh punya interval tumpang tindih. Kelas otomatis dan proyek GLB terpisah belum mendukungnya.
+
+```json
+"wearables": [
+  {"actor":"mama","slot":"hijab","at":"stored","start":1,"end":4},
+  {"actor":"hafiz","slot":"rightShoe","at":"rightHand","position":[0,-0.2,0.12],"start":2,"end":3},
+  {"actor":"hafiz","slot":"rightShoe","at":"world","position":[1,0,0],"rotation":[0,0.4,0],"start":3,"end":5}
+]
+```
+
+- Semua karakter termasuk NPC memiliki top, bottom, leftShoe dan rightShoe. Kaus dasar, celana pendek dan pelapis kaki muncul otomatis. Tidak ada slot untuk melepas lapisan dasar.
+- Hafiz memiliki watch. Mama, Bu Ratna serta NPC cut hijab memiliki hijab dan brooch. Rambut hitam muncul saat hijab dilepas. Bros mengikuti hijab kecuali diarahkan sendiri.
+- Papa, Raka dan NPC berkacamata memiliki glasses. Naufal memiliki headphones. Pak Bayu memiliki cap. Hana memiliki leftBow dan rightBow. Bimo atau NPC spike memiliki headband. Nisa atau NPC bob memiliki hairpin. Bu Sari atau NPC bun memiliki hairTie.
+- Tie memakai nama tie untuk school atau blazer. Apron memakai apron untuk Bu Sari default atau wardrobe apron. Hana dan Nisa default memiliki bowTie. Aksesori seragam mengikuti visibilitas top saat dikenakan.
+- stored berarti disimpan di luar layar. world memerlukan position XYZ dunia. leftHand dan rightHand memakai offset lokal position opsional. Titik acuan berada di tengah alas model lepas. rotation dalam radian XYZ. Gunakan to dan rotationEnd untuk interpolasi halus dalam satu interval. Jangan beri parameter transformasi pada stored.
+- Perubahan status berlangsung tepat pada batas interval. Sesuaikan posisi tangan dengan pose dan periksa kontak dari dua sudut atau gunakan potongan kamera. Tidak ada simulasi lipatan kain, gravitasi, perpindahan antaraktor atau gerakan tangan otomatis. Jangan membuat benda duplikat atau menggunakan tangan yang sedang memegang properti lain.

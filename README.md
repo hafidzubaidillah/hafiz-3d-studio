@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Karakter modular • 5.3.70
+
+Atur pakaian luar, hijab, jam dan kedua sepatu memakai [panduan karakter](skills/hafiz-3d-director/references/characters.md). [Contoh enam detik](skills/hafiz-3d-director/examples/layers-570.json) memperlihatkan perubahan lapisan saat potongan kamera dan pengembalian kostum asli. Lapisan dasar selalu tersedia. Gerakan tangan dan penempatan benda perlu diarahkan.
+
 ## Bentuk dan bahan objek • 5.3.69
 
 Director 1.33.0 meminta AI memeriksa foto benda baru, termasuk properti latar. Buka [panduan objek](skills/hafiz-3d-director/references/props.md) untuk contoh galon dan stoples, bahan plastik bening, tepi kotak dan tutup bergerak. AI melakukan pencarian saat menyusun proyek. Studio tetap merender geometri lokal. Pemeriksaan lengkap memakai `--references research.json --require-references` dan memeriksa cakupan ID serta bagian bergerak. Kemiripan visual tetap perlu dinilai lewat pratinjau.

@@ -23,9 +23,20 @@ function lock(points,w,d,normal){
  for(let i=1;i<m-1;i++)indices.push(0,i+1,i);
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();return geo;
 }
-export function hafizChibi(outfit='default',c=null,w=null){
+export function hafizChibi(outfit='default',c=null,w=null,requested=[]){
  // Joint nodes stay addressable by the original project track names.
- const bones=[],garments=[];
+ const bones=[],garments=[],wearables=new Map();
+ // Record only nodes added by the enclosed builder. Bones and face never enter a slot.
+ function capture(slot,parents,build,base=false){
+  const starts=parents.map(p=>p.children.length);
+  build();
+  const nodes=parents.flatMap((p,i)=>p.children.slice(starts[i])).filter(o=>!o.userData.wearSlot);
+  for(const node of nodes)node.userData.wearSlot=slot;
+  if(!nodes.length)return;
+  if(!wearables.has(slot))wearables.set(slot,{parts:[],base:[]});
+  wearables.get(slot)[base?'base':'parts'].push(...nodes);
+ }
+ const wants=slot=>requested.includes(slot);
  function bone(parent,name,x=0,y=0,z=0){
   const b=new T.Bone();b.name=name;b.position.set(x,y,z);parent.add(b);bones.push(b);return b;
  }
@@ -76,9 +87,10 @@ export function hafizChibi(outfit='default',c=null,w=null){
  const jacket=w?w.style==='hoodie':outfit==='default';
  palette.set(navy,new T.MeshStandardMaterial({color:navy,roughness:.72}));
  palette.set(pants,new T.MeshStandardMaterial({color:pants,roughness:.72}));
+ capture('top',[root,body],()=>{
  garment(body,hips,navy,[[.84,0],[.88,.32],[.97,.385],[1.07,.417],[1.33,.386],[1.49,.399],[1.61,.32],[1.65,.15],[1.65,0]],.79,1.01,.16,'shirt');
  form(body,trim,[[.855,0],[.86,.355],[.886,.38],[.95,.38],[.96,.36],[.96,0]],.81);
- oval(body,skin,0,1.65,0,.18,.2,.17);
+
  if(jacket&&(!c||w)){
   oval(body,navy,0,1.487,-.28,.459,.287,.247);
   line(body,trim,[[-.32,1.52,.066],[-.39,1.615,-.12],[0,1.69,-.31],[.39,1.615,-.12],[.32,1.52,.066]],.095);
@@ -91,7 +103,7 @@ export function hafizChibi(outfit='default',c=null,w=null){
    oval(body,cream,s*.095,1.293,.322,.017,.04,.016);
   }
  }
- if(outfit==='school')line(body,'#a62a3c',[[0,1.58,.234],[0,1.45,.301],[0,1.24,.32]],.039);
+ if(outfit==='school')capture('tie',[body],()=>line(body,'#a62a3c',[[0,1.58,.234],[0,1.45,.301],[0,1.24,.32]],.039));
  if(outfit==='sleep')for(let i=0;i<3;i++)oval(body,cream,0,1.14+i*.14,.32,.022,.022,.012);
  if(outfit==='sport')line(body,mint,[[-.34,1.29,.161],[0,1.29,.313],[.34,1.29,.161]],.026);
  if(w&&w.style!=='hoodie'){
@@ -100,10 +112,12 @@ export function hafizChibi(outfit='default',c=null,w=null){
    part.name='wear_'+name;part.rotation.z=angle;return part;
   };
   if(w.style==='apron'){
+   capture('apron',[body],()=>{
    oval(body,trim,0,1.16,.259,.348,.328,.1);
    for(const s of [-1,1])line(body,trim,[[s*.22,1.57,.15],[s*.19,1.44,.294],[s*.164,1.32,.327]],.034);
    panel('pocket',navy,0,1.075,.359,.30,.14);
    panel('seam',cream,0,1.132,.377,.29,.012);
+   });
   }else{
    const formal=w.style==='blazer';
    if(formal)oval(body,cream,0,1.4,.282,.17,.204,.045);
@@ -111,7 +125,7 @@ export function hafizChibi(outfit='default',c=null,w=null){
     const lapel=panel('collar',formal?trim:cream,s*.104,formal?1.395:1.502,.322,.092,formal?.39:.155,-s*.54);
     lapel.rotation.y=s*.22;
    }
-   if(formal)line(body,'#b63c42',[[0,1.556,.32],[0,1.47,.344],[0,1.30,.347]],.032);
+   if(formal)capture('tie',[body],()=>line(body,'#b63c42',[[0,1.556,.32],[0,1.47,.344],[0,1.30,.347]],.032));
    for(let i=0;i<3;i++)oval(body,formal?'#e9b45d':trim,0,1.03+i*(formal?.085:.135),.329,.022,.022,.014);
    panel('pocket',trim,-.224,1.335,.258,.126,.036).rotation.y=-.55;
   }
@@ -120,31 +134,59 @@ export function hafizChibi(outfit='default',c=null,w=null){
  for(const s of [-1,1])line(emblem,mint,[[s*.042,-.061,0],[s*.042,.061,0]],.014);
  line(emblem,mint,[[-.043,0,0],[.043,0,0]],.013);
  }
+ });
+ oval(body,skin,0,1.65,0,.18,.2,.17);
+ const baseTop='#e0e9ed',baseShorts='#304561';
+ if(wants('top')){
+  palette.set(baseTop,new T.MeshStandardMaterial({color:baseTop,roughness:.87}));
+  capture('top',[root],()=>garment(body,hips,baseTop,[[.88,0],[.89,.386],[.95,.408],[1.13,.386],[1.44,.37],[1.55,.34],[1.62,.17],[1.62,0]],.8,1.01,.16,'baseVest'),true);
+ }
+ if(wants('bottom'))palette.set(baseShorts,new T.MeshStandardMaterial({color:baseShorts,roughness:.87}));
  const eyes=[],brows=[],pupils=[],feet=[];
  for(const s of [-1,1]){
   const k=s<0?'left':'right',arm=bone(body,k+'Arm',s*.424,1.489,0),elbow=bone(arm,k+'Elbow',0,-.308,0),hand=bone(elbow,k+'Hand',0,-.31,0);
   const leg=bone(hips,k+'Leg',s*.19,.925,0),knee=bone(leg,k+'Knee',0,-.403,0),foot=bone(knee,k+'Foot',0,-.383,0);
   feet.push(foot);joints[k+'Foot']=foot;Object.assign(joints,{[k+'Arm']:arm,[k+'Elbow']:elbow,[k+'Hand']:hand,[k+'Leg']:leg,[k+'Knee']:knee});
+  capture('top',[root,elbow],()=>{
   garment(arm,elbow,navy,[[-.43,0],[-.412,.117],[-.38,.13],[-.333,.143],[-.295,.149],[-.256,.159],[-.208,.15],[-.165,.156],[-.05,.158],[.046,.139],[.123,.065],[.125,0]],1.11,-.308,.119,k+'Sleeve');
   form(elbow,trim,[[-.14,0],[-.132,.127],[-.07,.134],[-.061,0]],1.08);
+  });
+  if(wants('top'))capture('top',[arm,elbow],()=>{
+   oval(arm,skin,0,-.119,0,.129,.25,.137);
+   oval(elbow,skin,0,-.056,0,.106,.149,.11);
+  },true);
   oval(elbow,skin,0,-.207,0,.095,.174,.098);
   oval(hand,skin,0,-.037,.008,.104,.119,.109);
   oval(hand,skin,-s*.073,-.064,.072,.05,.074,.052,-s*.27);
   for(let j=0;j<4;j++)oval(hand,skin,0,-.107,.068-j*.044,.077,.065+.012*sin(j),.033);
   if(!c&&s===1){
+   capture('watch',[elbow],()=>{
    form(elbow,'#211f2e',[[-.279,0],[-.267,.105],[-.193,.11],[-.186,0]],1.04);
    const watch=group(elbow,.055,-.23,.093);watch.rotation.y=.43;
    mesh(watch,new T.BoxGeometry(.134,.117,.05),'#181923');
    mesh(watch,new T.BoxGeometry(.099,.081,.013),'#425368',0,0,.029);
    line(watch,mint,[[-.025,-.009,.038],[.006,0,.038],[.011,.025,.038]],.005);
+   });
   }
+  capture('bottom',[root,knee],()=>{
   garment(leg,knee,pants,[[-.732,0],[-.696,.142],[-.648,.164],[-.593,.15],[-.543,.165],[-.469,.16],[-.405,.162],[-.35,.164],[-.28,.175],[-.12,.19],[.011,.184],[.052,0]],1.20,-.403,.194,k+'Trouser');
   form(knee,trim,[[-.35,0],[-.34,.139],[-.281,.145],[-.27,0]],1.15);
+  });
+  capture(k+'Shoe',[foot],()=>{
   oval(foot,cream,0,-.079,.072,.187,.066,.302);
   oval(foot,w?.shoes||c?.shirt||'#273459',0,-.005,.057,.181,.113,.279);
   oval(foot,cream,0,-.036,.215,.164,.077,.137);
   line(foot,mint,[[s*.161,.023,.044],[s*.151,.039,-.071],[s*.082,.055,-.163],[0,.06,-.18]],.018);
   for(let j=0;j<3;j++)line(foot,cream,[[-.085,.068-.013*j,.109+j*.041],[0,.093-.014*j,.111+j*.041],[.085,.068-.013*j,.109+j*.041]],.012);
+  });
+  if(wants('bottom'))capture('bottom',[root,knee],()=>{
+   garment(leg,knee,baseShorts,[[-.46,0],[-.44,.167],[-.389,.18],[-.158,.19],[.047,.19],[.08,0]],1.23,-.403,.16,k+'BaseShorts');
+   oval(knee,skin,0,-.213,0,.119,.244,.129);
+  },true);
+  if(wants(k+'Shoe'))capture(k+'Shoe',[foot],()=>{
+   oval(foot,'#e5eaf1',0,-.052,.051,.145,.093,.238);
+   oval(foot,'#e5eaf1',0,.012,0,.134,.118,.144);
+  },true);
  }
  root.updateMatrixWorld(true);
  const skeleton=new T.Skeleton(bones);
@@ -280,7 +322,7 @@ export function hafizChibi(outfit='default',c=null,w=null){
  grin.updateMorphTargets();
  const tongue=oval(features,'#f58479',0,-.378,.563,.068,.03,.012);
  const teeth=oval(features,cream,0,-.297,.576,.085,.019,.012);
- const hair=group(head),shades=c?[1,.77,1.26,1].map(v=>'#'+new T.Color(c.cut==='hijab'||c.hairColorOverride===true?c.hair:'#18181b').multiplyScalar(v).getHexString()):['#18181b','#202024','#29292d','#1c1c20'];
+ const hair=group(head),shades=c?[1,.77,1.26,1].map(v=>'#'+new T.Color(c.cut!=='hijab'&&c.hairColorOverride===true?c.hair:'#18181b').multiplyScalar(v).getHexString()):['#18181b','#202024','#29292d','#1c1c20'];
  if(!c){oval(hair,shades[0],0,.153,-.175,.805,.648,.61);
  oval(hair,shades[0],0,.415,-.008,.756,.406,.595);
  }
@@ -290,7 +332,15 @@ export function hafizChibi(outfit='default',c=null,w=null){
   const o=mesh(g,lock(local,w,d,axis),shades[index%4]);o.material.roughness=.51;
   if(spring)tips.push({g,spring});return g;
  }
- if(c)dress(c,{head,body,oval,line,form,mesh,lockStrand:strand,cream,ink,jacket:jacket&&!w});else{
+ if(c){
+  const kit={head,body,oval,line,form,mesh,lockStrand:strand,cream,ink,jacket:jacket&&!w,capture};
+  dress(c,kit);
+  if(c.cut==='hijab'&&wants('hijab')){
+   const scale=head.scale.clone();
+   capture('hijab',[head,hair],()=>dress({...c,detail:'guest',cut:'bob',hairColorOverride:false},{...kit,jacket:false,under:true}),true);
+   head.scale.copy(scale);
+  }
+ }else{
  for(let i=0;i<15;i++){
   const a=1.05+i*(2*pi-2.10)/14,s=sin(a),c=cos(a),edge=Math.abs(cos(a/2));
   strand([[.18*s,.72,.18*c],[.75*s,.68,.72*c-.055],[.95*s,.045,.92*c-.064],[.72*s,-.45+.36*edge+.046*cos(i*3),.7*c-.07]],.207,.103,i,[s,0,c]);
@@ -446,11 +496,12 @@ export function hafizChibi(outfit='default',c=null,w=null){
    hull.name='toon-outline';hull.castShadow=false;hull.receiveShadow=false;o.add(hull);
   }
  }
- return {root,joints,face,pose,speak,gaze,emote,accent,secondary,skeleton,follow};
+ for(const {base} of wearables.values())for(const node of base)node.visible=false;
+ return {wearables,root,joints,face,pose,speak,gaze,emote,accent,secondary,skeleton,follow};
 }
 
 // Supporting cast shares the lead's joints, expressions and costume slots.
-function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
+function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket,capture,under=false}){
  const {detail:k,cut,shirt,accent:a}=c;
  const h=cut==='hijab'||c.hairColorOverride===true?c.hair:'#18181b';
  const dark='#242234',gold='#ffbc48';
@@ -466,6 +517,7 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
  const pair=[-1,1],adult=['square','guard','brooch','scarf','apron'].includes(k);
  head.scale.set(k==='bows'?1.055:adult?.955:1,k==='bomber'?1.04:1,1);
  if(cut==='hijab'){
+  capture('hijab',[head,body],()=>{
   oval(head,h,0,.015,-.205,.895,.836,.69);
   const rim=ring(head,h,0,.014,.254,.696,.134);rim.scale.set(1.02,.922,1);
   for(const s of pair){
@@ -475,8 +527,11 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
   oval(head,h,0,.493,.24,.712,.271,.376);
   form(body,h,[[1.26,0],[1.32,.335],[1.43,.496],[1.63,.432],[1.8,.25],[1.81,0]],.93);
   line(body,a,[[-.435,1.482,.156],[-.195,1.343,.396],[.15,1.394,.446],[.42,1.56,.21]],.016);
+  });
+  capture('brooch',[body],()=>{
   oval(body,gold,.29,1.437,.396,.065,.065,.035);
   oval(body,cream,.29,1.437,.426,.036,.036,.015);
+  });
  }else{
   oval(head,h,0,.134,-.19,.796,.623,.58);
   oval(head,h,0,.421,0,.738,.361,.627);
@@ -490,13 +545,17 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
    }
    if(cut==='twins'){
     oval(head,h,s*.823,.051,-.138,.266,.373,.257,s*.39);
+    capture(s<0?'leftBow':'rightBow',[head],()=>{
     for(const j of pair)oval(head,'#ed4767',s*.771+j*.087,.379,.128,.122,.1,.084,j*.47);
     oval(head,gold,s*.771,.379,.216,.067,.069,.043);
+    });
    }
   }
   if(cut==='bun'){
    oval(head,h,0,.8,-.27,.398,.318,.373);
+   capture('hairTie',[head],()=>{
    oval(head,a,0,.65,-.193,.393,.079,.37);
+   });
   }
   if(cut==='curl'){
    // Continuous dark scalp cap under overlapping curls; keep the eyes uncovered.
@@ -513,19 +572,22 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
     const u=i*pi/32;
     band.push([.815*sin(u),.272+.054*cos(u),.759*cos(u)-.071]);
    }
+   capture('headband',[head],()=>{
    line(head,cream,band,.061);
+   });
   }else{
    const part=cut==='part'?-.235:cut==='twins'?0:.264;
    for(const s of pair)for(let i=0;i<3;i++){
     const short=cut==='crop',drop=short?.307:cut==='bob'?.164:.209;
     lockStrand([[part,.636,.32],[part+s*.243,.681-i*.023,.575],[s*(.605-i*.158),.435,.615],[s*(.808-i*.212),drop+.026*i,i===0?.28:.59+i*.024]],.164,.113,i,[0,0,1],.4+i*.18);
    }
-   if(cut==='bob')star(head,.554,.261,.642,.113,a);
+   if(cut==='bob'&&!under)capture('hairpin',[head],()=>star(head,.554,.261,.642,.113,a));
   }
  }
  // Shape the nape separately for each haircut. The face points along +Z.
  const shade=(col,v)=>'#'+new T.Color(col).multiplyScalar(v).getHexString();
  if(cut==='hijab'){
+  capture('hijab',[head,body],()=>{
   // Layered drape follows the shoulder line, leaving the face opening free.
   for(let j=0;j<3;j++){
    const points=[];
@@ -538,6 +600,7 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
   }
   oval(body,h,0,1.57,-.335,.441,.314,.21);
   line(body,a,[[-.365,1.394,-.369],[0,1.289,-.445],[.365,1.394,-.369]],.014);
+  });
  }else if(cut==='curl'){
   for(let row=0;row<4;row++){
    const lat=.91-row*.403,n=[6,8,9,8][row];
@@ -569,15 +632,24 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
     const y=.714-i*.125;
     lockStrand([[s*.005,y,-.19-.612*Math.sqrt(1-((y-.134)/.623)**2)],[s*.147,y+.028,-.787],[s*.496,.26+y*.346,-.69],[s*.84,.175,-.19]],.131,.078,i,[0,0,-1]);
    }
+   capture(s<0?'leftBow':'rightBow',[head],()=>{
    for(const j of pair)oval(head,'#ec4a73',s*.8+.085*j,.338,-.343,.123,.099,.086,.49*j);
    oval(head,gold,s*.8,.338,-.409,.058,.064,.038);
+   });
   }
   if(cap){
+   capture('cap',[head],()=>{
+   const crown=mesh(head,new T.SphereGeometry(1,40,18,0,2*pi,0,1.56),shirt,0,.32,-.064);
+   crown.scale.set(.845,.529,.817);
+   oval(head,shirt,0,.338,.621,.702,.068,.482);
+   oval(head,gold,0,.848,-.064,.066,.04,.066);
    line(head,shirt,[[-.778,.341,-.083],[-.56,.323,-.545],[0,.306,-.816],[.56,.323,-.545],[.778,.341,-.083]],.064);
    line(head,dark,[[-.23,.313,-.796],[0,.313,-.86],[.23,.313,-.796]],.035);
    oval(head,gold,.134,.313,-.883,.026,.026,.014);
+   });
   }
  }
+ capture('apron',[body],()=>{
  if(jacket&&k==='apron'){
   for(const s of pair){
    line(body,a,[[s*.225,1.592,.117],[s*.239,1.646,-.069],[s*.187,1.436,-.292],[-s*.187,1.036,-.312]],.035);
@@ -586,6 +658,8 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
   }
   oval(body,shirt,0,1.068,-.399,.047,.045,.035);
  }
+ });
+ capture('glasses',[head],()=>{
  if(k==='square'||k==='round'){
   for(const s of pair){
    const frame=group(head,s*.28,-.072,.636);frame.rotation.y=s*.29;
@@ -595,6 +669,8 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
   }
   line(head,ink,[[-.068,-.049,.697],[0,-.026,.71],[.068,-.049,.697]],.018);
  }
+ });
+ capture('headphones',[head],()=>{
  if(k==='phones'){
   line(head,dark,[[-.847,0,0],[-.699,.597,0],[0,.84,0],[.699,.597,0],[.847,0,0]],.068);
   for(const s of pair){
@@ -603,21 +679,29 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
    oval(head,a,s*.984,-.061,.086,.059,.113,.112);
   }
  }
+ });
  if(k==='guard')for(const s of pair)oval(head,h,s*.065,-.274,.604,.079,.023,.018,-s*.24);
  if(!jacket)return;
+ capture(k==='apron'?'apron':'bottom',[body],()=>{
  if(['scarf','brooch','bows','star','apron'].includes(k)){
   form(body,k==='apron'?a:shirt,[[.569,0],[.59,.464],[.69,.466],[1.031,.412],[1.16,.353],[1.16,0]],.858);
   form(body,a,[[.626,.465],[.647,.471],[.674,.47]],.86);
  }
+ });
+ capture('apron',[body],()=>{
  if(k==='apron'){
   oval(body,a,0,1.216,.25,.318,.314,.104);
   for(const s of pair)line(body,a,[[s*.225,1.592,.117],[s*.19,1.413,.301],[s*.173,1.24,.329]],.042);
   oval(body,cream,0,.893,.361,.18,.095,.026);
  }
+ });
+ capture('bowTie',[body],()=>{
  if(k==='bows'||k==='star'){
   for(const s of pair)oval(body,cream,s*.113,1.488,.282,.127,.089,.038,s*.34);
   star(body,0,1.39,.338,.078,a);
  }
+ });
+ capture('top',[body],()=>{
  if(['bomber','phones','round','sport'].includes(k)){
   line(body,a,[[-.36,1.417,.135],[0,k==='sport'?1.162:1.312,.331],[.36,1.417,.135]],.034);
   if(k==='bomber'||k==='phones')line(body,cream,[[0,.907,.315],[0,1.085,.344],[0,1.544,.31]],.012);
@@ -628,4 +712,5 @@ function dress(c,{head,body,oval,line,form,mesh,lockStrand,cream,ink,jacket}){
   for(let i=0;i<3;i++)oval(body,cream,0,1.086+i*.142,.332,.02,.02,.015);
   if(k==='guard')star(body,.212,1.306,.284,.067,gold);
  }
+ });
 }

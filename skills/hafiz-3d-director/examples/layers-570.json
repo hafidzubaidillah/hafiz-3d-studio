@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "aspect": "landscape",
+  "character": "HAFIZ_001",
+  "title": "HAFIZ • Uji lapisan karakter",
+  "duration": 6,
+  "shots": [
+    {
+      "start": 0,
+      "end": 2,
+      "environment": "custom",
+      "position": [
+        1.13,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {
+        "mama": {
+          "position": [
+            -1.05,
+            0,
+            0
+          ],
+          "motion": "idle",
+          "yaw": 0.09
+        }
+      },
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -0.55,
+              1.91,
+              6.4
+            ],
+            "target": [
+              0,
+              1.57,
+              0
+            ],
+            "fov": 35
+          },
+          {
+            "time": 2,
+            "eye": [
+              0.55,
+              1.91,
+              6.4
+            ],
+            "target": [
+              0,
+              1.57,
+              0
+            ],
+            "fov": 35
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      }
+    },
+    {
+      "start": 2,
+      "end": 4,
+      "environment": "custom",
+      "position": [
+        1.13,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {
+        "mama": {
+          "position": [
+            -1.05,
+            0,
+            0
+          ],
+          "motion": "idle",
+          "yaw": 0.09
+        }
+      },
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -0.65,
+              1.91,
+              6.4
+            ],
+            "target": [
+              -0.1,
+              1.57,
+              0
+            ],
+            "fov": 35
+          },
+          {
+            "time": 2,
+            "eye": [
+              0.45000000000000007,
+              1.91,
+              6.4
+            ],
+            "target": [
+              -0.1,
+              1.57,
+              0
+            ],
+            "fov": 35
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      }
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "environment": "custom",
+      "position": [
+        1.13,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "scenery": "off",
+      "cast": {
+        "mama": {
+          "position": [
+            -1.05,
+            0,
+            0
+          ],
+          "motion": "idle",
+          "yaw": 0.09
+        }
+      },
+      "cinematic": {
+        "camera": [
+          {
+            "time": 0,
+            "eye": [
+              -0.55,
+              1.91,
+              6.4
+            ],
+            "target": [
+              0,
+              1.57,
+              0
+            ],
+            "fov": 35
+          },
+          {
+            "time": 2,
+            "eye": [
+              0.55,
+              1.91,
+              6.4
+            ],
+            "target": [
+              0,
+              1.57,
+              0
+            ],
+            "fov": 35
+          }
+        ]
+      },
+      "sources": {
+        "direction": [
+          -2,
+          3,
+          5
+        ],
+        "lamps": [
+          {
+            "position": [
+              1.5,
+              3,
+              3
+            ],
+            "range": 7,
+            "power": 12,
+            "color": "#fff4ed"
+          }
+        ]
+      }
+    }
+  ],
+  "objects": [
+    {
+      "type": "group",
+      "id": "studio",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "children": [
+        {
+          "type": "box",
+          "position": [
+            3,
+            -0.1,
+            0
+          ],
+          "size": [
+            40,
+            0.2,
+            36
+          ],
+          "color": "#d3dce7",
+          "edgeRadius": 0,
+          "surface": "plain"
+        },
+        {
+          "type": "box",
+          "position": [
+            3,
+            5,
+            -12
+          ],
+          "size": [
+            40,
+            10,
+            0.1
+          ],
+          "color": "#e9e4dc",
+          "edgeRadius": 0,
+          "surface": "plain"
+        }
+      ]
+    }
+  ],
+  "tracks": [],
+  "cast": [
+    {
+      "id": "mama",
+      "identity": "MAMA_002"
+    }
+  ],
+  "wearables": [
+    {
+      "actor": "mama",
+      "slot": "hijab",
+      "start": 2,
+      "end": 4,
+      "at": "stored"
+    },
+    {
+      "actor": "hafiz",
+      "slot": "watch",
+      "start": 2,
+      "end": 4,
+      "at": "stored"
+    },
+    {
+      "actor": "hafiz",
+      "slot": "top",
+      "start": 2,
+      "end": 4,
+      "at": "stored"
+    },
+    {
+      "actor": "hafiz",
+      "slot": "bottom",
+      "start": 2,
+      "end": 4,
+      "at": "stored"
+    },
+    {
+      "actor": "hafiz",
+      "slot": "rightShoe",
+      "start": 2,
+      "end": 4,
+      "at": "world",
+      "position": [
+        1.93,
+        0,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0.61,
+        0
+      ]
+    }
+  ]
+}
