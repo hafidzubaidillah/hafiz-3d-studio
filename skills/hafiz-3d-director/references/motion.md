@@ -1,3 +1,7 @@
+## Step back • Studio 5.3.59
+
+For a retreat add `"backward":true` to a grounded walk. Author position and to in travel order. The character faces away from travel. Leave yaw and yawEnd out. Use short distances and match the preceding body heading. A direct reversal along the same line comes to rest and steps back without a pivot. For a new heading use an explicit turn or a continuous curve. See examples/follow-559.json.
+
 ## Grounded movement and contact
 
 Use contiguous grounded walk/run clips with matching endpoints and timestamps and "gait":"natural" on both. The engine rounds the corner while moving and preserves foot planting. Set project-level "motionTransitions":"continuous" explicitly to opt in for all grounded gait clips; omit it for natural-to-natural only. "off" disables automatic transitions. See examples/continuous-5431.json. For a U-turn, author two connected curved paths with matching tangents and adequate room, rather than reversing an exact straight segment. Tight, unsafe or near-reversal corners may use the planted pivot fallback. Do not promise mesh-level collision. Review turns in the actual renderer.

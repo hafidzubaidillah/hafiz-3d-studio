@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Kamera mengikuti Hafiz dan langkah mundur • 5.3.59
+
+[Contoh proyek 8 detik](skills/hafiz-3d-director/examples/follow-559.json) memperlihatkan Hafiz melewati tikungan, berhenti, lalu mundur. Kamera mengikuti dari belakang dan berputar 150° untuk memperlihatkan ekspresinya. Baca [panduan kamera](skills/hafiz-3d-director/references/camera.md) dan [panduan gerak](skills/hafiz-3d-director/references/motion.md).
+
 ## Ekspor MP4 5.3.58
 
 Di [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html), pilih Portrait 9:16 untuk video vertikal. Social HD 1080p 30 fps menjadi bawaan. Untuk gerak cepat pilih 60 fps. Rasio mengikuti proyek. Ukuran pratinjau tetap 720p atau 360p pada CPU.

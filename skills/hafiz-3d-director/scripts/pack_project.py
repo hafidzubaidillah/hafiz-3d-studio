@@ -173,8 +173,12 @@ def timeline(p,d,actors,ids,seen,location=None):
             return number(delay) and number(span) and delay>=0 and span>0 and delay+span<=s["end"]-s["start"]+1e-6
         if "rig" in s:
             r=s["rig"]
-            require(isinstance(r,dict) and "orbit" not in s and "pov" not in s and "camera" not in s.get("cinematic",{}) and on_screen(r.get("actor")) and r.get("mode") in ("pan","track","shoulder") and vector(r.get("eye")),"Invalid camera rig")
+            require(isinstance(r,dict) and "orbit" not in s and "pov" not in s and "camera" not in s.get("cinematic",{}) and on_screen(r.get("actor")) and r.get("mode") in ("pan","track","shoulder","follow") and vector(r.get("eye")),"Invalid camera rig")
             require(number(r.get("fov",45)) and 25<=r.get("fov",45)<=90 and number(r.get("aim",1.5)) and number(r.get("frameX",0)) and abs(r.get("frameX",0))<=.32,"Invalid rig composition")
+            if r["mode"]=="follow": require(r["eye"][2]>=.8,"Invalid follow distance")
+            if "arrive" in r:
+                arc=r["arrive"]
+                require(r["mode"]=="follow" and isinstance(arc,dict) and valid_span(arc.get("at"),arc.get("duration")) and number(arc.get("angle")) and abs(arc["angle"])<=180,"Invalid arrival arc")
             if r["mode"]=="shoulder":
                 require(on_screen(r.get("subject")) and r["actor"]!=r["subject"] and abs(r["eye"][0])>=.55 and r["eye"][2]>=.8,"Invalid shoulder")
             else: require("subject" not in r,"Unexpected rig subject")
@@ -241,6 +245,7 @@ def timeline(p,d,actors,ids,seen,location=None):
             for joint,v in pose.items():
                 limit={"head":.85,"spine":.42}.get(joint,2.4)
                 require(joint in "head spine leftArm rightArm leftElbow rightElbow leftHand rightHand".split() and vector(v) and max(map(abs,v))<=limit,"Invalid pose joint")
+        if "backward" in a: require(type(a["backward"]) is bool and a["action"]=="walk" and a.get("locomotion")=="grounded","Invalid backward walk")
         if "gait" in a: require(a["gait"]=="natural" and a.get("locomotion")=="grounded","Invalid gait")
         if "contact" in a:
             require(a["contact"] in ("check","avoid") and (a.get("locomotion")=="grounded" or (a["contact"]=="check" and "to" not in a)),"Invalid contact mode")
@@ -262,6 +267,20 @@ def timeline(p,d,actors,ids,seen,location=None):
             require(dt>=.25 and start[1]==end[1] and 0<math.dist(start,end)<=6*dt and "yaw" not in a and "yawEnd" not in a,"Use a level path with automatic yaw and reasonable speed")
         if "lookAt" in a: require(a["lookAt"] in actors and a["lookAt"]!=a["actor"],"Invalid gaze target")
     no_overlap(clips,lambda r:r["actor"])
+    previous={}
+    for a in sorted(clips,key=lambda row:row["start"]):
+        b=previous.get(a["actor"])
+        previous[a["actor"]]=a
+        if not b or b["end"]!=a["start"] or b.get("to")!=a["position"]: continue
+        if not (a.get("backward") or b.get("backward")) or any(c.get("locomotion")!="grounded" for c in (a,b)): continue
+        def heading(c,exit):
+            start,end=c["position"],c["to"]
+            if "curve" in c:
+                require(vector(c["curve"]),"Invalid curve")
+                if exit: start=c["curve"]
+                else: end=c["curve"]
+            return math.atan2(end[0]-start[0],end[2]-start[2])+(math.pi if c.get("backward") else 0)
+        require(math.cos(heading(a,False)-heading(b,True))>1-1e-12,"Match body heading for backward transitions")
     for a in p.get("dialogue",[]):
         require(window(a,d) and a.get("actor") in actors and isinstance(a.get("text"),str) and 0<len(a["text"])<=120,"Invalid dialogue")
     no_overlap(p.get("dialogue",[]),lambda r:0)

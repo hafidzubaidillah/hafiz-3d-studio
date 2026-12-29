@@ -1,3 +1,10 @@
+## Rear follow and arrival • Studio 5.3.59
+
+Use a continuous shot when a walk leads to a reaction. See examples/follow-559.json.
+`"rig":{"mode":"follow","actor":"hafiz","eye":[0.24,2.05,5.55],"aim":1.56,"fov":47,"arrive":{"at":3.95,"duration":2.65,"angle":-150}}`
+
+Eye is [local X offset, height, positive distance behind the actor ≥0.8]. Aim is height above root. Follow uses body heading, including on curves. For idle, keep the last tangent yaw in radians. Use a smooth curve rather than an instant heading change. Omit arrive for rear tracking only. Otherwise set at in shot seconds, duration positive, ending within the shot and angle in signed degrees from −180 to 180. Time the arc to the stop yourself. Inspect the whole path for scenery occlusion, specify blocks for named obstacles and change the path or angle if needed. Keep track for a fixed world offset.
+
 ## smooth transitions
 
 See examples/camera-553.json. Add "cameraBlend":1.2 on the incoming shot to bridge the two camera angles from 0.6 seconds before the cut until 0.6 seconds after it. Use only when both shots have rig or pov with the same actor, environment, and location. Keep any subject visible on both sides. Duration in seconds must be positive and no longer than either shot. Omit on the first shot of each scene, intentional cuts, or location changes. Keep the same cast positions, light and props across the transition. Maintain a continuous blocking path. Inspect the full arc and foreground, especially vertical framing and obstacles at mid-turn.

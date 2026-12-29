@@ -1,0 +1,1118 @@
+{
+  "version": 1,
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
+  "aspect": "portrait",
+  "character": "HAFIZ_001",
+  "title": "Hafiz • Tikungan taman",
+  "duration": 8,
+  "shots": [
+    {
+      "start": 0,
+      "end": 8,
+      "hideCharacter": false,
+      "environment": "custom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": "idle",
+      "timeOfDay": "morning",
+      "camera": "wide",
+      "sources": {
+        "direction": [
+          -6,
+          6,
+          3
+        ],
+        "lamps": [
+          {
+            "position": [
+              -3,
+              3,
+              3
+            ],
+            "color": "#fff4dd",
+            "power": 22,
+            "range": 10
+          }
+        ]
+      },
+      "scenery": "yard",
+      "atmosphere": "leaves",
+      "rig": {
+        "actor": "hafiz",
+        "mode": "follow",
+        "eye": [
+          0.24,
+          2.05,
+          5.55
+        ],
+        "aim": 1.56,
+        "fov": 47,
+        "arrive": {
+          "at": 3.95,
+          "duration": 2.65,
+          "angle": -150
+        }
+      }
+    }
+  ],
+  "objects": [
+    {
+      "type": "box",
+      "position": [
+        0,
+        -0.06,
+        0
+      ],
+      "size": [
+        38,
+        0.12,
+        32
+      ],
+      "color": "#88af76"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        4,
+        -0.014,
+        1
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        4,
+        -0.014,
+        0
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        4,
+        -0.014,
+        -1
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        4,
+        -0.014,
+        -2
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        4,
+        -0.014,
+        -3
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        6
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        5
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        4
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        3
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        2
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        1
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        0
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        -1
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        -2
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        3,
+        -0.014,
+        -3
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        6
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        5
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        4
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        3
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        2
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        1
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        0
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        -1
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        -2
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        -3
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        2,
+        -0.014,
+        -4
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        6
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        5
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        4
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        3
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        2
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        1
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        0
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        -1
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        -2
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        -3
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        1,
+        -0.014,
+        -4
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        6
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        5
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        4
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        3
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        2
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        1
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        0
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        -1
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        -2
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        0,
+        -0.014,
+        -3
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -1,
+        -0.014,
+        1
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -1,
+        -0.014,
+        0
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -1,
+        -0.014,
+        -1
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -1,
+        -0.014,
+        -2
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -1,
+        -0.014,
+        -3
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -2,
+        -0.014,
+        0
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -2,
+        -0.014,
+        -1
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -2,
+        -0.014,
+        -2
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -3,
+        -0.014,
+        0
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -3,
+        -0.014,
+        -1
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -3,
+        -0.014,
+        -2
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -4,
+        -0.014,
+        0
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -4,
+        -0.014,
+        -1
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -4,
+        -0.014,
+        -2
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -5,
+        -0.014,
+        0
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -5,
+        -0.014,
+        -1
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -5,
+        -0.014,
+        -2
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -6,
+        -0.014,
+        0
+      ],
+      "color": "#d8c5a9"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -6,
+        -0.014,
+        -1
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -6,
+        -0.014,
+        -2
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -7,
+        -0.014,
+        0
+      ],
+      "color": "#d6c3a8"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -7,
+        -0.014,
+        -1
+      ],
+      "color": "#dfccb3"
+    },
+    {
+      "type": "box",
+      "size": [
+        0.986,
+        0.035,
+        0.986
+      ],
+      "position": [
+        -7,
+        -0.014,
+        -2
+      ],
+      "color": "#dfccb3"
+    }
+  ],
+  "tracks": [],
+  "performance": [
+    {
+      "actor": "hafiz",
+      "action": "walk",
+      "expression": "happy",
+      "position": [
+        1.5,
+        0,
+        2.6
+      ],
+      "start": 0,
+      "end": 4,
+      "to": [
+        -1.5,
+        0,
+        -0.7
+      ],
+      "locomotion": "grounded",
+      "gait": "natural",
+      "curve": [
+        1.5,
+        0,
+        -0.7
+      ]
+    },
+    {
+      "actor": "hafiz",
+      "action": "idle",
+      "expression": "happy",
+      "position": [
+        -1.5,
+        0,
+        -0.7
+      ],
+      "start": 4,
+      "end": 6.6,
+      "yaw": -1.5707963267948966
+    },
+    {
+      "actor": "hafiz",
+      "action": "walk",
+      "expression": "happy",
+      "position": [
+        -1.5,
+        0,
+        -0.7
+      ],
+      "start": 6.6,
+      "end": 8,
+      "to": [
+        -0.6,
+        0,
+        -0.7
+      ],
+      "locomotion": "grounded",
+      "gait": "natural",
+      "backward": true
+    }
+  ]
+}

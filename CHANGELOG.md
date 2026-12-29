@@ -1,3 +1,7 @@
+## Studio 5.3.59 + Director 1.23.0 — 2026-12-29
+
+- Add actor-relative follow shots with timed arrival arcs and reverse grounded walks with shorter steps. Include a portrait example and seek, heading and planted-foot tests.
+
 ## Studio 5.3.58 + Director 1.22.0 — 2026-12-28
 
 - Separate preview and export sizes, add MP4 presets through 4K, 30/60 fps, adaptive sharpening, supersampling, texture filtering, shadow resolution and encoder negotiation. Include environment and upload guidance.

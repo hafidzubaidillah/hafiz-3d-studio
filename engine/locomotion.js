@@ -75,6 +75,7 @@ function roundedPaths(p,pathClear){
   const l=loc(a.c),m=loc(r.c);
   if(l.size!==m.size||[...l].some(v=>!m.has(v))||l.size>1)continue;
   if((a.c.contact||r.c.contact)&&!pathClear)continue;
+  if(!!a.c.backward!==!!r.c.backward)continue;
   const q=corner(a,r);if(!q)continue;
   const A=assemble(a,joins.get(a)?.entry,q),B=assemble(r,q,null);
   if(A.length>6*a.dt||B.length>6*r.dt)continue;
@@ -89,6 +90,8 @@ export function planMotion(p,{pathClear}={}){
  const rounded=p.motionTransitions==='continuous'||(p.motionTransitions===undefined&&(p.performance??[]).some(c=>c.gait==='natural'))?roundedPaths(p,pathClear):new Map();
  const plans=new Map(),last=new Map();
  for(const c of [...(p.performance??[])].sort((a,b)=>a.start-b.start)){
+  if(c.backward!==undefined&&(typeof c.backward!=='boolean'||c.action!=='walk'||c.locomotion!=='grounded'))
+   throw Error('Backward requires grounded walk');
   if(c.gait!==undefined&&(c.gait!=='natural'||c.locomotion!=='grounded'))throw Error('Natural gait requires grounded locomotion');
   if(c.locomotion==='pivot'){
    const delta=c.yawEnd-c.yaw,count=1+Math.ceil(Math.abs(delta)/(PI/4)-1e-9);
@@ -107,11 +110,16 @@ export function planMotion(p,{pathClear}={}){
     throw Error('Grounded walk/run needs a level path, automatic yaw, ≥0.25s and ≤6 units/s');
   const yaw=curve?.points[0].yaw??atan2(w[0]-v[0],w[2]-v[2]),prev=last.get(c.actor);
   const adjacent=prev&&prev.c.end===c.start&&prev.c.to.every((x,i)=>x===v[i]);
-  const linked=adjacent&&cos(yaw-prev.endYaw)>1-1e-12;
+  // A reversal with the same body heading ends one stride chain at zero
+  // speed and starts the next immediately, with both feet together.
+  const reverse=adjacent&&!!c.backward!==!!prev.c.backward;
+  const linked=adjacent&&!reverse&&cos(yaw-prev.endYaw)>1-1e-12;
+  if(adjacent&&!linked&&(c.backward||prev.c.backward)&&!(reverse&&cos(yaw-prev.endYaw)<-1+1e-12))
+   throw Error('Match body heading for backward transitions or use an explicit turn');
   const row={c,D,dt,yaw,endYaw:curve?.points.at(-1).yaw??yaw,curve,speed:D/dt,run:+(c.action==='run'),start:linked?prev.start+prev.D:0,
    origin:linked?prev.origin:v,steps:linked?prev.steps:[]};
   if(linked){prev.next=row;row.prev=prev}
-  if(adjacent&&!linked&&p.motionTransitions!=='off')bridgeTurn(prev,row);
+  if(adjacent&&!linked&&!reverse&&p.motionTransitions!=='off')bridgeTurn(prev,row);
   row.steps.push(row);
   plans.set(c,row);last.set(c.actor,row);
  }
@@ -181,7 +189,7 @@ export function stridePose(a,r,t){
  if(r.scale!==scale){
   let n=0;
   for(const b of r.steps){
-   b.n=n;b.count=max(1,Math.ceil(b.D/(scale*(b.run?.68:.49))));
+   b.n=n;b.count=max(1,Math.ceil(b.D/(scale*(b.run?.68:b.c.backward?.34:.49))));
    b.scale=scale;n+=b.count;
   }
  }
@@ -210,11 +218,13 @@ export function stridePose(a,r,t){
  const dynamics=natural>0?motionDynamics(r,t,scale):null;
  const stride=sin(PI*phase),sway=-stride*fade*(.065-.038*run+.013*natural*walk)
   -(dynamics?.bank??0)*.10*drive,twist=.105*fade*cos(PI*phase);
+ const direction=r.c.backward?-1:1;
  const sample=l=>{
   const b=r.steps.find(step=>l<=step.start+step.D)??r.steps.at(-1);
   const local=max(0,min(b.D,l-b.start));
-  return b.curve?sampleCurve(b.curve,local):{
+  const point=b.curve?sampleCurve(b.curve,local):{
    x:b.c.position[0]+sin(b.yaw)*local,z:b.c.position[2]+cos(b.yaw)*local,yaw:b.yaw};
+  return direction<0?{...point,yaw:point.yaw+PI}:point;
  };
  // A walk stance foot moves from half a step ahead to half a step behind the pelvis.
  // The extra transfer half-steps at the chain ends therefore need half the center speed.
@@ -250,9 +260,9 @@ export function stridePose(a,r,t){
  for(const [i,side] of ['left','right'].entries()){
   const s=i?1:-1;
   const footPitch=feet[i].planted?0:mix(feet[i].h*(1.9*cos(PI*u)-.5),fade*(.24-.08*u)*sin(2*PI*u),walk);
-  solveFoot(j,side,feet[i],y,center.yaw,u,footPitch+drive*run*(i===k%2?0:.25*sin(2*PI*u)*sin(PI*u)));
+  solveFoot(j,side,feet[i],y,center.yaw,u,direction*footPitch+drive*run*(i===k%2?0:.25*sin(2*PI*u)*sin(PI*u)));
   const wave=!i&&r.c.gesture==='wave'?ease(min(t-r.c.start,r.c.end-t)/.36):0;
-  const swing=-s*cos(PI*phase-mix(.18-.79*natural,-.785,walk));
+  const swing=-direction*s*cos(PI*phase-mix(.18-.79*natural,-.785,walk));
   const armBase=run*(.16+.31*run-.18*natural);
   // The outside arm widens slightly while the inside arm stays closer.
   const counter=drive*max(0,s*(dynamics?.bank??0))*.55;
@@ -272,7 +282,7 @@ export function stridePose(a,r,t){
  const oldLean=fade*(.047+.145*run)-.085*brake;
  // Forward pitch on acceleration, upright/back on braking, lean into turns.
  // Legacy clips retain the original pose exactly.
- const lean=mix(oldLean,fade*((dynamics?.pitch??0)+.045*run)-.085*brake,natural);
+ const lean=direction*mix(oldLean,fade*((dynamics?.pitch??0)+.045*run)-.085*brake,natural);
  const oldRoll=-.44*sway-fade*max(-.16,min(.16,turn*(.12+.09*run)));
  const roll=mix(oldRoll,-.44*sway+fade*(dynamics?.bank??0),natural);
  body.rotation.set(lean,-1.8*twist+drive*.25*(dynamics?.lead??0),roll);

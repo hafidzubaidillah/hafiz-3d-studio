@@ -1,6 +1,6 @@
 {
-  "version": "1.22.0",
-  "studio": "5.3.58",
+  "version": "1.23.0",
+  "studio": "5.3.59",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -74,7 +74,9 @@
         "melangkah",
         "berputar di tempat",
         "foot planting",
-        "belokan"
+        "belokan",
+        "mundur",
+        "backward"
       ],
       "needs": [],
       "examples": [
@@ -83,7 +85,8 @@
         "examples/body-544.json",
         "examples/pivot.json",
         "examples/stride.json",
-        "examples/transition.json"
+        "examples/transition.json",
+        "examples/follow-559.json"
       ]
     },
     "camera": {
@@ -107,13 +110,17 @@
         "kameranya",
         "pan",
         "dolly",
-        "mengikuti"
+        "mengikuti",
+        "follow",
+        "belakang",
+        "arrive"
       ],
       "needs": [],
       "examples": [
         "examples/camera-553.json",
         "examples/pov-550.json",
-        "examples/camera-552.json"
+        "examples/camera-552.json",
+        "examples/follow-559.json"
       ]
     },
     "acting": {
