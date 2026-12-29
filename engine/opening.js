@@ -21,6 +21,7 @@ export function validateDirection(p){
     opts.blocks.some(n=>typeof n!=='string'||s.environment!=='custom'||!p.objects?.some(o=>o.id===n)||(loc&&!loc.objects.includes(n)))))throw Error('Invalid camera blockers');
   if(r!==undefined&&(!r||v!==undefined||s.orbit!==undefined||s.cinematic?.camera||!shown(r.actor)||
    !['pan','track','shoulder','follow'].includes(r.mode)||!vec(r.eye)||
+   (r.trailRise!==undefined&&(r.mode!=='follow'||!Number.isFinite(r.trailRise)||r.trailRise<0||r.trailRise>4))||
    (r.mode==='follow'&&r.eye[2]<.8)||
    (r.arrive!==undefined&&(r.mode!=='follow'||!r.arrive||!Number.isFinite(r.arrive.at)||r.arrive.at<0||
     !Number.isFinite(r.arrive.duration)||r.arrive.duration<=0||r.arrive.at+r.arrive.duration>s.end-s.start+1e-6||
@@ -177,10 +178,17 @@ export function applyRig(r,camera,actors,objects,elapsed){
  }else if(r.mode==='follow'){
   // Local +Z is forward. Use root heading only, never pelvis sway or head bob.
   const a=r.arrive;
-  const arc=a?a.angle*Math.PI/180*smoother((elapsed-a.at)/a.duration):0;
+  const arrival=a?smoother((elapsed-a.at)/a.duration):0;
+  const arc=(a?.angle??0)*Math.PI/180*arrival;
+  // Reveal the route over one shoulder, returning to eye level for the reaction.
+  const rise=(r.trailRise??0)*(1-arrival);
   const yaw=actor.root.rotation.y+arc,c=Math.cos(yaw),s=Math.sin(yaw);
-  const [side,height,back]=r.eye;
-  eye.set(side*c-back*s,height,-side*s-back*c).add(base);
+  const [offset,height,back]=r.eye;
+  const side=offset+Math.sign(offset||1)*rise*1.12;
+  aim.y+=rise*.115;
+  aim.x+=s*rise*.52;
+  aim.z+=c*rise*.52;
+  eye.set(side*c-back*s,height+rise,-side*s-back*c).add(base);
  }else if(r.mode==='track')eye.add(base);
  if(r.waitAt)aim.lerp(base.clone().set(...r.waitAt),1-(r.smooth?smoother:ease)((elapsed-r.wait)/r.blend));
  const heads=[];

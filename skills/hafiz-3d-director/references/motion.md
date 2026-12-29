@@ -1,3 +1,7 @@
+## Sidestep • Studio 5.3.60
+
+Use a lateral step to make room, dodge or move along a counter while keeping the torso facing the same way. See examples/trail-560.json. Set `"sidestep":"right"` or `"sidestep":"left"` on a straight grounded walk. With yaw zero right travels towards +X. Specify position and to in travel order and leave yaw implicit. Adjacent paths must preserve body heading. The engine leads with one foot then closes with the other. Allow at least 0.45 seconds per step pair (ceil of distance divided by 0.42). Prefer 0.65–0.85 seconds. Avoid combining with gesture, backward, curve or contact avoid. Check the clear path with contact check.
+
 ## Step back • Studio 5.3.59
 
 For a retreat add `"backward":true` to a grounded walk. Author position and to in travel order. The character faces away from travel. Leave yaw and yawEnd out. Use short distances and match the preceding body heading. A direct reversal along the same line comes to rest and steps back without a pivot. For a new heading use an explicit turn or a continuous curve. See examples/follow-559.json.

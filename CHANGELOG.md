@@ -1,3 +1,8 @@
+## Studio 5.3.60 + Director 1.24.0 — 2026-12-29
+
+- Elevate the trailing camera and lead the route with trailRise. Return to the original composition during arrival.
+- Add lateral step and close with planted foot targets, weight transfer and matching body headings. Include a 10 s demonstration and regression tests.
+
 ## Studio 5.3.59 + Director 1.23.0 — 2026-12-29
 
 - Add actor-relative follow shots with timed arrival arcs and reverse grounded walks with shorter steps. Include a portrait example and seek, heading and planted-foot tests.

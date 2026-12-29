@@ -1,3 +1,10 @@
+## Show the road • Studio 5.3.60
+
+Prefer this rear shot for a walking approach in portrait. See examples/trail-560.json.
+`"rig":{"mode":"follow","actor":"hafiz","eye":[0.24,2.05,5.55],"aim":1.56,"fov":47,"trailRise":2.2,"arrive":{"at":3.95,"duration":2.65,"angle":-150}}`
+
+trailRise adds height in scene units (0–4, default 0), shifts to the shoulder selected by the sign of eye[0] and aims farther ahead. Check that the route and shoes stay visible and the lens clears branches and buildings. Start with 1.2 for a small lift or 2.2 to show a turn. The lift and extra offset ease out during arrive. Omit arrive for a sustained walking shot. Use a lower value for enclosed spaces.
+
 ## Rear follow and arrival • Studio 5.3.59
 
 Use a continuous shot when a walk leads to a reaction. See examples/follow-559.json.

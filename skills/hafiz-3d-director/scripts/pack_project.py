@@ -176,6 +176,7 @@ def timeline(p,d,actors,ids,seen,location=None):
             require(isinstance(r,dict) and "orbit" not in s and "pov" not in s and "camera" not in s.get("cinematic",{}) and on_screen(r.get("actor")) and r.get("mode") in ("pan","track","shoulder","follow") and vector(r.get("eye")),"Invalid camera rig")
             require(number(r.get("fov",45)) and 25<=r.get("fov",45)<=90 and number(r.get("aim",1.5)) and number(r.get("frameX",0)) and abs(r.get("frameX",0))<=.32,"Invalid rig composition")
             if r["mode"]=="follow": require(r["eye"][2]>=.8,"Invalid follow distance")
+            if "trailRise" in r: require(r["mode"]=="follow" and number(r["trailRise"]) and 0<=r["trailRise"]<=4,"Invalid rear camera rise")
             if "arrive" in r:
                 arc=r["arrive"]
                 require(r["mode"]=="follow" and isinstance(arc,dict) and valid_span(arc.get("at"),arc.get("duration")) and number(arc.get("angle")) and abs(arc["angle"])<=180,"Invalid arrival arc")
@@ -245,6 +246,8 @@ def timeline(p,d,actors,ids,seen,location=None):
             for joint,v in pose.items():
                 limit={"head":.85,"spine":.42}.get(joint,2.4)
                 require(joint in "head spine leftArm rightArm leftElbow rightElbow leftHand rightHand".split() and vector(v) and max(map(abs,v))<=limit,"Invalid pose joint")
+        if "sidestep" in a:
+            require(a["sidestep"] in ("left","right") and a["action"]=="walk" and a.get("locomotion")=="grounded" and not a.get("backward") and not {"gesture","curve"}.intersection(a) and a.get("contact")!="avoid","Use straight grounded sidesteps")
         if "backward" in a: require(type(a["backward"]) is bool and a["action"]=="walk" and a.get("locomotion")=="grounded","Invalid backward walk")
         if "gait" in a: require(a["gait"]=="natural" and a.get("locomotion")=="grounded","Invalid gait")
         if "contact" in a:
@@ -264,6 +267,7 @@ def timeline(p,d,actors,ids,seen,location=None):
             require(a.get("locomotion")=="grounded" and a["action"] in ("walk","run") and "to" in a and a.get("gesture","wave")=="wave","Invalid locomotion or gesture")
             start,end=a["position"],a["to"]
             dt=a["end"]-a["start"]
+            if "sidestep" in a: require(dt+1e-6>=.45*math.ceil(math.dist(start,end)/.42),"Sidestep too fast")
             require(dt>=.25 and start[1]==end[1] and 0<math.dist(start,end)<=6*dt and "yaw" not in a and "yawEnd" not in a,"Use a level path with automatic yaw and reasonable speed")
         if "lookAt" in a: require(a["lookAt"] in actors and a["lookAt"]!=a["actor"],"Invalid gaze target")
     no_overlap(clips,lambda r:r["actor"])
@@ -272,15 +276,15 @@ def timeline(p,d,actors,ids,seen,location=None):
         b=previous.get(a["actor"])
         previous[a["actor"]]=a
         if not b or b["end"]!=a["start"] or b.get("to")!=a["position"]: continue
-        if not (a.get("backward") or b.get("backward")) or any(c.get("locomotion")!="grounded" for c in (a,b)): continue
+        if not (a.get("backward") or b.get("backward") or a.get("sidestep") or b.get("sidestep")) or any(c.get("locomotion")!="grounded" for c in (a,b)): continue
         def heading(c,exit):
             start,end=c["position"],c["to"]
             if "curve" in c:
                 require(vector(c["curve"]),"Invalid curve")
                 if exit: start=c["curve"]
                 else: end=c["curve"]
-            return math.atan2(end[0]-start[0],end[2]-start[2])+(math.pi if c.get("backward") else 0)
-        require(math.cos(heading(a,False)-heading(b,True))>1-1e-12,"Match body heading for backward transitions")
+            return math.atan2(end[0]-start[0],end[2]-start[2])+(math.pi if c.get("backward") else {"right":-math.pi/2,"left":math.pi/2}.get(c.get("sidestep"),0))
+        require(math.cos(heading(a,False)-heading(b,True))>(1-1e-10 if a.get("sidestep") or b.get("sidestep") else 1-1e-12),"Match body heading for backward or lateral transitions")
     for a in p.get("dialogue",[]):
         require(window(a,d) and a.get("actor") in actors and isinstance(a.get("text"),str) and 0<len(a["text"])<=120,"Invalid dialogue")
     no_overlap(p.get("dialogue",[]),lambda r:0)

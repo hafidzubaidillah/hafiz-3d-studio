@@ -71,7 +71,7 @@ function roundedPaths(p,pathClear){
  const loc=(c)=>new Set((p.shots??[]).filter(s=>s.start<c.end&&s.end>c.start).map(s=>s.location??s.environment??'default'));
  for(const r of original.values()){
   const a=prev.get(r.c.actor);prev.set(r.c.actor,r);
-  if(!a||!r.D||!a.D||(p.motionTransitions!=='continuous'&&(a.c.gait!=='natural'||r.c.gait!=='natural'))||a.c.end!==r.c.start||!a.c.to.every((x,i)=>x===r.c.position[i]))continue;
+  if(!a||r.c.sidestep||a.c.sidestep||!r.D||!a.D||(p.motionTransitions!=='continuous'&&(a.c.gait!=='natural'||r.c.gait!=='natural'))||a.c.end!==r.c.start||!a.c.to.every((x,i)=>x===r.c.position[i]))continue;
   const l=loc(a.c),m=loc(r.c);
   if(l.size!==m.size||[...l].some(v=>!m.has(v))||l.size>1)continue;
   if((a.c.contact||r.c.contact)&&!pathClear)continue;
@@ -90,6 +90,9 @@ export function planMotion(p,{pathClear}={}){
  const rounded=p.motionTransitions==='continuous'||(p.motionTransitions===undefined&&(p.performance??[]).some(c=>c.gait==='natural'))?roundedPaths(p,pathClear):new Map();
  const plans=new Map(),last=new Map();
  for(const c of [...(p.performance??[])].sort((a,b)=>a.start-b.start)){
+  if(c.sidestep!==undefined&&(!['left','right'].includes(c.sidestep)||c.action!=='walk'||c.locomotion!=='grounded'||
+    c.backward||c.curve!==undefined||c.gesture!==undefined||c.contact==='avoid'))
+   throw Error('Sidestep requires a straight grounded walk');
   if(c.backward!==undefined&&(typeof c.backward!=='boolean'||c.action!=='walk'||c.locomotion!=='grounded'))
    throw Error('Backward requires grounded walk');
   if(c.gait!==undefined&&(c.gait!=='natural'||c.locomotion!=='grounded'))throw Error('Natural gait requires grounded locomotion');
@@ -110,11 +113,16 @@ export function planMotion(p,{pathClear}={}){
     throw Error('Grounded walk/run needs a level path, automatic yaw, ≥0.25s and ≤6 units/s');
   const yaw=curve?.points[0].yaw??atan2(w[0]-v[0],w[2]-v[2]),prev=last.get(c.actor);
   const adjacent=prev&&prev.c.end===c.start&&prev.c.to.every((x,i)=>x===v[i]);
+  if(c.sidestep&&dt+.000001<.45*Math.ceil(D/.42))throw Error('Allow 0.45s per sidestep of up to 0.42 units');
+  const lateral=adjacent&&(c.sidestep||prev.c.sidestep);
+  const facing=b=>b.sidestep==='right'?-PI/2:b.sidestep==='left'?PI/2:b.backward?PI:0;
+  if(lateral&&cos(yaw+facing(c)-prev.endYaw-facing(prev.c))<1-1e-10)
+   throw Error('Match body heading at sidestep joins');
   // A reversal with the same body heading ends one stride chain at zero
   // speed and starts the next immediately, with both feet together.
-  const reverse=adjacent&&!!c.backward!==!!prev.c.backward;
+  const reverse=lateral||(adjacent&&!!c.backward!==!!prev.c.backward);
   const linked=adjacent&&!reverse&&cos(yaw-prev.endYaw)>1-1e-12;
-  if(adjacent&&!linked&&(c.backward||prev.c.backward)&&!(reverse&&cos(yaw-prev.endYaw)<-1+1e-12))
+  if(adjacent&&!linked&&!lateral&&(c.backward||prev.c.backward)&&!(reverse&&cos(yaw-prev.endYaw)<-1+1e-12))
    throw Error('Match body heading for backward transitions or use an explicit turn');
   const row={c,D,dt,yaw,endYaw:curve?.points.at(-1).yaw??yaw,curve,speed:D/dt,run:+(c.action==='run'),start:linked?prev.start+prev.D:0,
    origin:linked?prev.origin:v,steps:linked?prev.steps:[]};
@@ -180,6 +188,7 @@ export function motionDynamics(r,t,scale=1){
   lead:clamp(.62*look,-.35,.35)};
 }
 export function stridePose(a,r,t){
+ if(r.c.sidestep)return sidePose(a,r,t);
  if(r.entryTurn&&t<=r.c.start)return pivotPose(a,r.entryTurn,t);
  if(r.exitTurn&&t>=r.c.end)return pivotPose(a,r.exitTurn,t);
  if(r.c.locomotion==='pivot')return pivotPose(a,r,t);
@@ -341,5 +350,46 @@ function pivotPose(a,{c,delta,count},t){
  spine.position.set(0,-1,0).applyQuaternion(spine.quaternion);spine.position.y+=1;
  j.head.rotation.set(.035*weight,.39*lead,.35*sway);
  a.follow(t,-lead+1.8*sway);
+ return feet;
+}
+
+// Step out, transfer weight, close the trailing foot. The two contact
+// windows never overlap in flight. Derive everything from absolute time.
+function sidePose(a,r,t){
+ const {c,D,dt}=r,j=a.joints,scale=a.root.scale.x;
+ const dir=c.sidestep==='right'?1:-1,yaw=r.yaw-dir*PI/2;
+ const count=Math.ceil(D/.42),width=D/count;
+ const phase=count*clamp((t-c.start)/dt,0,1),k=min(count-1,Math.floor(phase)),u=phase-k;
+ const lead=ease((u-.07)/.37),trail=ease((u-.56)/.37);
+ // Keep the camera and torso moving through double support. Only the
+ // first and final contacts ease to zero speed. Feet remain in world space.
+ const ramp=x=>x*x*(2-x);
+ const travel=phase<.5?.5*ramp(2*phase):count-phase<.5?count-.5*ramp(2*(count-phase)):phase;
+ const progress=travel/count;
+ const weight=sin(PI*u)**2;
+ const sway=-dir*.086*sin(2*PI*u)*sin(PI*u);
+ j.root.position.set(...c.position.map((v,i)=>mix(v,c.to[i],progress)));
+ j.root.rotation.set(0,yaw,0);
+ let y=.006-.038*weight;
+ const feet=[-1,1].map(s=>{
+  const f=s===dir?lead:trail,planted=f===0||f===1;
+  const h=planted?0:.105*sin(PI*f),X=dir*width*(k+f-travel)/scale-sway;
+  y=min(y,h-.78+sqrt(max(0,.786**2-X**2)));
+  const offset=(s*.19+X+sway)*scale;
+  return {X,Z:0,h,planted,heading:yaw,wx:j.root.position.x+offset*cos(yaw),wz:j.root.position.z-offset*sin(yaw)};
+ });
+ j.pelvis.position.set(sway,y,0);j.pelvis.rotation.set(0,0,0);
+ const look=dir*ease(phase/.32)*ease((count-phase)/.44);
+ for(const [i,side] of ['left','right'].entries()){
+  const s=i?1:-1;
+  solveFoot(j,side,feet[i],y,yaw,u,0);
+  j[side+'Arm'].rotation.set(.95*s*sway,0,s*(.08+.14*weight)-sway,'XYZ');
+  j[side+'Elbow'].rotation.set(-.26*weight,0,0);
+  j[side+'Hand'].rotation.set(0,0,0);
+ }
+ j.spine.rotation.set(.04*weight,.08*look,-.6*sway);
+ j.spine.position.set(0,-1,0).applyQuaternion(j.spine.quaternion);j.spine.position.y+=1;
+ j.head.rotation.y+=.22*look;j.head.rotation.z+=.35*sway;
+ a.follow(t,sway);
  return feet;
 }
