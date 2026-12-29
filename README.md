@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Pantulan permukaan air • 5.3.67
+
+Efek `water` sekarang memantulkan karakter, objek dan nyala api sesuai posisi kamera. Lihat [contoh kolam malam](skills/hafiz-3d-director/examples/reflection-567.json). Atur `reflection` dari 0 sampai 1 pada efek air. Nilai bawaan 0.62. Gunakan 0 jika pratinjau terasa berat. Genangan `puddle` tetap dekoratif.
+
 ## Air dan api • 5.3.66
 
 Proyek dengan efek `water` dan `fire` otomatis menggunakan tampilan baru. Gelombang dan kilau mengikuti waktu adegan, dengan riak di sekitar tubuh. Warna air berubah saat senja dan malam. Cahaya api menerangi benda di sekitarnya meski mode pencahayaan langsung aktif. Untuk membandingkan tampilan, gunakan kamera dan proyek lama yang sama.

@@ -1,3 +1,7 @@
+## Studio 5.3.67 + Director 1.31.0 — 2026-12-29
+
+- Project the posed scene onto horizontal water from the reflected camera position. Clip underwater geometry and distort reflections with waves and wakes. Add adjustable strength and a night example with two fires.
+
 ## Studio 5.3.66 + Director 1.30.0 — 2026-12-29
 
 - Animate displaced water, highlights, broken wake arcs and contact shading. Render moving flame gradients, smaller sparks and soft smoke. Blend smoke into steam after impact.

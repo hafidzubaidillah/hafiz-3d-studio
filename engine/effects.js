@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {reflectionPass} from './water-reflection.js?v=5.3.67';
 const palette={water:'#239bbd',fire:'#ff651e',puddle:'#42b4df',ripple:'#d0faff',splash:'#59cffa',rain:'#a1dfff',steam:'#fff4e6',dust:'#c9a67f',sparkle:'#ffde61'};
 export function validateEffects(p){
  const rows=p.effects===undefined?[]:p.effects;
@@ -12,6 +13,8 @@ export function validateEffects(p){
     (e.count!==undefined&&(!Number.isInteger(e.count)||e.count<1||e.count>256))||
     (e.color!==undefined&&(typeof e.color!=='string'||!/^#[a-f0-9]{6}$/i.test(e.color))))throw Error('Invalid effect');
   if(e.type==='water'&&(!Number.isFinite(e.depth)||e.depth<=0||e.depth>20))throw Error('Invalid water depth');
+  if(e.reflection!==undefined&&(e.type!=='water'||!Number.isFinite(e.reflection)||e.reflection<0||e.reflection>1))
+   throw Error('Invalid water reflection');
   total+=count(e);
  }
  if(total>4096)throw Error('Too many effect particles');
@@ -62,7 +65,20 @@ export function createEffects(scene,p){
    obj.instanceMatrix.needsUpdate=true;
   }};
  });
+ const water=layers.filter(l=>l.isWater);
+ let capture;
  return {
+  reflect(camera){
+   if(!water.length)return;
+   const visible=water.filter(l=>l.obj.visible);
+   if(!visible.some(l=>l.reflect))return;
+   // Hide every water surface to prevent reflection feedback across pools.
+   for(const l of visible)l.obj.visible=false;
+   try{
+    capture??=reflectionPass();
+    for(const l of visible)l.reflect?.(camera,capture);
+   }finally{for(const l of visible)l.obj.visible=true}
+  },
   // Sample after base locomotion on a fresh pose, before manual upper poses and grips.
   immerse(t,actors,owners){
    if(!pools.length)return;
@@ -160,7 +176,34 @@ function waterLayer(scene,e,active){
  const rings=new T.InstancedMesh(arc,new T.MeshBasicMaterial({map:foam,transparent:true,opacity:.9,depthWrite:false}),62);
  rings.count=0;rings.frustumCulled=false;rings.renderOrder=3;obj.add(rings);
  const tmp=new T.Object3D(),contacts=[];
- return {obj,clear(){rings.count=0;contacts.length=0},wake(t,x,z,h,moving){
+ const strength=e.reflection??.62;
+ // Keep the unreflected image for camera blends and multiple passes per frame.
+ const base=strength?new Uint8Array(data.length):null;
+ const distortion=strength?new Float32Array(N*N*2):null;
+ function reflect(camera,capture){
+  data.set(base);
+  const frame=capture(scene,camera,e.position,r,N);
+  map.needsUpdate=true;
+  if(!frame)return;
+  const {pixels,eye}=frame,[x,y,z]=e.position,dy=eye.y-y;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+   const k=j*N+i,q=4*k;
+   if(!base[q+3])continue;
+   const dx=x+r*((i+.5)*2/N-1)-eye.x,dz=z+r*(1-(j+.5)*2/N)-eye.z;
+   const grazing=1-dy/Math.sqrt(dx*dx+dy*dy+dz*dz);
+   const weight=strength*(.35+.65*grazing)*(base[q+3]/245);
+   const sx=Math.max(0,Math.min(N-1.001,i+distortion[2*k]));
+   const sy=Math.max(0,Math.min(N-1.001,j+distortion[2*k+1]));
+   const ix=Math.floor(sx),iy=Math.floor(sy),fu=sx-ix,fv=sy-iy;
+   const src=4*(iy*N+ix),below=src+4*N;
+   for(let c=0;c<3;c++){
+    const a=pixels[src+c]*(1-fu)+pixels[src+c+4]*fu;
+    const b=pixels[below+c]*(1-fu)+pixels[below+c+4]*fu;
+    data[q+c]=base[q+c]*(1-weight)+(a*(1-fv)+b*fv)*weight;
+   }
+  }
+ }
+ return {obj,isWater:true,reflect:strength?reflect:null,clear(){rings.count=0;contacts.length=0},wake(t,x,z,h,moving){
   const limit=r-Math.hypot(x,z);
   contacts.push([x,z,h]);
   for(let i=0;i<2&&rings.count<62;i++){
@@ -212,8 +255,12 @@ function waterLayer(scene,e,active){
    data[k+1]=(water.g*light+shallow*56+glint)*(night?.37:sunset?.85:1);
    data[k+2]=(water.b*light+shallow*29+glint)*(night?.54:sunset?.73:1);
    data[k+3]=245-shallow*55;
+   if(distortion){
+    distortion[k/2]=(fine-.5)*5+(b-.5)*4+shimmer*.055;
+    distortion[k/2+1]=(b-.5)*6+(a-.5)*4+shimmer*.095;
+   }
   }
-  map.needsUpdate=true;
+  base?.set(data);map.needsUpdate=true;
  }};
 }
 
