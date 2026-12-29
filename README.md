@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Pose tubuh manual • 5.3.62
+
+Gunakan `bodyMode` di klip performance dengan pose atau poseKeys. [Mengambil balok di lantai](skills/hafiz-3d-director/examples/body-562.json) memakai `planted` agar kedua kaki tetap menapak. [Mengangkat kaki kanan](skills/hafiz-3d-director/examples/lift-562.json) memakai `manual` dan `supportFoot` kiri. Lihat [panduan sendi dan batas gerak](skills/hafiz-3d-director/references/acting.md). Gerakan diatur melalui JSON proyek.
+
 ## Mengambil dan meletakkan benda • 5.3.61
 
 [Contoh 6 detik](skills/hafiz-3d-director/examples/carry-561.json) memperlihatkan Hafiz memindahkan satu roti antar piring. Gunakan `carry` pada attachment untuk menentukan titik pegang, waktu mengambil, lintasan dan titik lepas. Aktifkan `poseSparse` untuk mengatur waktu tatapan, badan dan lengan secara terpisah. [Panduan interaksi](skills/hafiz-3d-director/references/interaction.md).

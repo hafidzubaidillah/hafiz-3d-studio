@@ -1,10 +1,15 @@
-// Additive acting after secondary motion, before authored tracks. Never write legs or root.
+// Additive acting leaves the lower body alone. Explicit body poses run after it.
 const smooth=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));
 const {sin,cos,PI}=Math;
 export function validateActing(project){
  if(project.acting!==undefined&&project.acting!=='expressive'&&project.acting!=='legacy')throw Error('Invalid acting mode');
  for(const c of project.performance??[]){
   if(c.faceIntensity!==undefined&&(!Number.isFinite(c.faceIntensity)||c.faceIntensity<0||c.faceIntensity>1))throw Error('Invalid face intensity');
+  if(c.bodyMode!==undefined&&(!['manual','planted'].includes(c.bodyMode)||(!c.poseKeys&&!c.pose)||
+    (c.bodyMode==='planted'&&(c.yawEnd!==undefined||c.action==='sit'))))
+   throw Error('Invalid body pose mode');
+  if(c.supportFoot!==undefined&&(c.bodyMode!=='manual'||!['left','right'].includes(c.supportFoot)||
+     c.action==='sit'||c.yawEnd!==undefined))throw Error('Invalid support foot');
   if(c.poseSparse!==undefined&&(typeof c.poseSparse!=="boolean"||!c.poseKeys))throw Error("Invalid sparse pose");
   if(c.poseEase!==undefined&&(c.poseEase!=='flow'||!c.poseKeys))throw Error('Invalid pose easing');
   if(c.poseKeys!==undefined){
@@ -14,7 +19,7 @@ export function validateActing(project){
    const duration=c.end-c.start;
    for(const [i,key] of keys.entries()){
     if(!Number.isFinite(key?.time)||key.time<0||key.time>duration+1e-7||
-       (i&&key.time<=keys[i-1].time)||!validPose(key.pose)||
+       (i&&key.time<=keys[i-1].time)||!validPose(key.pose,c.bodyMode,c.supportFoot)||
        !c.poseSparse&&Object.keys(key.pose).sort().join()!==Object.keys(keys[0].pose).sort().join())
      throw Error('Invalid pose key');
    }
@@ -23,7 +28,7 @@ export function validateActing(project){
   }
   if(c.pose!==undefined||c.poseKeys!==undefined){
    if(!['idle','talk','sit'].includes(c.action)||c.locomotion||c.to||
-      (c.pose!==undefined&&!validPose(c.pose)))throw Error('Invalid stationary pose');
+      (c.pose!==undefined&&!validPose(c.pose,c.bodyMode,c.supportFoot)))throw Error('Invalid stationary pose');
   }
   if(c.actingGesture!==undefined&&!ACTING_GESTURES.includes(c.actingGesture))throw Error('Invalid acting gesture');
   if(c.intensity!==undefined&&(!Number.isFinite(c.intensity)||c.intensity<0||c.intensity>1))
@@ -222,12 +227,71 @@ export function expressiveAct(actors,owners,t,attachments=[],cue=null,shot={},cl
  }
 }
 
-function validPose(pose){
+// Units relative to a unit-height rig, before cast scaling. Rotation limits
+// are radians. Existing upper-body clips keep their original limits.
+const bodyLimits={
+ hipOffset:[.24,.52,.32],pelvis:[.36,.55,.3],neck:[.4,.45,.32],
+ leftShoulder:[.08,.12,.12],rightShoulder:[.08,.12,.12],
+ leftLeg:[2.1,.75,.85],rightLeg:[2.1,.75,.85],
+ leftKnee:[2.6,0,0],rightKnee:[2.6,0,0],leftFoot:[1,.75,.5],rightFoot:[1,.75,.5],
+ spine:[.98,.75,.48]
+};
+function validPose(pose,mode,support){
  return pose&&typeof pose==='object'&&!Array.isArray(pose)&&Object.keys(pose).length>0&&
-  Object.entries(pose).every(([k,v])=>UPPER_JOINTS.includes(k)&&Array.isArray(v)&&v.length===3&&
-   v.every(x=>Number.isFinite(x)&&Math.abs(x)<=(k==='spine'?.42:k==='head'?.85:2.4)));
+  Object.entries(pose).every(([k,v])=>{
+   if(!Array.isArray(v)||v.length!==3||!v.every(Number.isFinite))return false;
+   if(mode&&Object.hasOwn(bodyLimits,k)){
+    if(/(Leg|Knee|Foot)$/.test(k)&&(mode!=='manual'||support&&k.startsWith(support)))return false;
+    if(k.endsWith('Knee')&&v[0]<0||k==='hipOffset'&&v[1]>.12)return false;
+    return v.every((x,i)=>Math.abs(x)<=bodyLimits[k][i]);
+   }
+   return UPPER_JOINTS.includes(k)&&v.every(x=>Math.abs(x)<=(k==='spine'?.42:k==='head'?.85:2.4));
+  });
 }
 
+// Keep both ankles at their standing anchors in root space. Solve the hip
+// height first, so neither leg needs to stretch when weight shifts sideways.
+function plantLegs(j,support){
+ const hip=j.pelvis,inv=hip.quaternion.clone().invert();
+ const rows=(support?[support]:['left','right']).map(side=>{
+  const leg=j[side+'Leg'],knee=j[side+'Knee'],foot=j[side+'Foot'];
+  const A=knee.position.length(),B=foot.position.length();
+  const goal=leg.position.clone().setY(.145);
+  const joint=leg.position.clone().applyQuaternion(hip.quaternion);
+  const x=goal.x-joint.x-hip.position.x,z=goal.z-joint.z-hip.position.z;
+  hip.position.y=Math.min(hip.position.y,goal.y+Math.sqrt(Math.max(0,(A+B)**2-x*x-z*z))-joint.y);
+  return {leg,knee,foot,goal,A,B};
+ });
+ for(const {leg,knee,foot,goal,A,B} of rows){
+  const v=goal.sub(hip.position).applyQuaternion(inv).sub(leg.position);
+  const bend=Math.acos(Math.max(-1,Math.min(1,(v.lengthSq()-A*A-B*B)/(2*A*B))));
+  const pitch=-Math.atan2(v.z,Math.hypot(v.x,v.y))-Math.atan2(B*Math.sin(bend),A+B*Math.cos(bend));
+  leg.rotation.set(pitch,0,Math.atan2(v.x,-v.y),'ZXY');
+  knee.rotation.set(bend,0,0);
+  foot.quaternion.copy(hip.quaternion).multiply(leg.quaternion).multiply(knee.quaternion).invert();
+ }
+}
+function bodyPose(j,pose,w,mode,support){
+ const hip=j.pelvis;
+ // The skeleton stores its pelvis at the root. Rotate about the hip sockets.
+ const pivot=hip.position.clone().set(0,.925,0);
+ const offset=hip.position.clone().set(...(pose.hipOffset??[0,0,0]));
+ const q=hip.quaternion.clone().setFromEuler(hip.rotation.clone().set(...(pose.pelvis??[0,0,0])));
+ hip.quaternion.slerp(q,w);
+ offset.add(pivot).sub(pivot.applyQuaternion(hip.quaternion));
+ hip.position.lerp(offset,w);
+ for(const side of ['left','right']){
+  const delta=pose[side+'Shoulder'],arm=j[side+'Arm'];
+  if(delta)arm.position.addScaledVector(arm.position.clone().set(...delta),w);
+ }
+ if(pose.neck){
+  const head=j.head,q=head.quaternion.clone().setFromEuler(head.rotation.clone().set(...pose.neck.map(x=>x*w)));
+  const axis=head.position.clone().set(0,1.76,0);
+  head.position.sub(axis).applyQuaternion(q).add(axis);
+  head.quaternion.premultiply(q);
+ }
+ if(mode==='planted'||support)plantLegs(j,support);
+}
 // Clip-relative, absolute targets. Holding endpoints avoids dropping a prop at a shot cut.
 // Monotone Hermite slopes carry velocity through in-between keys without overshooting.
 function sampleKeys(keys,time,ease){
@@ -278,11 +342,13 @@ export function applyPoseTargets(actors,owners,t,attachments=[]){
   const fade=Math.min(.25,(c.end-c.start)*.32);
   const w=c.poseKeys?1:smooth((t-c.start)/fade)*smooth((c.end-t)/fade);
   for(const [key,angles] of Object.entries(pose)){
+   if(c.bodyMode&&['hipOffset','pelvis','neck','leftShoulder','rightShoulder'].includes(key))continue;
    if(c.lookAt&&(key==='head'||key==='spine'))continue;
    const node=a.joints[key],r=node.rotation;
    const pivot=key==='spine'?node.position.clone().set(0,1,0).applyQuaternion(node.quaternion):null;
    r.set(...angles.map((v,i)=>mix(r[['x','y','z'][i]],v,w)));
    if(pivot)node.position.add(pivot).sub(pivot.set(0,1,0).applyQuaternion(node.quaternion));
   }
+  if(c.bodyMode)bodyPose(a.joints,pose,w,c.bodyMode,c.supportFoot);
  }
 }

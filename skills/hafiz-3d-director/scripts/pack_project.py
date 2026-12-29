@@ -162,6 +162,11 @@ def check_carry(rows,tracks,objects):
                 for anchor in (b,b.get("to")):
                     if isinstance(anchor,dict): require(anchor.get("actor")!=a["actor"] or anchor.get("joint")!=a["joint"],"Overlapping hand use")
 
+BODY_LIMITS={"hipOffset":(.24,.52,.32),"pelvis":(.36,.55,.3),"neck":(.4,.45,.32),"spine":(.98,.75,.48)}
+for side in ("left","right"):
+    for name,limits in {"Shoulder":(.08,.12,.12),"Leg":(2.1,.75,.85),"Knee":(2.6,0,0),"Foot":(1,.75,.5)}.items():
+        BODY_LIMITS[side+name]=limits
+
 def timeline(p,d,actors,ids,seen,location=None):
     check_effects(p.get("effects",[]))
     for e in p.get("effects",[]): require(window(e,d),"Invalid effect interval")
@@ -263,9 +268,18 @@ def timeline(p,d,actors,ids,seen,location=None):
             for item in p.get("attachments",[]):
                 if item.get("to") and item["start"]<a["end"] and item["end"]>a["start"]:
                     require(a["actor"] not in (item["actor"],item["to"]["actor"]),"Pose sequence overlaps handoff")
+        mode=a.get("bodyMode")
+        if "bodyMode" in a:
+            require(mode in ("manual","planted") and poses and not (mode=="planted" and ("yawEnd" in a or a["action"]=="sit")),"Invalid body pose mode")
+        if "supportFoot" in a:
+            require(mode=="manual" and a["supportFoot"] in ("left","right") and a["action"]!="sit" and "yawEnd" not in a,"Invalid support foot")
         for pose in poses:
             require(isinstance(pose,dict) and pose and a["action"] in {"idle","talk","sit"} and not a.get("locomotion") and not a.get("to"),"Invalid stationary pose")
             for joint,v in pose.items():
+                if mode and joint in BODY_LIMITS:
+                    require((mode=="manual" and not joint.startswith(a.get("supportFoot","-"))) or not joint.endswith(("Leg","Knee","Foot")),"Planted legs are solved automatically")
+                    require(vector(v) and all(abs(x)<=limit for x,limit in zip(v,BODY_LIMITS[joint])) and not (joint.endswith("Knee") and v[0]<0 or joint=="hipOffset" and v[1]>.12),"Invalid body pose joint")
+                    continue
                 limit={"head":.85,"spine":.42}.get(joint,2.4)
                 require(joint in "head spine leftArm rightArm leftElbow rightElbow leftHand rightHand".split() and vector(v) and max(map(abs,v))<=limit,"Invalid pose joint")
         if "sidestep" in a:

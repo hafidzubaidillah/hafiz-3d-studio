@@ -41,7 +41,7 @@ export function poseAt(c,t){
   }else if(c.action==='wave'){
     armZ[1]=.08+(1.85+.25*Math.sin(u*7))*envelope;elbows[1]=-.35*envelope;
   }else if(c.action==='talk'){arms[1]=-.25*envelope*(.5+.5*Math.sin(u*5));elbows[1]=-.38*envelope;}
-  if(c.action==='idle'||c.action==='talk'){hip+=.009*Math.sin(u*2.1);head+=.025*Math.sin(u*2.7);arms[0]+=.045*Math.sin(u*2.3);elbows[0]-=.06;}
+  if(c.action==='idle'||c.action==='talk'){if(!c.bodyMode)hip+=.009*Math.sin(u*2.1);head+=.025*Math.sin(u*2.7);arms[0]+=.045*Math.sin(u*2.3);elbows[0]-=.06;}
   p[1]+=hip;
   return {position:p,yaw,legs,knees,arms,elbows,armZ,head,expression:c.expression??'neutral'};
 }

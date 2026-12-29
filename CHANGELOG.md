@@ -1,3 +1,7 @@
+## Studio 5.3.62 + Director 1.26.0 — 2026-12-29
+
+- Add opt-in stationary full-body poses with a hip pivot, shoulder offsets, virtual neck, bilateral or single-foot planting, and manual legs. Preserve older upper-body clips. Include two examples and motion checks.
+
 ## Studio 5.3.61 + Director 1.25.0 — 2026-12-29
 
 - Support independent joint timing on stationary clips with poseSparse.

@@ -1,6 +1,6 @@
 {
-  "version": "1.25.0",
-  "studio": "5.3.61",
+  "version": "1.26.0",
+  "studio": "5.3.62",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -152,10 +152,21 @@
         "bingung",
         "sedih",
         "senang",
-        "lucu"
+        "lucu",
+        "bodyMode",
+        "jongkok",
+        "membungkuk",
+        "lutut",
+        "bahu",
+        "pinggul",
+        "leher",
+        "tumpuan",
+        "supportFoot"
       ],
       "needs": [],
       "examples": [
+        "examples/body-562.json",
+        "examples/lift-562.json",
         "examples/acting-545.json",
         "examples/acting-542.json"
       ]
