@@ -1,0 +1,42 @@
+[
+  {
+    "object": "Galon 19 L",
+    "ids": [
+      "jug"
+    ],
+    "photos": [
+      "https://jialin1993.en.made-in-china.com/product/REdpqiOoZUrS/China-19L-5-Gallon-Bottle-for-Water-Dispenser-Plastic-Drinking-Mineral-Water-Bottle.html"
+    ],
+    "observed": "Badan biru transparan berusuk, bahu meruncing, leher sempit",
+    "estimates": "Profil, tebal, ukuran tutup dan jarak angkat",
+    "moving": [
+      "jug_cap"
+    ]
+  },
+  {
+    "object": "Stoples PET",
+    "ids": [
+      "jar"
+    ],
+    "photos": [
+      "https://royalford.ae/shop/home-ware/canister/royalford-100-ml-round-airtight-pet-jar-rf11222-set-of-6-transparent-jar-for-pulses-cereals-and-spices-for-kitchen-organization-pet-canister-kitchen-accessories-leak-proof-lid-clear-premi/"
+    ],
+    "observed": "Bibir berulir dan tutup merah bergaris vertikal",
+    "estimates": "Skala ilustrasi, jumlah alur dan jarak ulir",
+    "moving": [
+      "jar_cap"
+    ]
+  },
+  {
+    "object": "Latar kertas",
+    "ids": [
+      "studio"
+    ],
+    "photos": [
+      "https://savageuniversal.com/us-en/bone-seamless-background-paper-86-w-x-36-l-sa-51-86/"
+    ],
+    "observed": "Kertas krem polos",
+    "estimates": "Dua bidang datar pengganti lengkungan",
+    "moving": []
+  }
+]

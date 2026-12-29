@@ -121,7 +121,8 @@ export class CpuRenderer{
   const normals=new T.Matrix3().getNormalMatrix(model);
   const p=new T.Vector4(),n=new T.Vector3(),points=new Array(position.count);
   const lit=normal&&!m.isMeshBasicMaterial&&!m.isShaderMaterial;
-  const shine={brass:.48,steel:.51,enamel:.37,ceramic:.32,plastic:.15}[o.userData.finish]??0;
+  const clear=o.userData.finish==='clearPlastic'||(o.userData.surface==='glass'&&m.transparent);
+  const shine=clear?.89:({brass:.48,steel:.51,enamel:.37,ceramic:.32,plastic:.15}[o.userData.finish]??0);
   const view=new T.Vector3(),half=new T.Vector3();
   if(shine){
    const eye=new T.Matrix4().copy(vp).invert();
@@ -149,8 +150,14 @@ export class CpuRenderer{
        power*=Math.max(0,1-(d2/(l.distance*l.distance))**2)**2/Math.max(.01,d2);
       }
       const f=power*Math.max(0,n.dot(dir.normalize()))/Math.PI;
+      if(shine&&f>0){
+       const spec=Math.max(0,n.dot(half.copy(dir).add(view).normalize()))**(clear?44:24);
+       gloss+=shine*spec*Math.min(1.4,power*.32);
+      }
       r+=l.color.r*f;g+=l.color.g*f;b+=l.color.b*f;
      }
+     if(clear)gloss+=.64*(1-clamp(n.dot(view)))**3;
+     gloss=Math.min(1,gloss);
      light=Math.sqrt(r);green=Math.sqrt(g);blue=Math.sqrt(b);
     }else{
     if(shine){
@@ -219,6 +226,7 @@ export class CpuRenderer{
     const i=4*(Math.min(tex.width-1,Math.floor(tx*tex.width))+tex.width*Math.min(tex.height-1,Math.floor((m.map.flipY?1-ty:ty)*tex.height)));
     red*=tex.data[i]/255;green*=tex.data[i+1]/255;blue*=tex.data[i+2]/255;alpha*=tex.data[i+3]/255;
    }
+   if(m.userData?.clearShell)alpha+=(1-alpha)*Math.min(1,shine*.88);
    red+=shine*(1-red);green+=shine*(1-green);blue+=shine*(1-blue);
    if(alpha<=0||alpha<m.alphaTest)continue;
    if(m.depthWrite)this.depth[id]=z;

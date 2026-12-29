@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {reflectionPass} from './water-reflection.js?v=5.3.67';
+import {reflectionPass} from './water-reflection.js?v=5.3.69';
 const palette={water:'#239bbd',fire:'#ff651e',puddle:'#42b4df',ripple:'#d0faff',splash:'#59cffa',rain:'#a1dfff',steam:'#fff4e6',dust:'#c9a67f',sparkle:'#ffde61'};
 export function validateEffects(p){
  const rows=p.effects===undefined?[]:p.effects;

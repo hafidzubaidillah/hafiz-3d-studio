@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {CpuRenderer} from './cpu-renderer.js?v=5.3.63';
+import {CpuRenderer} from './cpu-renderer.js?v=5.3.69';
 
 // Project the posed scene straight into the pool's UV square. The virtual eye
 // is reflected across the mean water level. Its off-axis near plane cuts away

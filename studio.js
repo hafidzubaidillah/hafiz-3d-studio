@@ -1,14 +1,14 @@
 import {outputPlan,selectEncoder,frameSource,exportDetails} from './engine/export-quality.js?v=5.3.58';
 import {sourceLighting,validateSources} from './engine/source-light.js?v=5.3.66';
-import {chooseRenderer} from './engine/cpu-renderer.js?v=5.3.63';
+import {chooseRenderer} from './engine/cpu-renderer.js?v=5.3.69';
 import {audioSelection,outputDuration,pictureTime,planarBlock} from './engine/audio-timeline.js?v=5.3.51.1';
-import {createEffects,validateEffects} from './engine/effects.js?v=5.3.67';
+import {createEffects,validateEffects} from './engine/effects.js?v=5.3.69';
 let effects;
 import {planContacts,roundedPathClear} from './engine/contact.js?v=5.3.43.1';
 import {act,applyPoseTargets,expressiveAct,actingBlocked,validateActing} from './engine/acting.js?v=5.3.64';
 import {worldTime,titleLayer,orbitAt,validateDirection,applyPov,applyRig,paintPov,cameraJoin,bridgeRig} from './engine/opening.js?v=5.3.63';
 import {atmosphere} from './engine/atmosphere.js?v=5.3.57';
-import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.55';
+import {markSurfaces,finishSurfaces} from './engine/surfaces.js?v=5.3.69';
 import {validateRoomLight,windowFrame,contactLayer} from './engine/room-light.js?v=5.3.63';
 import {daylight} from './engine/daylight.js?v=534';
 import {focusDepth,validateFocus} from './engine/focus.js?v=533';
@@ -33,7 +33,7 @@ import {renderLook,validateLook} from './engine/looks.js?v=528';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {Muxer,ArrayBufferTarget} from 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/+esm';
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
-import {buildObjects,disposeObjects,optimizeGeometry} from './engine/geometry-builder.js?v=5.3.57';
+import {buildObjects,disposeObjects,optimizeGeometry} from './engine/geometry-builder.js?v=5.3.69';
 import {ENGINE_VERSION,snapshotPose,compileTracks,applyTracks,describeTracks} from './engine/animation-engine.js?v=4.7.7';
 import {validateCinematics,cinematicAt} from './engine/cinematics.js?v=5.3.41.5';
 import {validateCast,compileAttachments,poseSupporting} from './engine/cast.js?v=5.3.64';
@@ -103,7 +103,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='HAFIZ 5.3.68'+(r.isCPU?' · CPU':' · WebGL');
+$('engineVersion').textContent='HAFIZ 5.3.69'+(r.isCPU?' · CPU':' · WebGL');
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 let decoding=false;
 function setAudio(data,name,role,pending=false){
@@ -289,7 +289,7 @@ $('project').onchange=async()=>{
 if(/\.zip$/i.test(f.name)){
  z=await JSZip.loadAsync(f);
  if(Object.values(z.files).reduce((n,e)=>n+(e.dir?0:e._data.uncompressedSize),0)>150*1024*1024)throw Error('Expanded ZIP exceeds 150 MiB');const entry=z.file('project.json');if(!entry)throw Error('ZIP needs project.json');q=JSON.parse(await entry.async('string'));let a=z.file('audio/narration.mp3')||z.file('audio/narration.wav');if(!a){a=z.file('audio/soundtrack.mp3')||z.file('audio/soundtrack.wav');role='soundtrack'}if(a){audioLabel=a.name; b=await decode(await a.async('blob'))}}else q=JSON.parse(await f.text());if(q.format==='hafiz-custom-v1'){
- const {customScene}=await import('./engine/custom.js?v=5.3.57');
+ const {customScene}=await import('./engine/custom.js?v=5.3.69');
  validateLook(q);const candidate=await customScene(q,z);
  stage52?.dispose();stage52=null;classroom?.dispose();classroom=null;independent?.dispose();scenery?.dispose();scenery=null;effects?.dispose();effects=null;independent=candidate;p=q;tracks=candidate.tracks;
  $('ratio').value=p.aspect==='portrait'?'tall':'wide';size();
@@ -440,7 +440,7 @@ const mux=new Muxer({firstTimestampBehavior:'offset',target:new ArrayBufferTarge
 if(!r.isCPU&&(r.getContext().isContextLost()||r.getContext().drawingBufferWidth!==renderWidth||r.getContext().drawingBufferHeight!==renderHeight))throw Error('GPU tidak cukup. Matikan supersampling atau turunkan resolusi.');
 const timestamp=Math.round(i*1e6/fps);
 const f=new VideoFrame(frame(),{timestamp,duration:Math.round((i+1)*1e6/fps)-timestamp});
-try{enc.encode(f,{keyFrame:i%(2*fps)===0})}finally{f.close()}if(enc.encodeQueueSize>(width*height>4000000?1:5))await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.68'+' • '+width+'×'+height+' '+fps+' fps • '+config.codec+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase()+' '+audioBitrate/1000+' kbps':''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false);
+try{enc.encode(f,{keyFrame:i%(2*fps)===0})}finally{f.close()}if(enc.encodeQueueSize>(width*height>4000000?1:5))await enc.flush();$('progress').value=(i+1)/n;status('Rendering '+(i+1)+'/'+n);if(i%5===0)await new Promise(resolve=>setTimeout(resolve,0))}await enc.flush();if(err)throw err;mux.finalize();const a=$('download');if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);a.href=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));a.download=(p.title?p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'hafiz':'hafiz')+'.mp4';a.textContent='Download MP4';status('Export complete • HAFIZ 5.3.69'+' • '+width+'×'+height+' '+fps+' fps • '+config.codec+' • '+tracks.length+' tracks'+(ab?' • '+audioCodec.toUpperCase()+' '+audioBitrate/1000+' kbps':''))}catch(e){status(e.message)}finally{if(enc&&enc.state!=='closed')enc.close();if(ae&&ae.state!=='closed')ae.close();busy=false;ids.forEach(id=>$(id).disabled=false);
 if(resized){detailPass?.restore();detailPass=null;visual.release();size();draw(+$('seek').value)}
 }};size();if($('dance52')&&new URLSearchParams(location.search).get('demo')==='dance')$('dance52').click();else if($('rigDemo')&&new URLSearchParams(location.search).get('demo')==='rig')$('rigDemo').click();else if($('kelas')&&new URLSearchParams(location.search).get('demo')==='kelas')$('kelas').click();else if($('castDemo')&&new URLSearchParams(location.search).get('demo')==='cast')$('castDemo').click();else if($('chibiDemo')&&new URLSearchParams(location.search).get('demo')==='chibi')$('chibiDemo').click();else load({...demo,universe:'hafiz-v1',motionRig:'articulated'});
 

@@ -34,7 +34,11 @@ def objects(rows, ids, nested=False):
         typ=item.get("type")
         require(typ in {"group","box","leaf","sphere","cone","cylinder","text","lathe","tube","torus"}, "Unsupported object type")
         if "finish" in item:
-            require(typ not in ("text","group") and item["finish"] in ("enamel","brass","steel","rubber","ceramic","plastic"), "Invalid material finish")
+            require(typ not in ("text","group") and item["finish"] in ("enamel","brass","steel","rubber","ceramic","plastic","clearPlastic"), "Invalid material finish")
+        if "edgeRadius" in item:
+            require(typ=="box" and vector(item.get("size"),True) and number(item["edgeRadius"]) and 0<=item["edgeRadius"]<=min(item["size"])/2,"Invalid edge radius")
+        if "opacity" in item or item.get("finish")=="clearPlastic":
+            require(item.get("finish")=="clearPlastic" and item.get("surface","plain")=="plain" and number(item.get("opacity",.34)) and 0<item.get("opacity",.34)<=1,"Invalid clear plastic")
         if "contactShadows" in item:
             patches=item["contactShadows"]
             require(typ=="group" and isinstance(patches,list) and len(patches)<=12,"Invalid contact shadows")
@@ -452,7 +456,7 @@ def validate(p,root):
             require(p.get("version")==1 and p.get("character")=="HAFIZ_001","Invalid built-in project")
             d=duration(p.get("duration"));objects(p.get("objects",[]),ids);timeline(p,d,actors,ids,seen)
     return d,models
-def check_references(project, rows):
+def check_references(project, rows, strict=False):
     def collect(items):
         for item in items:
             if item.get("id"):
@@ -476,13 +480,30 @@ def check_references(project, rows):
             require(isinstance(url,str) and not re.search(r"\s",url),"Invalid photo URL")
             link=urlsplit(url)
             require(link.scheme in ("http","https") and link.hostname and link.username is None,"Invalid photo URL")
+    if strict:
+        scenes=project.get("scenes",[]) if project.get("format")=="hafiz-story-v1" else [project]
+        animated={t["target"] for scene in scenes for t in scene.get("tracks",[])}
+        roots=[o for group in groups for o in group.get("objects",[]) if o.get("type")!="text"]
+        require(all(o.get("id") for o in roots),"Name every top-level prop for reference review")
+        missing=sorted(o["id"] for o in roots if o["id"] not in seen)
+        require(not missing,"No reference for: "+", ".join(missing))
+        for row in rows:
+            for root in row["ids"]:
+                parent=next((o for group in groups for o in group.get("objects",[]) if o.get("id")==root),None)
+                require(parent is not None,"Use the top-level object ID for "+root)
+                members=set(collect(parent.get("children",[])))
+                parts=row.get("moving",[])
+                require(isinstance(parts,list) and all(isinstance(k,str) and k in members for k in parts),"Moving part must belong to "+root)
+                missing=sorted((members & animated)-set(parts))
+                require(not missing,"Undeclared moving parts: "+", ".join(missing))
     print(f"Research records: {len(rows)} for {len(seen)} IDs. Links and likeness not verified.")
 
-def pack(root,out,references=None):
+def pack(root,out,references=None,strict=False):
+    require(not strict or references is not None,"Provide --references for full coverage")
     root=root.resolve();p=json.loads((root/"project.json").read_text(encoding="utf-8"));d,models=validate(p,root)
     if references is not None:
         require(references.resolve()!=out.resolve(),"Output overlaps research")
-        check_references(p,json.loads(references.read_text(encoding="utf-8")))
+        check_references(p,json.loads(references.read_text(encoding="utf-8")),strict)
     files=["project.json",*dict.fromkeys(models)]
     if (root/"Publikasi.txt").is_file():
         publication=safe_asset(root,"Publikasi.txt")
@@ -513,6 +534,7 @@ def pack(root,out,references=None):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("project",type=Path);parser.add_argument("output",type=Path)
     parser.add_argument("--references",type=Path,help="Check separate web research JSON against project IDs")
+    parser.add_argument("--require-references",action="store_true",help="Require coverage of named top-level props and validate declared moving parts")
     a=parser.parse_args()
-    try: pack(a.project,a.output,a.references)
+    try: pack(a.project,a.output,a.references,a.require_references)
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")

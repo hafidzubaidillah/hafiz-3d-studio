@@ -3,7 +3,7 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.32.0
+# HAFIZ 3D Director — v1.33.0
 
 For every location, plan believable activity without clutter. Read references/living-environment.md. Use examples/morning-568.json for a village, shop and school. Place people deliberately, keep hands and faces clear, and keep the same setting across cuts.
 
@@ -43,6 +43,6 @@ Use `python scripts/context_router.py --topics camera motion --read` for exact s
 ## Delivery
 
 For short vertical social video set aspect to portrait at creation. Recommend Social HD 1080p at 30 fps and the original MP4. Use 60 fps for fast movement when supported. Export quality, adaptive sharpening and optional supersampling are Render Studio controls, never add them to project JSON. Check thin lines, texture shimmer and shadow contact at playback size. Report the actual tested resolution, fps and audio codec when available.
-Stage project.json at root with embedded assets and at most one matching audio file. Run `python scripts/pack_project.py project animation.zip`. For new researched objects append `--references research.json`. Match inventory to IDs yourself. The offline check cannot verify source photos or likeness. Report sources and estimates. Keep research, timing analysis and Director files outside the render ZIP.
+Stage project.json at root with embedded assets and at most one matching audio file. Run `python scripts/pack_project.py project animation.zip`. For web-researched sets use `--references research.json --require-references`. Cover each custom root except text, including background props. List animated child IDs in moving. For mixed or user-only references document exceptions separately and report partial coverage. Check shape, material, scale and movement against the images before delivery. The offline check cannot verify source photos or likeness. Report sources and estimates. Keep research, timing analysis and Director files outside the render ZIP.
 
 Return the actual project ZIP with [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) and state which checks ran. Distinguish packing, visual preview and MP4 export. If file tools are unavailable give usable contents and instructions.

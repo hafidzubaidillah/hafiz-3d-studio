@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {buildObjects} from './geometry-builder.js?v=5.3.57';
+import {buildObjects} from './geometry-builder.js?v=5.3.69';
 import {compileTracks,applyTracks} from './animation-engine.js?v=4.7.7';
 
 function vector(v, fallback){

@@ -1,6 +1,6 @@
 {
-  "version": "1.32.0",
-  "studio": "5.3.68",
+  "version": "1.33.0",
+  "studio": "5.3.69",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -437,12 +437,18 @@
         "bangku",
         "lemari",
         "sepeda",
-        "kamera digital"
+        "kamera digital",
+        "stoples",
+        "toples",
+        "galon",
+        "jug",
+        "jar"
       ],
       "needs": [],
       "examples": [
         "examples/desk-fan.json",
-        "examples/clock-554.json"
+        "examples/clock-554.json",
+        "examples/props-569.json"
       ]
     },
     "environment": {
@@ -502,6 +508,14 @@
     "phone": {
       "example": "examples/phone-549.json",
       "root": "hp"
+    },
+    "jug": {
+      "example": "examples/props-569.json",
+      "root": "jug"
+    },
+    "jar": {
+      "example": "examples/props-569.json",
+      "root": "jar"
     }
   }
 }

@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Bentuk dan bahan objek • 5.3.69
+
+Director 1.33.0 meminta AI memeriksa foto benda baru, termasuk properti latar. Buka [panduan objek](skills/hafiz-3d-director/references/props.md) untuk contoh galon dan stoples, bahan plastik bening, tepi kotak dan tutup bergerak. AI melakukan pencarian saat menyusun proyek. Studio tetap merender geometri lokal. Pemeriksaan lengkap memakai `--references research.json --require-references` dan memeriksa cakupan ID serta bagian bergerak. Kemiripan visual tetap perlu dinilai lewat pratinjau.
+
 ## Suasana lingkungan • 5.3.68
 
 Coba [Pagi di Kampung](skills/hafiz-3d-director/examples/morning-568.json) dengan opsi **Lingkungan hidup** aktif. Hafiz melewati teras rumah, mampir ke toko, lalu disapa teman di sekolah.

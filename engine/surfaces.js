@@ -99,7 +99,7 @@ export function markSurfaces(group,items=[]){
    }
   }
   else if(o.type==='text')child.userData.surface='plain';
-  else child.userData.surface=types.includes(o.surface)?o.surface:infer(o);
+  else child.userData.surface=o.finish==='clearPlastic'?'plain':types.includes(o.surface)?o.surface:infer(o);
  });
 }
 function scaleUV(g,kind){
@@ -135,7 +135,8 @@ export function finishSurfaces(root,enabled){
   o.castShadow=o.userData.surfaceShadow;
   if(enabled){
    if(k==='plain'){
-    const strength={steel:.84,brass:.78,enamel:.52,ceramic:.46,plastic:.22}[finish];
+    const strength={steel:.84,brass:.78,enamel:.52,ceramic:.46,plastic:.22,clearPlastic:.49}[finish];
+    if(finish==='clearPlastic')m.onBeforeCompile=glassRim;
     if(strength){m.envMap=reflection();m.envMapIntensity=strength}
    }else if(['wood','planks','tile','fabric','plaster'].includes(k)){
     m.map=texture(k);m.bumpMap=m.map;m.bumpScale=k==='plaster'?.0014:.0035;

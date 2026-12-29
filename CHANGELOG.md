@@ -1,3 +1,8 @@
+## Studio 5.3.69 + Director 1.33.0 — 2026-12-30
+
+- Add adjustable box edges with projected UVs, clear plastic and CPU material highlights.
+- Include reusable jug and jar examples with detachable caps and photo notes. Check research coverage and animated child IDs with optional strict packaging.
+
 ## Studio 5.3.68 + Director 1.32.0 — 2026-12-29
 
 - Add balanced and quiet dressing for village, market, warung, street and yard. Keep one automatic density per location based on peak visible cast. Keep classic scenery for authored custom sets and allow explicit overrides.
