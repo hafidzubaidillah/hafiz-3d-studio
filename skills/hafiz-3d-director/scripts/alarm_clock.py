@@ -10,7 +10,7 @@ def alarm_clock(prefix="clock", origin=(0,0,0), scale=1):
     if len(origin)!=3 or any(not math.isfinite(x) or abs(x)>1000 for x in origin):
         raise ValueError("Invalid origin")
     pi=math.pi
-    teal,ink,gold,ivory,red="#117774","#152839","#efb85e","#fff2cd","#e34028"
+    teal,ink,gold,ivory,red="#cd1c28","#152839","#c7c5bd","#f5f5f7","#e34028"
     nodes=[]
     def xyz(v):
         return [round(x*scale,7) for x in v]
@@ -20,17 +20,17 @@ def alarm_clock(prefix="clock", origin=(0,0,0), scale=1):
         nodes.append(o)
         return o
     def ring(r,w,z,c=gold):
-        return add("torus",[0,1.27,z],c,"brass",majorRadius=r*scale,radius=w*scale)
+        return add("torus",[0,1.27,z],c,"steel",majorRadius=r*scale,radius=w*scale)
     def bar(path,r,c=gold):
-        return add("tube",[0,0,0],c,"brass",radius=r*scale,path=[xyz(v) for v in path])
+        return add("tube",[0,0,0],c,"steel",radius=r*scale,path=[xyz(v) for v in path])
     def dial(radius,h,z,c,f):
         o=add("cylinder",[0,1.27,z],c,f,size=xyz([2*radius,h,2*radius]))
         o["rotation"]=[pi/2,0,0]
     dial(1,.56,0,teal,"enamel")
     ring(.94,.067,.264,teal)
-    ring(.87,.035,.316)
+    ring(.87,.035,.316,teal)
     dial(.86,.04,.288,ivory,"ceramic")
-    ring(.74,.005,.31)
+    ring(.40,.004,.31,ink)
     for i in range(60):
         a=i*pi/30
         major=i%5==0
@@ -39,9 +39,9 @@ def alarm_clock(prefix="clock", origin=(0,0,0), scale=1):
             size=xyz([.029 if major else .012,.079 if major else .035,.008]))
         if major:
             nodes.append(dict(type="text",position=xyz([.624*math.sin(a),1.27+.624*math.cos(a),.32]),
-                              color=ink,size=xyz([.23,.203,.01]),text=str(i//5 or 12)))
-    nodes.append(dict(type="text",position=xyz([0,1.01,.32]),color=teal,
-                      size=xyz([.42,.095,.01]),text="H A F I Z"))
+                              color=ink,size=xyz([.24,.219,.01]),text=str(i//5 or 12)))
+    nodes.append(dict(type="text",position=xyz([0,.98,.32]),color=teal,
+                      size=xyz([.30,.059,.01]),text="QUARTZ"))
     for sign in [-1,1]:
         def pt(x,y,z=0):
             return [x*sign,y,z]
@@ -52,9 +52,9 @@ def alarm_clock(prefix="clock", origin=(0,0,0), scale=1):
         bell=add("lathe",pt(.677,2.38),teal,"enamel",-sign*.51,
                  profile=[xyz(row) for row in profile])
         bell["id"]=prefix+("_left" if sign<0 else "_right")
-        add("torus",pt(.677,2.38),gold,"brass",majorRadius=.386*scale,radius=.024*scale,
+        add("torus",pt(.677,2.38),gold,"steel",majorRadius=.386*scale,radius=.024*scale,
             rotation=[pi/2,-sign*.51,0])
-        add("sphere",pt(.839,2.67),gold,"brass",size=xyz([.125,.09,.125]))
+        add("sphere",pt(.839,2.67),gold,"steel",size=xyz([.125,.09,.125]))
     bar([[-.7,2.45,-.09],[-.53,2.79,-.09],[0,2.93,-.09],[.53,2.79,-.09],[.7,2.45,-.09]],.034)
     tracks=[]
     def joint(name,p,children,keys,easing="linear"):
@@ -70,9 +70,9 @@ def alarm_clock(prefix="clock", origin=(0,0,0), scale=1):
         ("second",.718,.015,.414,red,28,60)]:
         joint(name,[0,1.27,z],[piece("box",[0,(length-.115)/2,0],[w,length+.115,.018],c,"enamel")],
               [(t,-2*pi*(start/(12 if name=="hour" else 60)+t/period)) for t in (0,5)])
-    dial(.062,.062,.437,gold,"brass")
+    dial(.062,.062,.437,gold,"steel")
     joint("hammer",[0,2.21,0],[piece("cylinder",[0,.224,0],[.049,.448,.049],ink,"steel"),
-        piece("sphere",[0,.44,0],[.224,.132,.178],gold,"brass")],
+        piece("sphere",[0,.44,0],[.224,.132,.178],gold,"steel")],
         [(0,0),(1,0)]+[(round(1+i*.08,3),.50*(-1)**i) for i in range(1,46)]+[(4.76,0),(5,0)],"smooth")
     return dict(type="group",id=prefix,position=list(origin),children=nodes),tracks
 

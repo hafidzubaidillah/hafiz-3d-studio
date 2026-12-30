@@ -542,15 +542,20 @@ def validate(p,root):
         require(p.get("format")!="hafiz-custom-v1","Wearables require a built-in cast")
         check_wearables(p)
     return d,models
-def check_references(project, rows, strict=False):
+def research_roots(project):
+    groups=project["locations"] if project.get("format")=="hafiz-story-v1" else [project]
+    return [o for group in groups for o in group.get("objects",[]) if o.get("type")!="text"] + (
+        project.get("models",[]) if project.get("format")=="hafiz-custom-v1" else [])
+
+def check_references(project, rows, strict=True):
     def collect(items):
         for item in items:
             if item.get("id"):
                 yield item["id"]
             if item.get("type")=="group":
                 yield from collect(item["children"])
-    groups=project["locations"] if project.get("format")=="hafiz-story-v1" else [project]
-    ids={name for group in groups for name in collect(group.get("objects",[]))}
+    roots=research_roots(project)
+    ids={o["id"] for o in roots if o.get("id")}
     require(isinstance(rows,list) and rows,"Missing web research records")
     seen=set()
     for row in rows:
@@ -565,17 +570,16 @@ def check_references(project, rows, strict=False):
         for url in row["photos"]:
             require(isinstance(url,str) and not re.search(r"\s",url),"Invalid photo URL")
             link=urlsplit(url)
-            require(link.scheme in ("http","https") and link.hostname and link.username is None,"Invalid photo URL")
+            require(link.scheme in ("http","https") and link.hostname and "." in link.hostname and link.username is None and not link.hostname.endswith((".test",".invalid",".local",".localhost",".example")) and link.hostname not in {"example.com","example.net","example.org"},"Invalid photo URL")
     if strict:
         scenes=project.get("scenes",[]) if project.get("format")=="hafiz-story-v1" else [project]
         animated={t["target"] for scene in scenes for t in scene.get("tracks",[])}
-        roots=[o for group in groups for o in group.get("objects",[]) if o.get("type")!="text"]
         require(all(o.get("id") for o in roots),"Name every top-level prop for reference review")
         missing=sorted(o["id"] for o in roots if o["id"] not in seen)
         require(not missing,"No reference for: "+", ".join(missing))
         for row in rows:
             for root in row["ids"]:
-                parent=next((o for group in groups for o in group.get("objects",[]) if o.get("id")==root),None)
+                parent=next((o for o in roots if o.get("id")==root),None)
                 require(parent is not None,"Use the top-level object ID for "+root)
                 members=set(collect(parent.get("children",[])))
                 parts=row.get("moving",[])
@@ -585,7 +589,7 @@ def check_references(project, rows, strict=False):
     print(f"Research records: {len(rows)} for {len(seen)} IDs. Links and likeness not verified.")
 
 def pack(root,out,references=None,strict=False,bake=False):
-    require(not strict or references is not None,"Provide --references for full coverage")
+
     root=root.resolve()
     source=safe_asset(root,"project.json")
     payload=source.read_bytes()
@@ -598,9 +602,13 @@ def pack(root,out,references=None,strict=False,bake=False):
             payload=target.read_bytes()
     p=json.loads(payload.decode("utf-8"))
     d,models=validate(p,root)
+    if references is None and (root/"research.json").is_file():
+        references=safe_asset(root,"research.json")
+    require(references is not None or not (strict or research_roots(p)),
+            "Missing web sources: add research.json or pass --references for all props and GLB models")
     if references is not None:
         require(references.resolve()!=out.resolve(),"Output overlaps research")
-        check_references(p,json.loads(references.read_text(encoding="utf-8")),strict)
+        check_references(p,json.loads(references.read_text(encoding="utf-8")),True)
     files=["project.json",*dict.fromkeys(models)]
     if (root/"Publikasi.txt").is_file():
         publication=safe_asset(root,"Publikasi.txt")

@@ -1,5 +1,5 @@
 {
-  "version": "1.37.0",
+  "version": "1.38.0",
   "studio": "5.3.73",
   "topics": {
     "schema": {
@@ -546,32 +546,34 @@
   },
   "assets": {
     "fan": {
-      "example": "examples/desk-fan.json",
-      "root": "fan_base"
+      "root": "fan_base",
+      "research": "references/catalog-research.json"
     },
     "clock": {
-      "example": "examples/clock-554.json",
-      "root": "clock"
+      "root": "clock",
+      "research": "references/catalog-research.json"
     },
     "plant": {
-      "example": "examples/plant-557.json",
-      "root": "plant"
+      "root": "plant",
+      "research": "references/catalog-research.json"
     },
     "books": {
-      "example": "examples/plant-557.json",
-      "root": "books"
+      "root": "books",
+      "research": "references/catalog-research.json"
     },
     "phone": {
-      "example": "examples/phone-549.json",
-      "root": "hp"
+      "root": "hp",
+      "research": "references/catalog-research.json"
     },
     "jug": {
       "example": "examples/props-569.json",
-      "root": "jug"
+      "root": "jug",
+      "research": "references/props-research-569.json"
     },
     "jar": {
       "example": "examples/props-569.json",
-      "root": "jar"
+      "root": "jar",
+      "research": "references/props-research-569.json"
     }
   }
 }

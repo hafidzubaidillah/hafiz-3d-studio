@@ -88,7 +88,8 @@
         10
       ],
       "type": "box",
-      "color": "#bacbaf"
+      "color": "#96a69a",
+      "surface": "plain"
     },
     {
       "id": "bench",
@@ -103,7 +104,10 @@
         1.5
       ],
       "type": "box",
-      "color": "#a85e30"
+      "color": "#ea6c36",
+      "surface": "plain",
+      "edgeRadius": 0.035,
+      "finish": "plastic"
     },
     {
       "id": "ball",
@@ -118,8 +122,9 @@
         0.55,
         0.55
       ],
-      "color": "#e34826",
-      "finish": "plastic"
+      "color": "#d52326",
+      "finish": "rubber",
+      "surface": "plain"
     }
   ],
   "tracks": [],

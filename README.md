@@ -18,7 +18,7 @@ Gunakan [panduan aktif](skills/hafiz-3d-director/SKILL.md) untuk produksi. Conto
 
 ### Pilih referensi berdasarkan tugas
 
-[Paket Director 1.21.0](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) berisi 16 topik, 25 contoh dan lima aset yang bisa digunakan kembali. Pemilihan topik memakai kata kunci Indonesia dan Inggris secara lokal. Jika hasilnya kurang tepat, pilih topik secara manual. Tanpa Python, buka [indeks topik](skills/hafiz-3d-director/references/engine-reference.md).
+[Paket Director 1.38.0](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) menyediakan tujuh aset dengan referensi daring. [Lihat sumber lima model baru](skills/hafiz-3d-director/references/catalog-research.json) dan [dua wadah](skills/hafiz-3d-director/references/props-research-569.json).
 
 Jalankan contoh berikut dari folder `skills/hafiz-3d-director` untuk menampilkan rencana, membaca dua topik tertentu, lalu menyalin kipas dengan ID baru.
 
@@ -28,7 +28,7 @@ python scripts/context_router.py --topics camera motion --read
 python scripts/asset_builder.py fan meja1 bagian.json --origin 0 1 0
 ```
 
-Pilihan aset tersedia melalui `python scripts/context_router.py --list`. Gabungkan objek dan track dari bagian.json ke proyek, sesuaikan waktunya dan jalankan pack_project.py. Aset contoh tetap perlu dicocokkan dengan referensi sebelum dipakai. Skrip tidak mengakses internet.
+Pilihan aset tersedia melalui `python scripts/context_router.py --list`. Gabungkan daftar research setiap fragmen ke research.json di folder proyek. Semua objek kustom selain teks dan seluruh GLB wajib memiliki sumber. Gabungkan objek dan track dari bagian.json ke proyek, sesuaikan waktunya dan jalankan pack_project.py. Aset contoh tetap perlu dicocokkan dengan referensi sebelum dipakai. Skrip tidak mengakses internet.
 
 ### Ukuran panduan yang dipilih
 

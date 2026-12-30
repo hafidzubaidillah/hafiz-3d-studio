@@ -1,0 +1,38 @@
+[
+  {
+    "object": "Latar kertas",
+    "ids": [
+      "paper"
+    ],
+    "photos": [
+      "https://savageuniversal.com/us-en/bone-seamless-background-paper-86-w-x-36-l-sa-51-86/"
+    ],
+    "observed": "Kertas krem polos",
+    "estimates": "Permukaan datar krem tanpa lengkungan",
+    "moving": []
+  },
+  {
+    "object": "Kursi kayu",
+    "ids": [
+      "chair"
+    ],
+    "photos": [
+      "https://kenney.nl/assets/furniture-kit",
+      "https://polyhaven.com/a/wood_table_001"
+    ],
+    "observed": "Model Furniture Kit CC0 dengan serat kayu cokelat Wood Table 001",
+    "estimates": "Skala panggung dan proyeksi tekstur"
+  },
+  {
+    "object": "Meja kayu",
+    "ids": [
+      "table"
+    ],
+    "photos": [
+      "https://kenney.nl/assets/furniture-kit",
+      "https://polyhaven.com/a/wood_table_001"
+    ],
+    "observed": "Model Furniture Kit CC0 dengan serat kayu cokelat Wood Table 001",
+    "estimates": "Skala panggung dan proyeksi tekstur"
+  }
+]

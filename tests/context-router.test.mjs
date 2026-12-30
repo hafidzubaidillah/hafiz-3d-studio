@@ -23,7 +23,7 @@ test('all bundled asset fragments pack with unique IDs and linked tracks',()=>{
  const dir=mkdtempSync(join(tmpdir(),'director120-'));
  const seen=new Set();
  try{
-  for(const name of ['fan','fan','plant','phone','books','clock']){
+  for(const name of ['fan','fan','plant','phone','books','clock','jug','jar']){
    const file=join(dir,'part'+seen.size+'.json');
    run('asset_builder',name,'obj'+seen.size,file,'--origin','1','2','3');
    const part=JSON.parse(readFileSync(file));
@@ -36,7 +36,11 @@ test('all bundled asset fragments pack with unique IDs and linked tracks',()=>{
    visit(part.objects[0]);
    assert.ok(part.tracks.every(t=>local.has(t.target)));
    if(name==='fan')assert.equal(part.tracks.length,6);
-   const project=JSON.parse(readFileSync(home+'/examples/desk-fan.json'));
+   assert.deepEqual(part.research[0].ids,[part.objects[0].id]);
+   assert.ok(part.research[0].photos[0].startsWith('https://'));
+   writeFileSync(join(dir,'research.json'),JSON.stringify(part.research));
+   delete part.research;
+   const project=JSON.parse(readFileSync(home+'/examples/props-569.json'));
    writeFileSync(join(dir,'project.json'),JSON.stringify({...project,...part}));
    run('pack_project',dir,join(dir,'demo.zip'));
   }

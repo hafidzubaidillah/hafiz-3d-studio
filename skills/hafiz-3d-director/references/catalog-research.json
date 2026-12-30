@@ -1,0 +1,74 @@
+[
+  {
+    "object": "Kipas meja Lovestar",
+    "ids": [
+      "fan_base"
+    ],
+    "photos": [
+      "https://down-th.img.susercontent.com/file/82bbcfdf765428236cbbca0c7c37307e"
+    ],
+    "observed": "Bilah biru tiga, kisi radial perak, empat tombol putih dan indikator hijau",
+    "estimates": "Sudut belakang, motor, kecepatan dan poros ayun",
+    "moving": [
+      "fan_key0",
+      "fan_key2",
+      "fan_pin",
+      "fan_swing",
+      "fan_tilt",
+      "fan_rotor"
+    ]
+  },
+  {
+    "object": "Ricki 17 cm",
+    "ids": [
+      "clock"
+    ],
+    "photos": [
+      "https://www.ohclocks.com.au/cdn/shop/products/Victory-Ricki-Mechanical-Twin-Bell-Alarm-Clock-Red-17cm-TGH-S39Red-1_1800x1800.jpg?v=1633944971"
+    ],
+    "observed": "Dua bel merah, dial putih, angka hitam, gagang dan pemukul metal",
+    "estimates": "Jarak poros dan waktu pemukul",
+    "moving": [
+      "clock_hour",
+      "clock_minute",
+      "clock_second",
+      "clock_hammer"
+    ]
+  },
+  {
+    "object": "Laurentii dalam pot",
+    "ids": [
+      "plant"
+    ],
+    "photos": [
+      "https://www.plantshed.com/media/catalog/product/p/s/ps20423_snake_plant_laurentii_8_white_cylinder.jpg"
+    ],
+    "observed": "Pot putih silindris, daun tegak hijau bertepi kuning dengan tinggi beragam",
+    "estimates": "Jumlah, kurva dan tinggi daun. Belang halus disederhanakan",
+    "moving": []
+  },
+  {
+    "object": "Buku bersampul kain",
+    "ids": [
+      "books"
+    ],
+    "photos": [
+      "https://yourbookpress.com/images/hardcover-stack-hero.jpg"
+    ],
+    "observed": "Tumpukan biru, merah anggur, hijau, blok halaman krem masuk dari tepi sampul",
+    "estimates": "Tebal halaman dan engsel",
+    "moving": []
+  },
+  {
+    "object": "Pixel 4a",
+    "ids": [
+      "hp"
+    ],
+    "photos": [
+      "https://d1eh9yux7w8iql.cloudfront.net/product_images/411492_aa8ba4ef-1e53-4745-b882-08f4620eb56e.jpg"
+    ],
+    "observed": "Bodi gelap, kamera tunggal dan flash, sensor bulat, tombol hijau muda, lubang kamera depan",
+    "estimates": "Ukuran tombol dan port. Layar polos tanpa antarmuka",
+    "moving": []
+  }
+]
