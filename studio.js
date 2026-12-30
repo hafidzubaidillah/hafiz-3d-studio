@@ -1,3 +1,4 @@
+import {applyR5} from './engine/r5-assets.js?v=1';
 import {applyMount,validateMounts} from './engine/mount.js?v=5.3.73';
 import {compileWearables} from './engine/wearables.js?v=5.3.72';
 let wearTimeline;
@@ -106,7 +107,7 @@ function drawSubtitle(cue){
  subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
-$('engineVersion').textContent='HAFIZ 5.3.73'+(r.isCPU?' · CPU':' · WebGL');
+$('engineVersion').textContent='HAFIZ 5.3.73 · R5'+(r.isCPU?' · CPU':' · WebGL');
 let locations={select(){}};let audioRole="narration";let supporting=new Map(), attachments={reset(){},apply(){return 0}};let projectValid=false;let tracks=[];let dynamic=new T.Group();scene.add(dynamic);let p=demo,audio=null,buffer=null,playing=false,busy=false,preview=null,ctx=null;
 let decoding=false;
 function setAudio(data,name,role,pending=false){
@@ -262,7 +263,7 @@ validateLook(q);
 const next=checkRoster(validatePerformance(validateCast(validateCinematics(validate(migrateCharacters(compileStory(reviseCatch(q))))))));validateMounts(next);next.shots.forEach(validateFocus);validateDance(next);validateActing(next);validateEffects(next);validateDressing(next);validateDirection(next);validateSources(next);validateRoomLight(next);planMotion({...next,motionTransitions:'off'});
 next.performance=next.performance?.map(c=>({...c}));
 const contacts=planContacts(next,id=>id==='hafiz'?1:castProfile(next.cast.find(a=>a.id===id)).height);
-const planned=planMotion(next,{pathClear:(c,path)=>roundedPathClear(next,c,path,c.actor==='hafiz'?1:castProfile(next.cast.find(a=>a.id===c.actor)).height)});next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);console.info('HAFIZ geometry',optimizeGeometry(objects));
+const planned=planMotion(next,{pathClear:(c,path)=>roundedPathClear(next,c,path,c.actor==='hafiz'?1:castProfile(next.cast.find(a=>a.id===c.actor)).height)});next.shots.forEach(validateLook);next.look=q.look;next.lightOrigin=q.lightOrigin;const objects=buildObjects(next.objects);applyR5(objects,next.objects,q.title);markSurfaces(objects,next.objects);polishObjects(objects);finishSurfaces(objects,$('surfaces').checked);console.info('HAFIZ geometry',optimizeGeometry(objects));
 const candidate=new Map();let nextTracks,nextAttachments,nextLocations;let nextWear;
 const requested=id=>Array.isArray(next.wearables)?next.wearables.filter(x=>x?.actor===id).map(x=>x.slot):[];
 const nextActor=hafizChibi(next.outfit,null,next.wardrobe,requested('hafiz'));
