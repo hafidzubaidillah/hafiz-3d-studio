@@ -1,5 +1,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {reflectionPass} from './water-reflection.js?v=5.3.69';
+import {reflectionPass,poolLights,waterLight,waterShadows} from './water-reflection.js?v=5.3.74';
+const linear=Float32Array.from({length:256},(_,i)=>T.ColorManagement.toWorkingColorSpace(new T.Color().setRGB(i/255,0,0),T.SRGBColorSpace).r);
+const srgb=Uint8ClampedArray.from({length:4097},(_,i)=>255*T.ColorManagement.fromWorkingColorSpace(new T.Color().setRGB(i/4096,0,0),T.SRGBColorSpace).r);
 const palette={water:'#239bbd',fire:'#ff651e',puddle:'#42b4df',ripple:'#d0faff',splash:'#59cffa',rain:'#a1dfff',steam:'#fff4e6',dust:'#c9a67f',sparkle:'#ffde61'};
 export function validateEffects(p){
  const rows=p.effects===undefined?[]:p.effects;
@@ -71,7 +73,7 @@ export function createEffects(scene,p){
   reflect(camera){
    if(!water.length)return;
    const visible=water.filter(l=>l.obj.visible);
-   if(!visible.some(l=>l.reflect))return;
+   if(!visible.length)return;
    // Hide every water surface to prevent reflection feedback across pools.
    for(const l of visible)l.obj.visible=false;
    try{
@@ -178,32 +180,51 @@ function waterLayer(scene,e,active){
  const tmp=new T.Object3D(),contacts=[];
  const strength=e.reflection??.62;
  // Keep the unreflected image for camera blends and multiple passes per frame.
- const base=strength?new Uint8Array(data.length):null;
+ const base=new Uint8Array(data.length);
  const distortion=strength?new Float32Array(N*N*2):null;
  function reflect(camera,capture){
   data.set(base);
-  const frame=capture(scene,camera,e.position,r,N);
+  if(!strength&&!scene.userData.directSources)return;
+  const lights=poolLights(scene,e.position[1]),direct=scene.userData.directSources;
+  const hasSky=lights.some(l=>!l.point),rgb=new Float64Array(6);
+  const bg=scene.background;
+  let frame;
+  try{
+   if(direct&&!hasSky)scene.background=null;
+   if(strength)frame=capture(scene,camera,e.position,r,N);
+   else{
+    scene.updateMatrixWorld();
+    frame={pixels:base,eye:camera?camera.getWorldPosition(new T.Vector3()):new T.Vector3(0,e.position[1]+1,0)};
+   }
+  }finally{scene.background=bg}
   map.needsUpdate=true;
   if(!frame)return;
+  waterShadows(scene,lights,e.position,r);
   const {pixels,eye}=frame,[x,y,z]=e.position,dy=eye.y-y;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
    const k=j*N+i,q=4*k;
    if(!base[q+3])continue;
    const dx=x+r*((i+.5)*2/N-1)-eye.x,dz=z+r*(1-(j+.5)*2/N)-eye.z;
-   const grazing=1-dy/Math.sqrt(dx*dx+dy*dy+dz*dz);
-   const weight=strength*(.35+.65*grazing)*(base[q+3]/245);
-   const sx=Math.max(0,Math.min(N-1.001,i+distortion[2*k]));
-   const sy=Math.max(0,Math.min(N-1.001,j+distortion[2*k+1]));
+   const inv=1/Math.sqrt(dx*dx+dy*dy+dz*dz);
+   const shiftX=distortion?.[2*k]??0,shiftY=distortion?.[2*k+1]??0;
+   const F=waterLight(rgb,lights,dx+eye.x,dz+eye.z,-dx*inv,dy*inv,-dz*inv,
+    shiftX*.022,-shiftY*.017,(i+.5)/N,(j+.5)/N);
+   const weight=strength*(.13+.87*F)*(base[q+3]/245);
+   const sx=Math.max(0,Math.min(N-1.001,i+shiftX));
+   const sy=Math.max(0,Math.min(N-1.001,j+shiftY));
    const ix=Math.floor(sx),iy=Math.floor(sy),fu=sx-ix,fv=sy-iy;
    const src=4*(iy*N+ix),below=src+4*N;
    for(let c=0;c<3;c++){
-    const a=pixels[src+c]*(1-fu)+pixels[src+c+4]*fu;
-    const b=pixels[below+c]*(1-fu)+pixels[below+c+4]*fu;
-    data[q+c]=base[q+c]*(1-weight)+(a*(1-fv)+b*fv)*weight;
+    const a=linear[pixels[src+c]]*(1-fu)+linear[pixels[src+c+4]]*fu;
+    const b=linear[pixels[below+c]]*(1-fu)+linear[pixels[below+c+4]]*fu;
+    const irradiance=direct?Math.min(1.65,rgb[c]):1;
+    const highlight=rgb[c+3]*strength*(.32+2.8*F);
+    const energy=linear[base[q+c]]*irradiance*(1-weight)+(a*(1-fv)+b*fv)*weight;
+    data[q+c]=srgb[Math.min(4096,Math.round(4096*(energy+highlight/(1+highlight))))];
    }
   }
  }
- return {obj,isWater:true,reflect:strength?reflect:null,clear(){rings.count=0;contacts.length=0},wake(t,x,z,h,moving){
+ return {obj,isWater:true,reflect,clear(){rings.count=0;contacts.length=0},wake(t,x,z,h,moving){
   const limit=r-Math.hypot(x,z);
   contacts.push([x,z,h]);
   for(let i=0;i<2&&rings.count<62;i++){
@@ -246,9 +267,9 @@ function waterLayer(scene,e,active){
     shimmer+=(wave*28+Math.max(0,wave-.82)*175)*(1-T.MathUtils.smoothstep(dist,.32,2.15));
     shadow+=Math.max(0,1-dist*1.28);
    }
-   const sun=137*T.MathUtils.smoothstep(slope,.715,.86);
+
    const sky=40*T.MathUtils.smoothstep(slope+.06*v,.5,.75);
-   const glint=shimmer+sun+sky+32*(b-.5);
+   const glint=shimmer+sky+32*(b-.5);
    const light=.58+.36*a-.46*shadow;
    const k=4*(j*N+i);
    data[k]=(water.r*light+shallow*39+glint+(sunset?sky*1.75:0))*(night?.29:1);
@@ -256,8 +277,11 @@ function waterLayer(scene,e,active){
    data[k+2]=(water.b*light+shallow*29+glint)*(night?.54:sunset?.73:1);
    data[k+3]=245-shallow*55;
    if(distortion){
-    distortion[k/2]=(fine-.5)*5+(b-.5)*4+shimmer*.055;
-    distortion[k/2+1]=(b-.5)*6+(a-.5)*4+shimmer*.095;
+    // Negative height derivatives of the two primary geometric waves.
+    const p=Math.cos(3*u*r+6*v*r-2*t),q=Math.cos(7*u*r-4*v*r+3*t);
+    const gain=Math.min(1,r/1.2)*(1-T.MathUtils.smoothstep(d,.82,1));
+    distortion[k/2]=gain*((-.027*p-.035*q)/.022+(fine-.5)*3+(b-.5)*2+shimmer*.055);
+    distortion[k/2+1]=gain*((.054*p-.020*q)/.017+(b-.5)*4+(a-.5)*3+shimmer*.095);
    }
   }
   base?.set(data);map.needsUpdate=true;

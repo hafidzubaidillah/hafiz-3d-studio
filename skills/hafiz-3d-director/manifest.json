@@ -1,6 +1,6 @@
 {
-  "version": "1.39.0",
-  "studio": "5.3.73",
+  "version": "1.40.0",
+  "studio": "5.3.74",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -261,7 +261,15 @@
         "siang",
         "pagi",
         "sore",
-        "windowlight"
+        "windowlight",
+        "shadow",
+        "shadows",
+        "sources",
+        "skypower",
+        "pantulan air",
+        "water reflection",
+        "cahaya api",
+        "refleksi air"
       ],
       "needs": [],
       "examples": [

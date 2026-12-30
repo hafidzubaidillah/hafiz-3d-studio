@@ -40,6 +40,21 @@ function nearClip(vertices){
  return out;
 }
 
+// Sample local lamps between the corners of large, unmodified planar boxes.
+// Bound the extra work for both CPU previews and the water mirror camera.
+const grids=new WeakMap();
+function lightGrid(g){
+ const a=g.parameters;
+ if(g.type!=='BoxGeometry'||g.attributes.position.count!==24||
+    g.attributes.position.version||g.attributes.uv.version||g.drawRange.count!==Infinity||
+    Math.max(a.width,a.height,a.depth)<3)return g;
+ if(!grids.has(g)){
+  const count=d=>Math.min(32,Math.max(1,Math.ceil(d/.48)));
+  grids.set(g,new T.BoxGeometry(a.width,a.height,a.depth,count(a.width),count(a.height),count(a.depth)));
+ }
+ return grids.get(g);
+}
+
 export class CpuRenderer{
  constructor(canvas){
   this.domElement=canvas;
@@ -116,7 +131,9 @@ export class CpuRenderer{
  }
  mesh(o,m,group,model,vp,tex,tint,sources){
   const world=new T.Vector3(),dir=new T.Vector3();
-  const g=o.geometry,{position,uv,normal}=g.attributes,index=g.index;
+  const g=sources?.some(l=>l.isPointLight&&l.intensity>0)&&group.count===Infinity&&!o.isInstancedMesh
+   ?lightGrid(o.geometry):o.geometry;
+  const {position,uv,normal}=g.attributes,index=g.index;
   const transform=new T.Matrix4().multiplyMatrices(vp,model);
   const normals=new T.Matrix3().getNormalMatrix(model);
   const p=new T.Vector4(),n=new T.Vector3(),points=new Array(position.count);
@@ -144,6 +161,7 @@ export class CpuRenderer{
      for(const l of sources){
       dir.copy(l.position);
       let power=l.intensity;
+      if(l.isDirectionalLight)dir.sub(l.target.position);
       if(l.isPointLight){
        dir.sub(world);
        const d2=dir.lengthSq();

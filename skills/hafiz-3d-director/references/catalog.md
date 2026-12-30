@@ -1,4 +1,4 @@
-# Katalog otomatis Director 1.39
+# Katalog otomatis Director
 
 Jalankan dari folder hafiz-3d-director dengan Python 3.9 atau lebih baru. Untuk Claude Chat, ekstrak paket Director dahulu di ruang kerja yang mendukung Python. Katalog berjalan offline dan memakai catatan foto yang tersimpan.
 
@@ -35,6 +35,6 @@ Ganti samples/catalog dengan folder proyek. Perintah pertama memeriksa data tanp
 - Gabungkan prefix dengan garis bawah dan ID lokal. Contohnya biru_fan_rotor. ID akar untuk attachment adalah biru_fan_base. Gunakan huruf kecil di awal ID lokasi dan adegan, kemudian huruf kecil, angka, tanda hubung atau garis bawah. Panjang maksimal 64 karakter.
 - position memakai XYZ, yaw dalam derajat terhadap Y dan scale pengali seragam positif hingga 100. Ukuran dasar berbeda antarproduk. Cocokkan dengan tinggi karakter. Posisi dunia tidak dikalikan scale.
 - Untuk cerita tambahkan "scene":"ruang1" pada tiap entri. Gunakan ID adegan. Benda muncul pada semua kunjungan ke lokasi adegan itu. Gerak dimulai sesuai waktu lokal adegan terpilih.
-- Tanpa play, benda tetap diam. play berisi dua detik lokal [awal,akhir]. Semua kunci digeser dan direntangkan secara proporsional. Pose terakhir ditahan. Periksa kecepatan setelah pemendekan, terutama jarum jam. Untuk gerak manual hilangkan play dan tulis tracks sendiri.
+- Tanpa play, benda tetap diam. play berisi dua waktu dalam detik lokal [awal,akhir]. Semua kunci digeser dan direntangkan secara proporsional. Pose terakhir ditahan. Periksa kecepatan setelah pemendekan, terutama jarum jam. Untuk gerak manual hilangkan play dan tulis tracks sendiri.
 - Aktifkan grounded hanya untuk benda yang selalu bertumpu pada bidang datar. Tidak berlaku untuk phone atau studio. Matikan untuk benda yang diangkat atau dibawa. Ini bayangan kontak, bukan pendeteksi lantai.
 - Untuk mengubah bentuk sumber, gunakan asset_builder.py, sesuaikan geometri, periksa ulang referensi dan pakai alur manual. Jangan gunakan assets.json untuk salinan yang sama. Jika juga memakai --bake, gunakan repositori lengkap dengan npm ci. Katalog dirakit dahulu.

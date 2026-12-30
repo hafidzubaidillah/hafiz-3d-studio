@@ -214,7 +214,7 @@ export function createVisual(r,scene,camera,sun,select){
   edge.position.set(4,4,-5).applyQuaternion(camera.quaternion).add(at);
   bounce.position.set(-4,1,4).applyQuaternion(camera.quaternion).add(at);
  }
- function daylight(name,ambient,set,roomWindow){
+ function daylight(name,ambient,set,roomWindow,sources){
   uniforms.windowGlow.value=0;
   uniforms.paneCount.value=0;
   edge.color.set(0xffedcc);bounce.color.set(0xb7dcff);
@@ -228,6 +228,15 @@ export function createVisual(r,scene,camera,sun,select){
   }
   sun.shadow.radius=soft?(name==='noon'?2.2:3.6):1;
   if(name)illuminate(name,ambient,sun,scene,edge,bounce,uniforms,set,camera);
+  if(name&&sources&&set?.userData.panes?.length){
+   uniforms.sunTint.value.multiplyScalar(sources.skyPower??1);
+   if(sources.direction){
+    const d=new T.Vector3(...sources.direction).normalize().applyQuaternion(set.quaternion.clone().invert());
+    // The window normal faces the room. A light inside cannot project inward.
+    if(d.z>=-.02)uniforms.paneCount.value=0;
+    else uniforms.raySlope.value.set(d.x/d.z,d.y/d.z);
+   }
+  }
   if(name&&roomWindow){
    // Lock the rim and indirect fill to the room, independent of camera cuts.
    const slope=uniforms.raySlope.value;

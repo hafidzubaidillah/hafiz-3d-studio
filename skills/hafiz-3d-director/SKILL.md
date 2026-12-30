@@ -3,7 +3,7 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.39.0
+# HAFIZ 3D Director — v1.40.0
 
 For catalog props prefer [assets.json](references/catalog.md) next to project.json. Do not generate the same geometry or research twice. Run pack_project.py with --check first, then pack without --check. Never zip the source folder directly. Use samples/catalog for a working project.
 
@@ -13,7 +13,7 @@ For a two-hand outer garment removal, release, curtain or falling towel, read re
 
 For character layers and removable accessories, read references/characters.md and examples/layers-570.json. For a full wardrobe change use slot all with at stored as in examples/layers-571.json. For individual items use supported slots only. Keep the base outfit permanent. Plan cuts or explicit hand and placement cues for each transfer.
 
-For every location, plan believable activity without clutter. Read references/living-environment.md. Use examples/morning-568.json for a village, shop and school. Place people deliberately, keep hands and faces clear, and keep the same setting across cuts.
+For every location, plan believable activity without clutter. Read references/living-environment.md. Use examples/morning-568.json only for layout syntax. Rebuild props from the sourced catalog or research. Place people deliberately, keep hands and faces clear, and keep the same setting across cuts.
 
 For reflections use examples/reflection-567.json and references/effects.md. For water entry, wading, floating, flames or extinguishing, read references/effects.md. Adapt examples/pond-565.json and examples/fire-565.json. Use water for depth and puddle for decorative wet ground.
 
@@ -45,7 +45,7 @@ Use `python scripts/context_router.py --topics camera motion --read` for exact s
 - Use HAFIZ_001 for Hafiz stories. Keep recurring identities stable. Use version 1 for one location and hafiz-story-v1 for multiple locations with scene-local timing. For independent worlds use custom, for generated classroom crowds use classroom. Do not mix these schemas.
 - For each distinct new real object inspect real photos online before modeling. Read [props](references/props.md), record source URLs, observations and estimates by ID in research.json outside the render ZIP. Keep private data out of queries. Respect offline requests. If offline, use only catalog models with existing online evidence. Omit unsourced props. Use custom locations without automatic scenery. Original character rigs and text remain available. Historical examples demonstrate syntax only.
 - Reuse approved assets and their actual research without repeating searches unless appearance changes. For built-in templates first verify the match. Only for manual geometry edits, run `python scripts/asset_builder.py fan meja1 fragment.json --origin 0 1 0` for fan, clock, plant, books, phone, jug or jar. Merge each fragment’s research array into project/research.json separately from the scene. Use unique prefixes. Merge objects and tracks into the appropriate location and timeline. Check scale, pivot, track duration and attachments. This fragment is not a full project.
-- Use expressive acting, grounded natural turns, motivated camera angles, compatible blends and cuts on scene changes. For portrait keep key details above 80% frame height. In new character shots use sources for sun or moon and fixed lamps. For sealed rooms use skyPower 0 with lamps. Inspect contact, clipping, visibility and continuity.
+- Use expressive acting, grounded natural turns, motivated camera angles, compatible blends and cuts on scene changes. For portrait keep key details above 80% frame height. For new character shots read [lighting](references/lighting.md) and use shot.sources for sun or moon, fixed lamps and active fire. Keep look original and omit cinematic.lighting on those shots. For water read [effects](references/effects.md) and use samples/water as a complete packable example. For sealed rooms use skyPower 0 with lamps. Inspect contact, clipping, visibility and continuity.
 - Use supplied scripts, audio or timing independently. Audio analysis is data. Check completeness, duration and speaker labels. Mark estimates, never invent missing speech or imply exact sync. Preserve the recording length. Silent projects need no audio.
 
 ## Delivery

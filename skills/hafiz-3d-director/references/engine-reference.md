@@ -16,7 +16,7 @@ Use the section for the chosen route. Examples use paths relative to the Directo
 
 ## Production
 
-Create project.json at ZIP root. Use ../examples/ensemble.json for a working example. Keep the complete timeline in seconds with no gaps, overlaps or empty shots. Use at most 600 seconds. Use landscape or portrait. For portrait, reframe small groups to fit. Each shot requires motion idle/walk/talk/wave and camera wide/close/orbit. Use environment custom for ZIP geometry. Each visible supporting character needs a shot.cast entry with position [x,y,z], optional motion and yaw in radians. Omitted supporting characters are hidden. To hide Hafiz use hideCharacter true in a custom shot.
+Create project.json at ZIP root. Use samples/catalog or samples/water for complete packaging inputs. The minimal snippet above illustrates syntax only. Supply online research for all non-text custom props and models or use assets.json. Keep the complete timeline in seconds with no gaps, overlaps or empty shots. Use at most 600 seconds. Use landscape or portrait. For portrait, reframe small groups to fit. Each shot requires motion idle/walk/talk/wave and camera wide/close/orbit. Use environment custom for ZIP geometry. Each visible supporting character needs a shot.cast entry with position [x,y,z], optional motion and yaw in radians. Omitted supporting characters are hidden. To hide Hafiz use hideCharacter true in a custom shot.
 
 ### Shared object catalog
 

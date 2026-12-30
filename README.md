@@ -12,7 +12,15 @@ Buat animasi 3D dan ekspor MP4 di browser. Formulir Mulai Cerita memakai empat b
 
 **[Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html)** · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) · [Analisis audio](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html)
 
-## Director 1.39.0
+## Studio 5.3.74 dan Director 1.40.0
+
+Lihat [prioritas cahaya](skills/hafiz-3d-director/references/lighting.md), [audit modul](docs/Cahaya.md) dan [contoh air](skills/hafiz-3d-director/samples/water). Panduan Director aktif mengatur produksi. Catatan versi lama di bawah menjelaskan riwayat fitur. Berkas JSON lama berguna untuk mempelajari format. Saat membuat ZIP baru sertakan sumber untuk properti kustom atau gunakan katalog otomatis.
+
+```sh
+python3 skills/hafiz-3d-director/scripts/pack_project.py skills/hafiz-3d-director/samples/water water.zip
+```
+
+## Director 1.40.0
 
 [Perakitan aset otomatis](skills/hafiz-3d-director/references/catalog.md) menggabungkan geometri, gerakan dan sumber dari assets.json. Dari akar repositori coba perintah berikut.
 
@@ -26,7 +34,7 @@ Gunakan [panduan aktif](skills/hafiz-3d-director/SKILL.md) untuk produksi. Conto
 
 ### Pilih referensi berdasarkan tugas
 
-[Paket Director 1.39.0](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) menyediakan tujuh benda dan satu latar dengan referensi daring. [Lihat sumber lima model baru](skills/hafiz-3d-director/references/catalog-research.json) dan [dua wadah](skills/hafiz-3d-director/references/props-research-569.json).
+[Paket Director 1.40.0](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) menyediakan tujuh benda dan satu latar dengan referensi daring. [Lihat sumber lima model baru](skills/hafiz-3d-director/references/catalog-research.json) dan [dua wadah](skills/hafiz-3d-director/references/props-research-569.json).
 
 Jalankan contoh berikut dari folder `skills/hafiz-3d-director` untuk menampilkan rencana, membaca dua topik tertentu, lalu jika perlu mengedit bentuk secara manual, menyalin kipas dengan ID baru.
 
@@ -140,7 +148,7 @@ Studio mencoba H.264 High, Main lalu Baseline pada ukuran pilihan. Untuk audio, 
 
 ## Pencahayaan 5.3.56
 
-Centang **Hanya matahari, bulan dan lampu** di Render Studio untuk adegan karakter. [Contoh lima detik](skills/hafiz-3d-director/examples/light-556.json) mengaktifkannya lewat `sources` di tiap shot. Pilih waktu otomatis untuk mengikuti proyek. Atur `skyPower` ke 0 untuk ruangan tertutup dan tentukan posisi lampu secara eksplisit. Objek lampu dekoratif tidak otomatis memancarkan cahaya.
+Centang **Matahari, bulan, lampu dan api aktif** di Render Studio untuk adegan karakter. [Contoh lima detik](skills/hafiz-3d-director/examples/light-556.json) mengaktifkannya lewat `sources` di tiap shot. Pilih waktu otomatis untuk mengikuti proyek. Atur `skyPower` ke 0 untuk ruangan tertutup dan tentukan posisi lampu secara eksplisit. Objek lampu dekoratif tidak otomatis memancarkan cahaya.
 
 ## Tampilan benda 5.3.55
 
@@ -160,7 +168,7 @@ Buka [contoh jam beker](skills/hafiz-3d-director/examples/clock-554.json) di Ren
 
 ## Kamera dan POV 5.3.53
 
-[Unduh Director 1.21.0 dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
+[Unduh Director terbaru dan salin prompt](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) atau buka [contoh 10 detik](skills/hafiz-3d-director/examples/camera-553.json) di Render Studio. Gunakan versi Director terbaru untuk proyek baru. Proyek lama tetap memakai potongan langsung sampai kamu menambahkan `cameraBlend`.
 
 Untuk pemelihara, jalankan `python3 tools/sync_director.py` setelah mengubah paket Director, kemudian `python3 tools/sync_director.py --check` untuk memeriksa unduhan.
 

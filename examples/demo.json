@@ -1,23 +1,28 @@
 {
   "version": 1,
+  "universe": "hafiz-v1",
+  "motionRig": "articulated",
   "character": "HAFIZ_001",
   "duration": 12,
   "shots": [
     {
       "start": 0,
       "end": 4,
+      "sources": {},
       "motion": "walk",
       "camera": "wide"
     },
     {
       "start": 4,
       "end": 8,
+      "sources": {},
       "motion": "talk",
       "camera": "close"
     },
     {
       "start": 8,
       "end": 12,
+      "sources": {},
       "motion": "wave",
       "camera": "orbit"
     }

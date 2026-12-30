@@ -1,4 +1,4 @@
-## Water reflections • Studio 5.3.67
+## Water reflections • Studio 5.3.74
 
 Use a water entry such as the following in effects.
 
@@ -6,7 +6,7 @@ Use a water entry such as the following in effects.
 {"type":"water","position":[0,0,0],"size":3.5,"depth":2.25,"reflection":0.81,"start":0,"end":6}
 ```
 
-The optional reflection strength ranges from 0 to 1. The default is 0.62. Use 0 for faster previews or to retain the previous surface. Each active reflective pool adds a small CPU scene pass per camera view, including in WebGL mode. Keep the camera above the surface. For an evening composition place bright objects across the pool and leave space below the subject. Check examples/reflection-567.json.
+The optional reflection strength ranges from 0 to 1. The default is 0.62. Use 0 to skip the mirror pass and glints. In direct mode the water still responds to available light. Each active reflective pool adds a small CPU scene pass per camera view, including in WebGL mode. Keep the camera above the surface. For an evening composition place bright objects across the pool and leave space below the subject. For a packable project use samples/water. See [lighting priorities](lighting.md). Reflective water uses linear color blending, an angle-dependent Fresnel term, measured wave slopes and highlights from the active sun or moon, lamps and fire. Shadow visibility on water approximates the 32 largest eligible opaque box casters on a 33 by 33 grid. Fine details, other shapes and moving characters may still leak light. The decorative puddle effect has no mirror.
 
 The renderer projects the current scene onto a horizontal plane, clips submerged geometry and distorts the image with surface waves. Other water surfaces are hidden during this pass. Materials, fine details and transparency can look different from the main WebGL view. The effect does not simulate underwater refraction.
 

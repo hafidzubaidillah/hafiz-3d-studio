@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.73; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.74; not a renderer."""
 import argparse
 import tempfile
 from urllib.parse import urlsplit
@@ -125,6 +125,54 @@ def check_effects(rows):
         if e["type"]=="water": require(number(e.get("depth")) and 0<e["depth"]<=20,"Invalid water depth")
         if "color" in e: require(isinstance(e["color"],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",e["color"]),"Invalid effect color")
     require(sum(map(particle_count,rows))<=4096,"Too many particles")
+def check_custom_lights(p,d):
+    visual=p.get("visual",{})
+    require(isinstance(visual,dict),"Invalid visual settings")
+    require(visual.get("shadowSize",2048) in (512,1024,2048),"Invalid shadow size")
+    rows=visual.get("lights",[])
+    require(isinstance(rows,list) and len(rows)<=8,"Maximum eight lights")
+    shadows=0
+    def level(data,key,low,high):
+        if key in data:
+            v=data[key]
+            require(number(v) and low<=v<=high,"Invalid light "+key)
+    def values(data):
+        require(isinstance(data,dict),"Invalid light or key")
+        level(data,"intensity",0,100)
+        if "position" in data:
+            require(vector(data["position"]),"Invalid light position")
+        for field in ("color","ground"):
+            if field in data:
+                require(isinstance(data[field],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",data[field]),"Invalid light color")
+    level(visual,"exposure",.1,4)
+    for row in rows:
+        values(row)
+        kind=row.get("type")
+        require(kind in ("directional","hemisphere","point","spot"),"Unknown light type")
+        require(type(row.get("shadow",False)) is bool,"Invalid shadow flag")
+        if row.get("shadow"):
+            require(kind!="hemisphere","Hemisphere cannot cast a shadow")
+            shadows+=1
+        if kind in ("directional","spot") and "target" in row:
+            require(vector(row["target"]),"Invalid light target")
+        if kind in ("point","spot"):
+            level(row,"distance",0,1000)
+        if kind=="spot":
+            level(row,"angle",.05,1.5)
+            level(row,"penumbra",0,1)
+        if kind=="directional" and row.get("shadow"):
+            level(row,"shadowBounds",1,50)
+        if "keys" in row:
+            keys=row["keys"]
+            require(isinstance(keys,list) and 1<=len(keys)<=300,"Invalid light keys")
+            last=-1
+            for k in keys:
+                values(k)
+                t=k.get("time")
+                require(number(t) and 0<=t<=d and last<t,"Light keys must increase within duration")
+                last=t
+    require(shadows<=2,"Maximum two shadow lights")
+
 def check_sources(s):
     if "sources" not in s:
         return
@@ -132,12 +180,16 @@ def check_sources(s):
     require(isinstance(cfg,dict),"Invalid light sources")
     power=cfg.get("skyPower",1)
     require(number(power) and 0<=power<=4,"Invalid skyPower")
+    if "shadowCenter" in cfg:
+        require(vector(cfg["shadowCenter"]),"Invalid shadow center")
     if "direction" in cfg:
         require(vector(cfg["direction"]) and cfg["direction"][1]>0,"Invalid light direction")
     lamps=cfg.get("lamps",[])
     require(isinstance(lamps,list) and len(lamps)<=4,"Invalid lamps")
+    require(sum(isinstance(l,dict) and l.get("shadow") is True for l in lamps)<=1,"Select one lamp shadow")
     for lamp in lamps:
         require(isinstance(lamp,dict) and vector(lamp.get("position")),"Invalid lamp position")
+        require(type(lamp.get("shadow",False)) is bool,"Invalid lamp shadow")
         require(number(lamp.get("power")) and 0<=lamp["power"]<=300,"Invalid lamp power")
         require(number(lamp.get("range")) and 0<lamp["range"]<=100,"Invalid lamp range")
         color=lamp.get("color","#ffd196")
@@ -195,6 +247,8 @@ def timeline(p,d,actors,ids,seen,location=None):
     last=0
     for index,s in enumerate(p.get("shots",[])):
         check_sources(s)
+        if "sources" in s and ("lighting" in s.get("cinematic",{}) or s.get("look",p.get("look","original"))!="original"):
+            print("WARNING: shot sources override look and cinematic.lighting at",s.get("start"))
         if "dressing" in s: require(s["dressing"] in ("classic","quiet","balanced"),"Invalid scenery dressing")
         if "slowMotion" in s:
             m=s["slowMotion"]
@@ -488,6 +542,7 @@ def validate(p,root):
         return d,models
     if p.get("format")=="hafiz-custom-v1":
         d=duration(p.get("duration"));require(isinstance(p.get("title"),str) and p.get("aspect") in {"landscape","portrait"},"Custom title/aspect required")
+        check_custom_lights(p,d)
         objects(p.get("objects",[]),ids)
         require(p.get("models") or p.get("objects"),"Empty scene")
         require(len(p.get("models",[]))<=24,"Too many GLB models")
