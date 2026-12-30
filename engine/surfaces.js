@@ -3,6 +3,20 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 // Shared procedural maps. Repeat in object space so animated props keep their grain.
 const maps=new Map();
 const types=['wood','planks','plaster','tile','fabric','ceramic','metal','glass','plain'];
+// A linear, seamless gloss field independent of base colour and height.
+export function grainRoughness(){
+ if(maps.has('grain'))return maps.get('grain');
+ const n=128,data=new Uint8Array(n*n*4);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const u=2*Math.PI*x/n,v=2*Math.PI*y/n;
+  const grain=Math.sin(4*u+2*Math.sin(3*v))*.45+Math.sin(9*v+u)*.3+Math.cos(17*u-23*v)*.25;
+  data.fill(Math.round(209+45*grain),4*(y*n+x),4*(y*n+x+1));
+ }
+ const map=new T.DataTexture(data,n,n);
+ map.wrapS=map.wrapT=T.RepeatWrapping;map.generateMipmaps=true;
+ map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;
+ map.needsUpdate=true;maps.set('grain',map);return map;
+}
 function texture(kind){
  if(maps.has(kind))return maps.get(kind);
  const n=512,buf=new Uint8Array(n*n*4);
@@ -128,18 +142,20 @@ export function finishSurfaces(root,enabled){
   const m=o.material;
   if(!o.userData.baseSurface){
    o.userData.surfaceShadow=o.castShadow;
-   o.userData.baseSurface={onBeforeCompile:m.onBeforeCompile,roughness:m.roughness,metalness:m.metalness,transparent:m.transparent,opacity:m.opacity,depthWrite:m.depthWrite,envMap:m.envMap,envMapIntensity:m.envMapIntensity,map:m.map,bumpMap:m.bumpMap,bumpScale:m.bumpScale};
+   o.userData.baseSurface={roughnessMap:m.roughnessMap,onBeforeCompile:m.onBeforeCompile,roughness:m.roughness,metalness:m.metalness,transparent:m.transparent,opacity:m.opacity,depthWrite:m.depthWrite,envMap:m.envMap,envMapIntensity:m.envMapIntensity,map:m.map,bumpMap:m.bumpMap,bumpScale:m.bumpScale};
    scaleUV(o.geometry,k);
   }
   Object.assign(m,o.userData.baseSurface);
   o.castShadow=o.userData.surfaceShadow;
   if(enabled){
+   if(o.geometry.attributes.uv&&!m.roughnessMap&&k!=='glass'&&finish!=='clearPlastic'&&k!=='plain')
+    m.roughnessMap=grainRoughness();
    if(k==='plain'){
     const strength={steel:.84,brass:.78,enamel:.52,ceramic:.46,plastic:.22,clearPlastic:.49}[finish];
     if(finish==='clearPlastic')m.onBeforeCompile=glassRim;
     if(strength){m.envMap=reflection();m.envMapIntensity=strength}
    }else if(['wood','planks','tile','fabric','plaster'].includes(k)){
-    m.map=texture(k);m.bumpMap=m.map;m.bumpScale=k==='plaster'?.0014:.0035;
+    m.map=texture(k);m.bumpMap=m.map;m.bumpScale=k==='plaster'?.006:k==='tile'?.009:.005;
     m.roughness=({wood:.47,planks:.56,plaster:.95,fabric:.94,tile:.31})[k];
    }else{
     m.envMap=reflection();m.envMapIntensity=k==='metal'?1.1:.85;

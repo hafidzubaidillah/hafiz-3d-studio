@@ -32,8 +32,19 @@ export function createEffects(scene,p){
   if(e.type==='fire')return fireLayer(scene,e,rows,active);
   const kind=e.type,n=count(e),flat=kind==='ripple'||kind==='puddle';
   const geometry=kind==='ripple'?new T.RingGeometry(.965,1,64):flat?new T.CircleGeometry(1,64):new T.SphereGeometry(1,8,6);
-  const Surface=kind==='splash'?T.MeshStandardMaterial:T.MeshBasicMaterial;
+  const Surface=kind==='splash'||kind==='steam'?T.MeshStandardMaterial:T.MeshBasicMaterial;
   const material=new Surface({color:e.color??palette[kind],transparent:true,depthWrite:false,side:kind==='splash'?T.FrontSide:T.DoubleSide,opacity:({splash:.69,puddle:.56,steam:.19,dust:.27,rain:.63})[kind]??.9});
+  if(kind==='steam'){
+   // Approximate optical thickness through overlapping lit ellipsoids.
+   material.side=T.FrontSide;material.roughness=1;material.opacity=.14;
+   material.emissive.set(material.color).multiplyScalar(.075);
+   material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+     float chord=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+     diffuseColor.a*=chord*chord*chord;
+     #include <opaque_fragment>`);
+   };
+  }
   const obj=new T.InstancedMesh(geometry,material,n);obj.frustumCulled=false;obj.visible=false;
   obj.position.fromArray(e.position);obj.renderOrder=kind==='puddle'?1:2;scene.add(obj);
   const seeds=Array.from({length:n},(_,i)=>[1,2,3,4].map(k=>random(index*1024+i*4+k)));
@@ -52,6 +63,10 @@ export function createEffects(scene,p){
      const q=Math.max(0,Math.min(1,(u-.11*d)/(.60+.28*c))),r=(.5+.85*b)*q;
      temp.position.set(x*r,4*q*(1-q)*(.36+1.1*c),z*r);
      temp.scale.setScalar((.018+.032*d)*Math.sin(Math.PI*q)**.45);temp.scale.y*=1.6;
+    }else if(kind==='steam'){
+     const drift=.12*f*Math.sin(t*1.4-5*f);
+     temp.position.set(x*b*(.05+.22*f)+drift,f*1.42,z*b*(.06+.17*f));
+     temp.scale.setScalar(fade*(.08+.22*f+.055*c));temp.scale.y*=1.52;
     }else if(kind==='rain'){
      temp.position.set((a-.5)*2+.07*f,1-f,(b-.5)*2);
      temp.scale.set(.0018,.027+c*.024,.0018);temp.rotation.z=.07;
@@ -69,6 +84,7 @@ export function createEffects(scene,p){
  let capture;
  return {
   reflect(camera){
+   if(!camera)return;
    if(!water.length)return;
    const visible=water.filter(l=>l.obj.visible);
    if(!visible.some(l=>l.reflect))return;
@@ -178,20 +194,34 @@ function waterLayer(scene,e,active){
  const tmp=new T.Object3D(),contacts=[];
  const strength=e.reflection??.62;
  // Keep the unreflected image for camera blends and multiple passes per frame.
- const base=strength?new Uint8Array(data.length):null;
- const distortion=strength?new Float32Array(N*N*2):null;
+ const base=new Uint8Array(data.length);
+ const distortion=new Float32Array(N*N*2);
  function reflect(camera,capture){
   data.set(base);
-  const frame=capture(scene,camera,e.position,r,N);
+  const frame=strength?capture(scene,camera,e.position,r,N):null;
   map.needsUpdate=true;
-  if(!frame)return;
-  const {pixels,eye}=frame,[x,y,z]=e.position,dy=eye.y-y;
+  const eye=frame?.eye??camera.getWorldPosition(new T.Vector3());
+  const pixels=frame?.pixels,[x,y,z]=e.position,dy=eye.y-y;
+  if(dy<=.025)return;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
    const k=j*N+i,q=4*k;
    if(!base[q+3])continue;
    const dx=x+r*((i+.5)*2/N-1)-eye.x,dz=z+r*(1-(j+.5)*2/N)-eye.z;
    const grazing=1-dy/Math.sqrt(dx*dx+dy*dy+dz*dz);
-   const weight=strength*(.35+.65*grazing)*(base[q+3]/245);
+   const weight=frame?strength*(.35+.65*grazing)*(base[q+3]/245):0;
+   // Snell's law for a horizontal interface. Sample a stable pebble bed in
+   // lake coordinates, with a small normal perturbation from the wave field.
+   const u=((i+.5)*2/N-1)*r,v=(1-(j+.5)*2/N)*r;
+   const depth=e.depth*Math.min(1,Math.max(0,3*(1-Math.hypot(u,v)/r)));
+   const travel=depth/Math.sqrt(1.333**2*dy*dy+(1.333**2-1)*(dx*dx+dz*dz));
+   const bend=Math.min(.04,depth*.07);
+   const bx=u+dx*travel+bend*distortion[2*k],bz=v+dz*travel+bend*distortion[2*k+1];
+   const grain=noise(bx*9,bz*9),sand=noise(bx*3,bz*3);
+   const bed=.55+.36*sand+.35*grain+.16*T.MathUtils.smoothstep(grain,.48,.55);
+   const clarity=.66*Math.exp(-depth*1.24)*(1-grazing*grazing);
+   const irradiance=Math.min(1,(base[q+1]+base[q+2])/275);
+   for(let c=0;c<3;c++)data[q+c]=base[q+c]*(1-clarity)+clarity*irradiance*bed*(c===0?161:c===1?174:141);
+   if(!frame)continue;
    const sx=Math.max(0,Math.min(N-1.001,i+distortion[2*k]));
    const sy=Math.max(0,Math.min(N-1.001,j+distortion[2*k+1]));
    const ix=Math.floor(sx),iy=Math.floor(sy),fu=sx-ix,fv=sy-iy;
@@ -199,11 +229,11 @@ function waterLayer(scene,e,active){
    for(let c=0;c<3;c++){
     const a=pixels[src+c]*(1-fu)+pixels[src+c+4]*fu;
     const b=pixels[below+c]*(1-fu)+pixels[below+c+4]*fu;
-    data[q+c]=base[q+c]*(1-weight)+(a*(1-fv)+b*fv)*weight;
+    data[q+c]=data[q+c]*(1-weight)+(a*(1-fv)+b*fv)*weight;
    }
   }
  }
- return {obj,isWater:true,reflect:strength?reflect:null,clear(){rings.count=0;contacts.length=0},wake(t,x,z,h,moving){
+ return {obj,isWater:true,reflect,clear(){rings.count=0;contacts.length=0},wake(t,x,z,h,moving){
   const limit=r-Math.hypot(x,z);
   contacts.push([x,z,h]);
   for(let i=0;i<2&&rings.count<62;i++){

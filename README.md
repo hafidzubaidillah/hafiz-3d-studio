@@ -45,6 +45,10 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
+## Visual otomatis 5.3.72.1
+
+Buka ZIP proyek lama atau baru seperti biasa. Material dan tekstur aktif secara bawaan. Pilih Sinematik pada perangkat WebGL 2 yang mendukung HDR untuk fokus kedalaman, pendar dan warna film. Mode Otomatis dapat memilih Ringan pada layar kecil. CPU memakai pencahayaan sederhana. Kios malam dengan dressing balanced atau quiet mendapat lampu. Efek water memakai dasar prosedural dan efek steam memakai partikel berlapis. Posisi air dan uap ditentukan proyek.
+
 ## Kain dan kontak tangan • 5.3.72
 
 Buka [panduan kain](skills/hafiz-3d-director/references/fabric.md), [contoh jaket](skills/hafiz-3d-director/examples/fabric-572.json) dan [tirai serta handuk](skills/hafiz-3d-director/examples/panels-572.json). Mode cloth mengatur kedua lengan, deformasi dan pelepasan pakaian luar pada aktor diam. Panel kain mendukung angin dan penjepit. Benturan furnitur memerlukan kotak yang diatur di proyek.

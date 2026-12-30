@@ -1,6 +1,6 @@
 {
-  "version": "1.36.0",
-  "studio": "5.3.72",
+  "version": "1.36.1",
+  "studio": "5.3.72.1",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",

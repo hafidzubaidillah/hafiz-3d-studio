@@ -1,3 +1,4 @@
+import {grainRoughness} from './surfaces.js?v=5.3.72.1';
 import {leafGeometry,crownGeometry} from './foliage.js?v=5.3.57';
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
@@ -38,6 +39,17 @@ export function dressingFor(shot,style,rows,peak=0){
 function build(style,z,large,night,low,frontage,standaloneYard,dressing){
  const dressed=dressing!=='classic',busy=dressing==='balanced';
  const root=new T.Group(),items={},jobs=[],temp=new T.Object3D();
+ root.userData.lamps=[];
+ function practical(x,y,d){
+  if(!night||root.userData.lamps.length>=3)return;
+  const bulb=new T.Mesh(new T.SphereGeometry(.092,12,8),
+   new T.MeshStandardMaterial({color:0xffdfae,emissive:0xffbb67,emissiveIntensity:5}));
+  bulb.position.set(x,y,d);root.add(bulb);
+  // Keep light outside its own bulb. Source-only mode uses the same fixture.
+  const light=new T.PointLight(0xffbd73,4.2,5.7,2);
+  light.position.y=-.13;light.userData.fixture=true;bulb.add(light);
+  root.userData.lamps.push(light);
+ }
  root.userData.dressing=dressing;root.userData.panes=[];root.position.z=z;root.name='Studio scenery';
  function part(type,color,x,y,d,w,h,l,rz=0,motion=null,rx=0,ry=0){
   const list=items[type]??=[];list.push({color,x,y,d,w,h,l,rz,rx,ry,motion});
@@ -169,7 +181,8 @@ function build(style,z,large,night,low,frontage,standaloneYard,dressing){
    for(let i=0;i<(dressed?38:120);i++){
     const x=11*sin(i*78.42),d=yard?3.25+4.6*(.5+.5*cos(i*2.83)):1.34+.16*sin(i*7);
     if(yard&&Math.abs(x)<1.86)continue;
-    for(const dir of [-1,1])part('blade',i%2?0x74ac45:0x4b903f,x,0,d,.046,.20,.058,-dir*.43,
+    for(const dir of [-1,1,2])part('blade',[0x74ac45,0x4b903f,0x8ead49,0x60934c][(i+dir+4)%4],
+      x+.036*sin(i*7+dir),0,d+.045*cos(i*9+dir),.038+.01*cos(i),.17+.07*sin(i*2.51+dir),.055,.59*sin(i+dir*2),
       (o,t)=>o.rotation.z+=.13*sin(t*2.3+x*2));
    }
   }
@@ -309,7 +322,8 @@ function build(style,z,large,night,low,frontage,standaloneYard,dressing){
    if(busy&&n%2===0){
     // Sheltered porch lamp and a short run of painted timber beside the door.
     box(steel,x-dir*.56,2.78,d+1.53,.22,.12,.29);
-    ball(0xffda98,x-dir*.56,2.67,d+1.61,.17,.19,.17);
+    if(night&&root.userData.lamps.length<3)practical(x-dir*.56,2.67,d+1.61);
+    else ball(0xffda98,x-dir*.56,2.67,d+1.61,.17,.19,.17);
     const fence=x-dir*1.63;
     for(let j=0;j<4;j++)box(0x8b583e,fence+dir*j*.142,.51,d+1.9,.105,.75,.067);
     for(const y of [.33,.69])box(0x76412d,fence+dir*.21,y,d+1.85,.61,.061,.051);
@@ -347,6 +361,11 @@ function build(style,z,large,night,low,frontage,standaloneYard,dressing){
   for(const side of [-1,1]){
    box(0x936242,x+side*1.91,1.83,.29,.147,3.66,2.46);
    box(0x865b40,x+side*1.82,1.75,1.59,.116,3.5,.116);
+  }
+  if(night){
+   part('disc',steel,x,3.33,1.93,.038,.16,.038);
+   part('disc',steel,x,3.24,1.93,.27,.082,.27);
+   practical(x,3.14,1.93);
   }
   box(0x855238,x,3.58,.09,4.12,.143,2.53);
   for(let i=0;i<10;i++){
@@ -552,7 +571,9 @@ function build(style,z,large,night,low,frontage,standaloneYard,dressing){
    p.fillStyle='#a7a7a7';p.fillRect(0,0,256,256);p.fillStyle='#f2f2f2';p.fillRect(3,3,250,250);
    for(let i=0;i<24;i++){p.strokeStyle='rgba(110,110,110,.045)';p.beginPath();p.moveTo(0,rnd()*256);p.bezierCurveTo(80,rnd()*256,160,rnd()*256,256,rnd()*256);p.stroke();}
   }else if(kind==='roof'){
-   for(let y=0;y<256;y+=32){p.fillStyle='#b6b6b6';p.fillRect(0,y,256,3);for(let x=-32;x<256;x+=32){const xx=x+(y%64?16:0);p.fillStyle='#d0d0d0';p.fillRect(xx,y,2,32);}}
+   for(let y=0;y<256;y+=32){p.fillStyle='#b6b6b6';p.fillRect(0,y,256,3);for(let x=-32;x<256;x+=32){const xx=x+(y%64?16:0);const shade=181+Math.floor(74*rnd());
+    p.fillStyle='rgb('+shade+','+shade+','+shade+')';p.fillRect(xx+1,y+3,30,29);
+    p.fillStyle='rgba(50,30,10,.22)';p.fillRect(xx,y,2,32);}}
   }
   for(let i=0;i<6500;i++){const v=rnd()<.5?0:255;p.fillStyle='rgba('+v+','+v+','+v+','+(kind==='plaster'?.07:.035)+')';p.fillRect(rnd()*256,rnd()*256,1+rnd()*2,1+rnd()*2);}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;surfaceMaps.set(kind,t);return t;
@@ -579,8 +600,9 @@ function build(style,z,large,night,low,frontage,standaloneYard,dressing){
    type==='crown'?crownGeometry(low):type==='petal'?new T.SphereGeometry(.5,6,4):type==='box'?new T.BoxGeometry():type==='ball'?new T.SphereGeometry(.5,low?8:14,low?6:9):
    new T.CylinderGeometry(.5,type==='pot'?.36:.5,1,type==='pot'?14:32);
   const batch=new T.InstancedMesh(geo,new T.MeshStandardMaterial({vertexColors:!!geo.attributes.color,roughness:surface==='tile'?.68:surface==='fabric'?.98:.89,map:surface==='plain'?null:surfaceMap(surface),bumpMap:surface==='plain'||low?null:surfaceMap(surface),bumpScale:surface==='plaster'?.018:surface==='fabric'?.009:.012}),rows.length);
+  if(!low&&surface!=='plain')batch.material.roughnessMap=grainRoughness();
   batch.receiveShadow=true;batch.castShadow=!low&&(!active||type==='leaf'||type==='crown');root.add(batch);
-  rows.forEach((a,i)=>batch.setColorAt(i,new T.Color(a.color)));
+  rows.forEach((a,i)=>batch.setColorAt(i,new T.Color(a.color).multiplyScalar(surface==='plain'?1:1+.068*sin(a.x*22+a.d*8+a.y*14))));
   function update(t){
    rows.forEach((a,i)=>{
     temp.position.set(a.x,a.y,a.d);temp.scale.set(a.w,a.h,a.l);temp.rotation.set(a.rx,a.ry,a.rz,'XYZ');

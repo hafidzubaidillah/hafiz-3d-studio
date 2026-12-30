@@ -46,7 +46,7 @@ export function sourceLighting(scene,sun){
   const saved=scene.userData.directSources;
   try{
    scene.traverseVisible(o=>{
-    if(o.isPointLight&&o.userData.fireSource){
+    if(o.isPointLight&&(o.userData.fireSource||o.userData.fixture)){
      flames.push({isPointLight:true,position:o.getWorldPosition(new T.Vector3()),color:o.color,intensity:o.intensity,distance:o.distance});
     }else if(o.isLight&&o!==sun)hidden.push(o);
     if(o.isMesh)for(const mat of [].concat(o.material)){

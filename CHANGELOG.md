@@ -1,3 +1,7 @@
+## Studio 5.3.72.1 + Director 1.36.1 — 2026-12-30
+
+- Apply deterministic material grain, roof and grass variation, practical night fixtures, refracted procedural beds, lit steam and HDR film finishing to the existing renderer. Preserve v1 projects and lightweight fallback.
+
 ## Studio 5.3.72 + Director 1.36.0 — 2026-12-30
 
 - Add optional two-arm cloth gestures, garment deformation and recovery, release, friction, floor and authored box contacts in a fixed-step simulation. Support pinned cloth panels with wind.

@@ -3,7 +3,7 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.36.0
+# HAFIZ 3D Director — v1.36.1
 
 For a two-hand outer garment removal, release, curtain or falling towel, read references/fabric.md. Use examples/fabric-572.json or examples/panels-572.json. Keep the performer stationary and reserve both hands for cloth. For rigid items use regular attachments.
 
@@ -50,3 +50,6 @@ For short vertical social video set aspect to portrait at creation. Recommend So
 Stage project.json at root with embedded assets and at most one matching audio file. Run `python scripts/pack_project.py project animation.zip`. For web-researched sets use `--references research.json --require-references`. Cover each custom root except text, including background props. List animated child IDs in moving. For mixed or user-only references document exceptions separately and report partial coverage. Check shape, material, scale and movement against the images before delivery. The offline check cannot verify source photos or likeness. Report sources and estimates. Keep research, timing analysis and Director files outside the render ZIP.
 
 Return the actual project ZIP with [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) and state which checks ran. Distinguish packing, visual preview and MP4 export. If file tools are unavailable give usable contents and instructions.
+
+## Studio 5.3.72.1 • Visual diorama
+Pilih material sesuai bahan asli melalui surface. Gunakan dressing balanced untuk warung malam pada lokasi dengan lantai saja. Lampu di kios otomatis menyala pada timeOfDay night. Jangan tumpuk lampu tambahan di posisi sama. Untuk air dangkal gunakan depth sesuai ukuran adegan. Tempatkan efek steam tepat di mulut wadah. Jaga agar fokus mengikuti aksi dan gunakan aperture 0 untuk tulisan yang perlu tajam. Mode Sinematik WebGL memberi efek pendar dan fokus optik. Periksa juga tampilan Ringan.

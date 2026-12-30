@@ -101,10 +101,19 @@ void main(){
  float z=dist(uv0);
  float radius=clamp(.22*proj/z,3.,25.);
  float coc=abs(1.-focus/z);
- float blur=focus>0.?min(14.,aperture*min(10.,.013/min(pixel.x,pixel.y))*smoothstep(.145,.53,coc)):0.;
+ float blur=focus>0.?min(14.,aperture*min(11.,.01/max(pixel.x,pixel.y))*smoothstep(.13,.58,coc)):0.;
  vec3 center=texture2D(src,uv0).rgb;
  vec3 col=center;
  float weight=1.,occ=0.;
+ // Gather HDR highlights before tone mapping. Keep diffuse whites and captions clean.
+ vec3 halo=vec3(0.);
+ for(int i=0;i<16;i++){
+  float j=float(i)+.5;
+  vec2 offset=vec2(cos(j*2.4),sin(j*2.4))*pixel*(1.+.018*j/16./max(pixel.x,pixel.y));
+  vec3 tap=texture2D(src,uv0+offset).rgb;
+  float peak=max(tap.r,max(tap.g,tap.b));
+  halo+=min(tap,vec3(6.))*smoothstep(1.25,3.5,peak)*(1.-j/20.);
+ }
  // Symmetric depth pairs cancel sloping surfaces. Far-depth rejection prevents halos.
  for(int i=0;i<8;i++){
   float fi=float(i)+.5;
@@ -164,7 +173,9 @@ void main(){
   }
  }
  float l=dot(col,vec3(.2126,.7152,.0722));
- col=mix(vec3(l),col,.94);
+ col=mix(vec3(l),col,1.015);
+ col*=mix(vec3(.97,1.01,1.055),vec3(1.022,1.,.981),smoothstep(.04,.86,l));
+ col+=halo*.024;
  col+=vec3(.004,.008,.016)*exp(-4.*l);
  col*=1.-.18*smoothstep(.14,.72,length(uv0-.5));
  gl_FragColor=vec4(col,1.);
@@ -219,7 +230,7 @@ export function createVisual(r,scene,camera,sun,select){
    // Three caches the filter in material programs across mode changes.
    scene.traverse(o=>{if(o.receiveShadow&&o.material)for(const m of [].concat(o.material))m.needsUpdate=true});
   }
-  sun.shadow.radius=soft?(name==='noon'?2.2:3.6):1;
+  sun.shadow.radius=soft?(name==='noon'?2.55:3.85):1;
   if(name)illuminate(name,ambient,sun,scene,edge,bounce,uniforms,set,camera);
   if(name&&roomWindow){
    // Lock the rim and indirect fill to the room, independent of camera cuts.
