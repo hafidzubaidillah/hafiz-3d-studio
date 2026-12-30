@@ -56,28 +56,6 @@ function collide(p,old,boxes,friction,body=true){
  if(p.y<.018){p.y=.018;resting=true}
  if(resting){old.x+=(p.x-old.x)*friction;old.z+=(p.z-old.z)*friction;old.y=p.y}
 }
-// Local spatial buckets keep distant points out of the self-contact pass.
-export function separateFolds(nodes,thickness){
- const bins=new Map(),delta=new T.Vector3();
- for(let i=0;i<nodes.length;i++){
-  const p=nodes[i],x=Math.floor(p.x/thickness),y=Math.floor(p.y/thickness),z=Math.floor(p.z/thickness);
-  const id=x+4096*y+16777216*z;
-  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){
-   const nearby=bins.get(id+a+4096*b+16777216*c);
-   if(!nearby)continue;
-   for(const j of nearby){
-    if(Math.abs(i%W-j%W)<=1&&Math.abs(Math.floor(i/W)-Math.floor(j/W))<=1)continue;
-    const q=nodes[j],d=delta.subVectors(p,q).length();
-    if(d>=thickness)continue;
-    if(d<1e-8)delta.set(0,thickness*.5,0);
-    else delta.multiplyScalar(.5*(thickness-d)/d);
-    p.add(delta);q.sub(delta);
-   }
-  }
-  if(!bins.has(id))bins.set(id,[]);
-  bins.get(id).push(i);
- }
-}
 export function simulateFabric(e,width,height,panel=false){
  if(!panel)checkFabric(e);
  const [drag,bend,friction]=presets[e.fabric??(e.slot==='hijab'?'scarf':'cotton')];
@@ -110,12 +88,9 @@ export function simulateFabric(e,width,height,panel=false){
     delta.subVectors(a,b);const d=delta.length();
     if(d>1e-8){delta.multiplyScalar(.5*k*(1-l/d));a.sub(delta);b.add(delta)}
    }
-   if(pass===4&&!pinned)separateFolds(nodes,Math.min(.045,dx*.75,dy*.75));
    for(let i=0;i<nodes.length;i++)collide(nodes[i],prev[i],boxes,friction,!panel);
    if(pinned&&panel){
-    if(e.pin==='fourCorners'){
-     for(const i of [0,N,W*N,W*N+N])nodes[i].copy(origin[i]);
-    }else for(let i=0;i<=N;i++)if(e.pin==='rail'||i===0||i===N&&e.pin!=='corner')nodes[i].copy(origin[i]);
+    for(let i=0;i<=N;i++)if(e.pin==='rail'||i===0||i===N&&e.pin!=='corner')nodes[i].copy(origin[i]);
    }else if(pinned){nodes[2].copy(left);nodes[N-2].copy(right)}
   }
   const frame=new Float32Array(nodes.length*3);
@@ -191,7 +166,7 @@ export function createPanel(e,duration){
  if(!e||!Number.isFinite(e.start)||!Number.isFinite(e.end)||e.start<0||e.end>duration+1e-7||
     !Array.isArray(e.position)||e.position.length!==3||e.position.some(x=>!Number.isFinite(x)||Math.abs(x)>20)||
     ![e.width,e.height].every(x=>Number.isFinite(x)&&x>=.2&&x<=4)||
-    !['rail','corners','corner','fourCorners'].includes(e.pin)||
+    !['rail','corners','corner'].includes(e.pin)||
     typeof e.color!=='string'||!/^#[0-9a-f]{6}$/i.test(e.color)||
     (e.wind!==undefined&&(!Number.isFinite(e.wind)||Math.abs(e.wind)>2)))throw Error('Invalid cloth panel');
  const {position,...params}=e;checkFabric({...params,slot:'top'});

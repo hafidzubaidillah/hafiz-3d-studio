@@ -24,7 +24,7 @@ Contoh [tirai dan handuk](../examples/panels-572.json). Tambahkan daftar clothPa
 {"clothPanels":[{"start":0,"end":4,"pin":"corners","position":[1,2.44,0.02],"width":1.15,"height":1.04,"color":"#fe7244","fabric":"cotton","release":1.65,"barriers":[[-0.06,0.76,-0.67,2.06,0.9,0.67]]}]}
 ```
 
-Position adalah tengah tepi atas dalam koordinat dunia, tiap komponen dari -20 hingga 20. Panel menggantung di bidang XY. Width dan height dari 0,2 hingga 4. Pin rail menahan tepi atas, corners menahan kedua ujung corner hanya kiri dan fourCorners menahan keempat sudut. Wind opsional dari -2 hingga 2. Buat sendiri palang atau penjepit visual. Setelah kain bebas, simulasi memberi jarak antar titik jaring yang tidak bertetangga. Ini hanya pendekatan kontak antarlipatan. Kain menghilang di akhir interval. Maksimal 15 panel.
+Position adalah tengah tepi atas dalam koordinat dunia, tiap komponen dari -20 hingga 20. Panel menggantung di bidang XY. Width dan height dari 0,2 hingga 4. Pin rail menahan tepi atas, corners menahan kedua ujung dan corner hanya kiri. Wind opsional dari -2 hingga 2. Buat sendiri palang atau penjepit visual. Kain menghilang di akhir interval. Maksimal 15 panel.
 
 ## Bahan, benturan dan biaya
 

@@ -10,16 +10,6 @@
     "test:motion": "node --import ./tools/dom-stub.mjs tools/test-dance.mjs && node --import ./tools/dom-stub.mjs tools/test-locomotion.mjs && node --import ./tools/dom-stub.mjs tools/test-pivot-524.mjs && node --import ./tools/dom-stub.mjs tools/test-transition-525.mjs && node --import ./tools/dom-stub.mjs tools/test-turns-523.mjs && node --import ./tools/dom-stub.mjs tools/test-pipeline.mjs && node --import ./tools/dom-stub.mjs tools/test-walk-5417.mjs"
   },
   "devDependencies": {
-    "@dimforge/rapier3d-compat": "0.19.3",
-    "@gltf-transform/core": "4.5.1",
-    "@gltf-transform/extensions": "4.5.1",
-    "@gltf-transform/functions": "4.5.1",
-    "@three-ws/motion": "0.1.0",
-    "meshoptimizer": "0.22.0",
-    "postprocessing": "6.35.4",
-    "recast-navigation": "0.39.0",
-    "three": "0.160.0",
-    "three-ik": "0.1.0",
-    "three-mesh-bvh": "0.8.3"
+    "three": "0.160.0"
   }
 }

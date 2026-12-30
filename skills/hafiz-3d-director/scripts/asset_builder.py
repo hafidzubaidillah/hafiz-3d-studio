@@ -3,7 +3,6 @@ import argparse
 import json
 import re
 from pathlib import Path
-from catalog import BUILDERS
 from context_router import ROOT, MANIFEST
 
 
@@ -17,21 +16,15 @@ def build(name, prefix, origin=None):
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,31}', prefix):
         raise ValueError('Use a short alphanumeric prefix starting with a letter')
     item = MANIFEST['assets'][name]
-    rows = json.loads((ROOT / item['research']).read_text(encoding='utf8'))
-    row = next(r for r in rows if r['ids'] == [item['root']])
-    if name in BUILDERS:
-        obj, local_tracks = BUILDERS[name]()
-    else:
-        scene = json.loads((ROOT / item['example']).read_text(encoding='utf8'))
-        obj = next(o for o in scene['objects'] if o.get('id') == item['root'])
-        local_tracks = scene.get('tracks', [])
+    scene = json.loads((ROOT / item['example']).read_text(encoding='utf8'))
+    obj = next(row for row in scene['objects'] if row.get('id') == item['root'])
     ids = {}
     for node in descendants(obj):
         if 'id' in node:
             old = node['id']
             ids[old] = node['id'] = prefix + '_' + old
     tracks = []
-    for track in local_tracks:
+    for track in scene.get('tracks', []):
         old = track['target']
         if old in ids:
             track['target'] = ids[old]
@@ -45,9 +38,7 @@ def build(name, prefix, origin=None):
             if track['target'] == obj['id'] and track['property'] == 'position':
                 for k in track['keys']:
                     k['value'] = [x+y for x,y in zip(k['value'],delta)]
-    for field in ('ids', 'moving'):
-        row[field] = [ids[k] for k in row.get(field, [])]
-    return dict(objects=[obj], tracks=tracks, research=[row])
+    return dict(objects=[obj], tracks=tracks)
 
 
 if __name__ == '__main__':

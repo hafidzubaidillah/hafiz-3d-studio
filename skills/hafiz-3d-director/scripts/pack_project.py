@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.74; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.72; not a renderer."""
 import argparse
-import tempfile
 from urllib.parse import urlsplit
 import json
 import math
@@ -99,8 +98,6 @@ def tracks(rows,d,targets,seen,upper=None):
         if not additive: seen.add((target,prop))
         last=-1
         require(tr.get("keys") and len(tr["keys"])<=1000, "Empty or excessive track keys")
-        if "reachWindow" in tr:
-            require(tr["reachWindow"] is True and not additive and upper and target in upper and target.endswith(("Arm","Elbow")) and prop=="rotation" and len(tr["keys"])==4,"Invalid reach window")
         for k in tr["keys"]:
             t=k.get("time")
             require(number(t) and last<t<=d and t>=0 and vector(k.get("value"),prop=="scale"), "Invalid track key")
@@ -125,54 +122,6 @@ def check_effects(rows):
         if e["type"]=="water": require(number(e.get("depth")) and 0<e["depth"]<=20,"Invalid water depth")
         if "color" in e: require(isinstance(e["color"],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",e["color"]),"Invalid effect color")
     require(sum(map(particle_count,rows))<=4096,"Too many particles")
-def check_custom_lights(p,d):
-    visual=p.get("visual",{})
-    require(isinstance(visual,dict),"Invalid visual settings")
-    require(visual.get("shadowSize",2048) in (512,1024,2048),"Invalid shadow size")
-    rows=visual.get("lights",[])
-    require(isinstance(rows,list) and len(rows)<=8,"Maximum eight lights")
-    shadows=0
-    def level(data,key,low,high):
-        if key in data:
-            v=data[key]
-            require(number(v) and low<=v<=high,"Invalid light "+key)
-    def values(data):
-        require(isinstance(data,dict),"Invalid light or key")
-        level(data,"intensity",0,100)
-        if "position" in data:
-            require(vector(data["position"]),"Invalid light position")
-        for field in ("color","ground"):
-            if field in data:
-                require(isinstance(data[field],str) and re.fullmatch(r"#[0-9a-fA-F]{6}",data[field]),"Invalid light color")
-    level(visual,"exposure",.1,4)
-    for row in rows:
-        values(row)
-        kind=row.get("type")
-        require(kind in ("directional","hemisphere","point","spot"),"Unknown light type")
-        require(type(row.get("shadow",False)) is bool,"Invalid shadow flag")
-        if row.get("shadow"):
-            require(kind!="hemisphere","Hemisphere cannot cast a shadow")
-            shadows+=1
-        if kind in ("directional","spot") and "target" in row:
-            require(vector(row["target"]),"Invalid light target")
-        if kind in ("point","spot"):
-            level(row,"distance",0,1000)
-        if kind=="spot":
-            level(row,"angle",.05,1.5)
-            level(row,"penumbra",0,1)
-        if kind=="directional" and row.get("shadow"):
-            level(row,"shadowBounds",1,50)
-        if "keys" in row:
-            keys=row["keys"]
-            require(isinstance(keys,list) and 1<=len(keys)<=300,"Invalid light keys")
-            last=-1
-            for k in keys:
-                values(k)
-                t=k.get("time")
-                require(number(t) and 0<=t<=d and last<t,"Light keys must increase within duration")
-                last=t
-    require(shadows<=2,"Maximum two shadow lights")
-
 def check_sources(s):
     if "sources" not in s:
         return
@@ -180,16 +129,12 @@ def check_sources(s):
     require(isinstance(cfg,dict),"Invalid light sources")
     power=cfg.get("skyPower",1)
     require(number(power) and 0<=power<=4,"Invalid skyPower")
-    if "shadowCenter" in cfg:
-        require(vector(cfg["shadowCenter"]),"Invalid shadow center")
     if "direction" in cfg:
         require(vector(cfg["direction"]) and cfg["direction"][1]>0,"Invalid light direction")
     lamps=cfg.get("lamps",[])
     require(isinstance(lamps,list) and len(lamps)<=4,"Invalid lamps")
-    require(sum(isinstance(l,dict) and l.get("shadow") is True for l in lamps)<=1,"Select one lamp shadow")
     for lamp in lamps:
         require(isinstance(lamp,dict) and vector(lamp.get("position")),"Invalid lamp position")
-        require(type(lamp.get("shadow",False)) is bool,"Invalid lamp shadow")
         require(number(lamp.get("power")) and 0<=lamp["power"]<=300,"Invalid lamp power")
         require(number(lamp.get("range")) and 0<lamp["range"]<=100,"Invalid lamp range")
         color=lamp.get("color","#ffd196")
@@ -247,8 +192,6 @@ def timeline(p,d,actors,ids,seen,location=None):
     last=0
     for index,s in enumerate(p.get("shots",[])):
         check_sources(s)
-        if "sources" in s and ("lighting" in s.get("cinematic",{}) or s.get("look",p.get("look","original"))!="original"):
-            print("WARNING: shot sources override look and cinematic.lighting at",s.get("start"))
         if "dressing" in s: require(s["dressing"] in ("classic","quiet","balanced"),"Invalid scenery dressing")
         if "slowMotion" in s:
             m=s["slowMotion"]
@@ -456,7 +399,7 @@ def check_wearables(project):
             require(isinstance(e,dict) and window(e,scene["duration"]),"Invalid panel times")
             span=e["end"]-e["start"]
             cloth_time+=span
-            require(cloth_time<=36+1e-7 and 2.4<=span<=12 and e.get("pin") in ("rail","corners","corner","fourCorners"),"Invalid cloth panel")
+            require(cloth_time<=36+1e-7 and 2.4<=span<=12 and e.get("pin") in ("rail","corners","corner"),"Invalid cloth panel")
             require(vector(e.get("position")) and all(abs(x)<=20 for x in e["position"]) and all(number(e.get(k)) and .2<=e[k]<=4 for k in ("width","height")),"Invalid panel dimensions")
             require(isinstance(e.get("color"),str) and re.fullmatch(r"#[0-9a-fA-F]{6}",e["color"]) and number(e.get("wind",0)) and abs(e.get("wind",0))<=2,"Invalid panel color or wind")
             require(e.get("fabric","cotton") in ("cotton","denim","jacket","scarf","stretch") and not any(k in e for k in ("to","rotation","rotationEnd")),"Invalid panel material")
@@ -519,7 +462,6 @@ def check_wearables(project):
         no_overlap(expanded,lambda r:(r["actor"],r["slot"]))
 
 def validate(p,root):
-    require("bake" not in p,"Compile with node tools/bake.mjs first")
     require(not ("blocking" in p and p.get("format")=="hafiz-story-v1"),"Put blocking in scenes")
     ids=set(); seen=set(); models=[]
     require(p.get("acting","legacy") in {"legacy","expressive"},"Invalid acting mode")
@@ -542,7 +484,6 @@ def validate(p,root):
         return d,models
     if p.get("format")=="hafiz-custom-v1":
         d=duration(p.get("duration"));require(isinstance(p.get("title"),str) and p.get("aspect") in {"landscape","portrait"},"Custom title/aspect required")
-        check_custom_lights(p,d)
         objects(p.get("objects",[]),ids)
         require(p.get("models") or p.get("objects"),"Empty scene")
         require(len(p.get("models",[]))<=24,"Too many GLB models")
@@ -574,9 +515,7 @@ def validate(p,root):
             actors.add(a)
         if p.get("format")=="hafiz-story-v1":
             locations={}
-            require(1<=len(p.get("locations",[]))<=20 and 1<=len(p.get("scenes",[]))<=100,"Story size limit")
             for l in p.get("locations",[]):
-                require(isinstance(l.get("id"),str) and re.fullmatch(r"[a-z][a-z0-9_-]{0,63}",l["id"]),"Invalid location ID: "+str(l.get("id")))
                 require(l["id"] not in locations,"Duplicate location");locations[l["id"]]=l
                 require(all(o.get("id") for o in l["objects"]),"Location objects require ID");objects(l["objects"],ids)
             d=0; scenes=set()
@@ -585,7 +524,6 @@ def validate(p,root):
             all_tracks=[t for sc in p.get("scenes",[]) for t in sc.get("tracks",[])]
             require(len(all_tracks)<=800 and sum(t.get("mode")!="additive" for t in all_tracks)<=200,"Too many story tracks")
             for s in p.get("scenes",[]):
-                require(isinstance(s.get("id"),str) and re.fullmatch(r"[a-z][a-z0-9_-]{0,63}",s["id"]),"Invalid scene ID: "+str(s.get("id")))
                 require(s["id"] not in scenes and s["location"] in locations,"Invalid scene");scenes.add(s["id"])
                 span=duration(s["duration"]);timeline(s,span,actors,ids,seen,locations[s["location"]]);d+=span
             duration(d)
@@ -600,20 +538,15 @@ def validate(p,root):
         require(p.get("format")!="hafiz-custom-v1","Wearables require a built-in cast")
         check_wearables(p)
     return d,models
-def research_roots(project):
-    groups=project["locations"] if project.get("format")=="hafiz-story-v1" else [project]
-    return [o for group in groups for o in group.get("objects",[]) if o.get("type")!="text"] + (
-        project.get("models",[]) if project.get("format")=="hafiz-custom-v1" else [])
-
-def check_references(project, rows, strict=True):
+def check_references(project, rows, strict=False):
     def collect(items):
         for item in items:
             if item.get("id"):
                 yield item["id"]
             if item.get("type")=="group":
                 yield from collect(item["children"])
-    roots=research_roots(project)
-    ids={o["id"] for o in roots if o.get("id")}
+    groups=project["locations"] if project.get("format")=="hafiz-story-v1" else [project]
+    ids={name for group in groups for name in collect(group.get("objects",[]))}
     require(isinstance(rows,list) and rows,"Missing web research records")
     seen=set()
     for row in rows:
@@ -628,16 +561,17 @@ def check_references(project, rows, strict=True):
         for url in row["photos"]:
             require(isinstance(url,str) and not re.search(r"\s",url),"Invalid photo URL")
             link=urlsplit(url)
-            require(link.scheme in ("http","https") and link.hostname and "." in link.hostname and link.username is None and not link.hostname.endswith((".test",".invalid",".local",".localhost",".example")) and link.hostname not in {"example.com","example.net","example.org"},"Invalid photo URL")
+            require(link.scheme in ("http","https") and link.hostname and link.username is None,"Invalid photo URL")
     if strict:
         scenes=project.get("scenes",[]) if project.get("format")=="hafiz-story-v1" else [project]
         animated={t["target"] for scene in scenes for t in scene.get("tracks",[])}
+        roots=[o for group in groups for o in group.get("objects",[]) if o.get("type")!="text"]
         require(all(o.get("id") for o in roots),"Name every top-level prop for reference review")
         missing=sorted(o["id"] for o in roots if o["id"] not in seen)
         require(not missing,"No reference for: "+", ".join(missing))
         for row in rows:
             for root in row["ids"]:
-                parent=next((o for o in roots if o.get("id")==root),None)
+                parent=next((o for group in groups for o in group.get("objects",[]) if o.get("id")==root),None)
                 require(parent is not None,"Use the top-level object ID for "+root)
                 members=set(collect(parent.get("children",[])))
                 parts=row.get("moving",[])
@@ -646,42 +580,12 @@ def check_references(project, rows, strict=True):
                 require(not missing,"Undeclared moving parts: "+", ".join(missing))
     print(f"Research records: {len(rows)} for {len(seen)} IDs. Links and likeness not verified.")
 
-def pack(root,out,references=None,strict=False,bake=False,check_only=False):
-
-    root=root.resolve()
-    source=safe_asset(root,"project.json")
-    payload=source.read_bytes()
-    generated=[]
-    recipe=root/"assets.json"
-    require(recipe.resolve()!=out.resolve(),"Output overlaps assets.json")
-    if recipe.exists():
-        from assemble import assemble
-        recipe=safe_asset(root,"assets.json")
-        project=json.loads(payload.decode("utf-8"))
-        generated=assemble(project,json.loads(recipe.read_text(encoding="utf-8")))
-        payload=json.dumps(project,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode()
-    if bake:
-        tool=Path(__file__).resolve().parents[3]/"tools"/"bake.mjs"
-        require(tool.is_file(),"Run --bake from the full Studio repository after npm ci")
-        with tempfile.TemporaryDirectory() as tmp:
-            target=Path(tmp)/"output.json"
-            staged=Path(tmp)/"input.json"
-            staged.write_bytes(payload)
-            subprocess.run(["node",str(tool),str(staged),str(target)],check=True,timeout=90)
-            payload=target.read_bytes()
-    p=json.loads(payload.decode("utf-8"))
-    d,models=validate(p,root)
-    if references is None and (root/"research.json").is_file():
-        references=safe_asset(root,"research.json")
-    require(generated or references is not None or not (strict or research_roots(p)),
-            "Missing web sources: add research.json or pass --references for all props and GLB models")
+def pack(root,out,references=None,strict=False):
+    require(not strict or references is not None,"Provide --references for full coverage")
+    root=root.resolve();p=json.loads((root/"project.json").read_text(encoding="utf-8"));d,models=validate(p,root)
     if references is not None:
         require(references.resolve()!=out.resolve(),"Output overlaps research")
-        extra=json.loads(references.read_text(encoding="utf-8"))
-        require(isinstance(extra,list),"Expected research.json array")
-        generated.extend(extra)
-    if references is not None or generated:
-        check_references(p,generated,True)
+        check_references(p,json.loads(references.read_text(encoding="utf-8")),strict)
     files=["project.json",*dict.fromkeys(models)]
     if (root/"Publikasi.txt").is_file():
         publication=safe_asset(root,"Publikasi.txt")
@@ -701,29 +605,18 @@ def pack(root,out,references=None,strict=False,bake=False,check_only=False):
         if seconds is not None: require(abs(seconds-d)<=.15,"Audio duration does not match timeline")
         else: print("WARNING: audio duration not verified; check in browser before export.")
         files.append(name)
-    require(len(payload)+sum(safe_asset(root,n).stat().st_size for n in files[1:])<=150*MIB,"Expanded ZIP size exceeded")
-    if check_only:
-        print(f"Project OK: {d:g}s, {len(files)} files. No ZIP written.")
-        return
-    require(out.resolve() not in [safe_asset(root,n).resolve() for n in files]+[(root/"research.json").resolve()],"Output overlaps source")
+    require(sum(safe_asset(root,n).stat().st_size for n in files)<=150*MIB,"Expanded ZIP size exceeded")
     out.parent.mkdir(parents=True,exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
-        staged=Path(tmp)/"checked.zip"
-        with zipfile.ZipFile(staged,"w",zipfile.ZIP_DEFLATED) as z:
-            z.writestr("project.json",payload)
-            for n in files[1:]:
-                z.write(safe_asset(root,n),n)
-        require(staged.stat().st_size<=100*MIB,"Compressed ZIP size exceeded")
-        with zipfile.ZipFile(staged) as z:
-            require(z.testzip() is None and "project.json" in z.namelist(),"ZIP verification failed")
-        staged.replace(out)
+    require(out.resolve() not in [safe_asset(root,n).resolve() for n in files],"Output overlaps source")
+    with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z:
+        for n in files: z.write(safe_asset(root,n),n)
+    if out.stat().st_size>100*MIB: out.unlink();raise ValueError("Compressed ZIP size exceeded")
+    with zipfile.ZipFile(out) as z: require(z.testzip() is None and "project.json" in z.namelist(),"ZIP verification failed")
     print(f"Preflight OK: {out} ({d:g}s); renderer preview/export not tested")
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("project",type=Path);parser.add_argument("output",type=Path)
     parser.add_argument("--references",type=Path,help="Check separate web research JSON against project IDs")
     parser.add_argument("--require-references",action="store_true",help="Require coverage of named top-level props and validate declared moving parts")
-    parser.add_argument("--bake",action="store_true",help="Compile project.bake using the Studio repository tools")
-    parser.add_argument("--check",action="store_true",help="Validate expanded project without writing or replacing the output")
     a=parser.parse_args()
-    try: pack(a.project,a.output,a.references,a.require_references,a.bake,a.check)
-    except (ValueError,KeyError,TypeError,AttributeError,OverflowError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")
+    try: pack(a.project,a.output,a.references,a.require_references)
+    except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")

@@ -194,15 +194,8 @@ export function createVisual(r,scene,camera,sun,select){
  raySlope:{value:new T.Vector2()},shaftPower:{value:0},sunTint:{value:new T.Color()},src:{value:null},depthMap:{value:null},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()},aperture:{value:1},focus:{value:0},proj:{value:0}};
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,depthWrite:false,depthTest:false}));
  quad.frustumCulled=false;post.add(quad);
- let target=null,fx=null,modules=null;
- const option=select.querySelector('[value=fxaa]');
- if(option&&!supported)option.disabled=true;
- async function prepareFX(){
-  if(!supported)throw Error('WebGL2 required');
-  modules??=await import('https://cdn.jsdelivr.net/npm/postprocessing@6.35.4/build/index.js');
- }
+ let target=null;
  function release(){
-  if(fx){fx.dispose();fx=null}
   target?.dispose();target=null;
   uniforms.src.value=uniforms.depthMap.value=null;
  }
@@ -214,7 +207,7 @@ export function createVisual(r,scene,camera,sun,select){
   edge.position.set(4,4,-5).applyQuaternion(camera.quaternion).add(at);
   bounce.position.set(-4,1,4).applyQuaternion(camera.quaternion).add(at);
  }
- function daylight(name,ambient,set,roomWindow,sources){
+ function daylight(name,ambient,set,roomWindow){
   uniforms.windowGlow.value=0;
   uniforms.paneCount.value=0;
   edge.color.set(0xffedcc);bounce.color.set(0xb7dcff);
@@ -228,15 +221,6 @@ export function createVisual(r,scene,camera,sun,select){
   }
   sun.shadow.radius=soft?(name==='noon'?2.2:3.6):1;
   if(name)illuminate(name,ambient,sun,scene,edge,bounce,uniforms,set,camera);
-  if(name&&sources&&set?.userData.panes?.length){
-   uniforms.sunTint.value.multiplyScalar(sources.skyPower??1);
-   if(sources.direction){
-    const d=new T.Vector3(...sources.direction).normalize().applyQuaternion(set.quaternion.clone().invert());
-    // The window normal faces the room. A light inside cannot project inward.
-    if(d.z>=-.02)uniforms.paneCount.value=0;
-    else uniforms.raySlope.value.set(d.x/d.z,d.y/d.z);
-   }
-  }
   if(name&&roomWindow){
    // Lock the rim and indirect fill to the room, independent of camera cuts.
    const slope=uniforms.raySlope.value;
@@ -249,21 +233,6 @@ export function createVisual(r,scene,camera,sun,select){
   }
  }
  function paint(distance,aperture){
-  if(select.value==='fxaa'&&modules){
-   const auto=r.autoClear;
-   try{
-    if(!fx){
-     const {EffectComposer,RenderPass,EffectPass,FXAAEffect,VignetteEffect}=modules;
-     fx=new EffectComposer(r,{frameBufferType:T.HalfFloatType});
-     fx.addPass(new RenderPass(scene,camera));
-     fx.addPass(new EffectPass(camera,new FXAAEffect(),new VignetteEffect({offset:.32,darkness:.24})));
-    }
-    r.getDrawingBufferSize(size);
-    if(fx.inputBuffer.width!==size.x||fx.inputBuffer.height!==size.y)fx.setSize(size.x/r.getPixelRatio(),size.y/r.getPixelRatio(),false);
-    r.autoClear=false;fx.render(0);return;
-   }catch(error){console.warn(error);release();select.value='light'}
-   finally{r.autoClear=auto;r.setRenderTarget(null)}
-  }
   if(!useFilm()){release();r.render(scene,camera);return}
   r.getDrawingBufferSize(size);
   if(!target||target.width!==size.x||target.height!==size.y){
@@ -291,5 +260,5 @@ export function createVisual(r,scene,camera,sun,select){
   finally{r.setRenderTarget(null)}
   r.render(post,ortho);
  }
- return {paint,light,release,prepareFX,useFilm,daylight,slope:uniforms.raySlope.value,shafts(value){uniforms.shaftPower.value=value}};
+ return {paint,light,release,useFilm,daylight,slope:uniforms.raySlope.value,shafts(value){uniforms.shaftPower.value=value}};
 }

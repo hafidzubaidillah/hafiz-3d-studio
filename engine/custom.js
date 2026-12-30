@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {buildObjects} from './geometry-builder.js?v=5.3.69';
-import {compileTracks,applyTracks} from './animation-engine.js?v=5.3.73';
+import {compileTracks,applyTracks} from './animation-engine.js?v=4.7.7';
 
 function vector(v, fallback){
   v=v??fallback;
@@ -107,19 +107,10 @@ export async function customScene(q,zip){
       else throw Error('Unknown light type');
       light.position.set(...vector(l.position,[4,7,4]));
       if(light.target){light.target.position.set(...vector(l.target,[0,0,0]));scene.add(light.target)}
-      if(l.shadow!==undefined&&typeof l.shadow!=='boolean')throw Error('Invalid shadow flag');
-      if(l.shadow&&!light.shadow)throw Error('Hemisphere cannot cast a shadow');
       if(l.shadow&&light.shadow){
         if(++shadows>2)throw Error('Maximum two shadow lights');
-        // Point shadow faces share a 4x2 atlas. Limit its width on mobile GPUs.
-        const side=light.isPointLight?Math.min(512,shadowSize):shadowSize;
-        light.castShadow=true;light.shadow.mapSize.set(side,side);
-        if(light.isPointLight||light.isSpotLight){
-          const far=light.distance||100;
-          Object.assign(light.shadow.camera,{near:Math.min(.035,far*.02),far});
-          light.shadow.camera.updateProjectionMatrix();
-        }
-        light.shadow.normalBias=light.isDirectionalLight?.012:.009;light.shadow.bias=-.0001;light.shadow.radius=3;
+        light.castShadow=true;light.shadow.mapSize.set(shadowSize,shadowSize);
+        light.shadow.normalBias=.025;light.shadow.bias=-.0001;light.shadow.radius=3;
         if(light.isDirectionalLight){const b=number(l.shadowBounds,8,1,50);Object.assign(light.shadow.camera,{left:-b,right:b,top:b,bottom:-b,near:.1,far:100});light.shadow.camera.updateProjectionMatrix()}
       }
       if(l.keys!==undefined){

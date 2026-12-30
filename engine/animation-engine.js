@@ -49,8 +49,7 @@ export function compileTracks(tracks=[], objects, actor, duration, supporting = 
      if(intervals.some(([a,b])=>start<b&&a<end))throw Error('Overlapping additive track '+key);
      intervals.push([start,end]);windows.set(key,intervals);
     }
-    if(track.reachWindow!==undefined&&(track.reachWindow!==true||additive||!jointOwners.has(target)||!/(Arm|Elbow)$/.test(target)||property!=='rotation'||keys.length!==4))throw Error('Invalid reach window');
-    return {node,target,property,keys,reachWindow:track.reachWindow,easing: additive?'smooth':easing,mode,actorId:jointOwners.get(target)};
+    return {node,target,property,keys,easing: additive?'smooth':easing,mode,actorId:jointOwners.get(target)};
   });
   for(const track of compiled)if(track.mode==='additive')track.overridden=used.has(track.target+':rotation');
   return compiled;
@@ -73,15 +72,7 @@ export function applyTracks(tracks,t,blocked=()=>false) {
    const [x,y,z]=sampleTrack(track,t),r=track.node.rotation;
    r.set(r.x+x,r.y+y,r.z+z);
   }
-  for(const track of tracks)if(track.mode!=='additive'){
-   if(!track.reachWindow){track.node[track.property].set(...sampleTrack(track,t));continue}
-   const [a,b,c,d]=track.keys;
-   if(t<=a.time||t>=d.time||blocked(track.actorId,track.target))continue;
-   const q=Math.min(1,(t-a.time)/(b.time-a.time),(d.time-t)/(d.time-c.time));
-   const w=q*q*(3-2*q),r=track.node.rotation;
-   const target=sampleTrack(track,Math.max(b.time,Math.min(c.time,t)));
-   r.set(r.x+(target[0]-r.x)*w,r.y+(target[1]-r.y)*w,r.z+(target[2]-r.z)*w);
-  }
+  for(const track of tracks)if(track.mode!=='additive')track.node[track.property].set(...sampleTrack(track,t));
 }
 
 export function describeTracks(tracks,t) {

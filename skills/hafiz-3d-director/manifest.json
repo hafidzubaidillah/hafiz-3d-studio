@@ -1,6 +1,6 @@
 {
-  "version": "1.40.0",
-  "studio": "5.3.74",
+  "version": "1.36.0",
+  "studio": "5.3.72",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -261,15 +261,7 @@
         "siang",
         "pagi",
         "sore",
-        "windowlight",
-        "shadow",
-        "shadows",
-        "sources",
-        "skypower",
-        "pantulan air",
-        "water reflection",
-        "cahaya api",
-        "refleksi air"
+        "windowlight"
       ],
       "needs": [],
       "examples": [
@@ -529,64 +521,36 @@
         "examples/fabric-572.json",
         "examples/panels-572.json"
       ]
-    },
-    "integration": {
-      "file": "references/integration.md",
-      "keywords": [
-        "physics",
-        "fisika",
-        "rapier",
-        "recast",
-        "navigasi",
-        "bvh",
-        "ik",
-        "pantulan bola",
-        "kerumunan",
-        "meshoptimizer",
-        "fxaa",
-        "furnitur"
-      ],
-      "needs": [],
-      "examples": [
-        "examples/integration-573.json"
-      ]
     }
   },
   "assets": {
     "fan": {
-      "root": "fan_base",
-      "research": "references/catalog-research.json"
+      "example": "examples/desk-fan.json",
+      "root": "fan_base"
     },
     "clock": {
-      "root": "clock",
-      "research": "references/catalog-research.json"
+      "example": "examples/clock-554.json",
+      "root": "clock"
     },
     "plant": {
-      "root": "plant",
-      "research": "references/catalog-research.json"
+      "example": "examples/plant-557.json",
+      "root": "plant"
     },
     "books": {
-      "root": "books",
-      "research": "references/catalog-research.json"
+      "example": "examples/plant-557.json",
+      "root": "books"
     },
     "phone": {
-      "root": "hp",
-      "research": "references/catalog-research.json"
+      "example": "examples/phone-549.json",
+      "root": "hp"
     },
     "jug": {
       "example": "examples/props-569.json",
-      "root": "jug",
-      "research": "references/props-research-569.json"
+      "root": "jug"
     },
     "jar": {
       "example": "examples/props-569.json",
-      "root": "jar",
-      "research": "references/props-research-569.json"
-    },
-    "studio": {
-      "example": "examples/props-569.json",
-      "root": "studio",
-      "research": "references/props-research-569.json"
+      "root": "jar"
     }
   }
 }
