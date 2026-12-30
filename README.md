@@ -12,15 +12,23 @@ Buat animasi 3D dan ekspor MP4 di browser. Formulir Mulai Cerita memakai empat b
 
 **[Mulai Cerita](https://hafidzubaidillah.github.io/hafiz-3d-studio/mulai.html)** · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) · [Analisis audio](https://hafidzubaidillah.github.io/hafiz-3d-studio/audio.html)
 
-## Director 1.21.0
+## Director 1.39.0
+
+[Perakitan aset otomatis](skills/hafiz-3d-director/references/catalog.md) menggabungkan geometri, gerakan dan sumber dari assets.json. Dari akar repositori coba perintah berikut.
+
+```sh
+python3 skills/hafiz-3d-director/scripts/pack_project.py skills/hafiz-3d-director/samples/catalog contoh.zip --check
+python3 skills/hafiz-3d-director/scripts/pack_project.py skills/hafiz-3d-director/samples/catalog contoh.zip
+```
+
 
 Gunakan [panduan aktif](skills/hafiz-3d-director/SKILL.md) untuk produksi. Contoh proyek menunjukkan cara memakai fitur. Tema contoh, jumlah adegan, pilihan kamera, dan materi promosi bisa disesuaikan. Revisi yang tidak menambah benda baru dapat menggunakan aset yang sudah disetujui.
 
 ### Pilih referensi berdasarkan tugas
 
-[Paket Director 1.38.0](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) menyediakan tujuh aset dengan referensi daring. [Lihat sumber lima model baru](skills/hafiz-3d-director/references/catalog-research.json) dan [dua wadah](skills/hafiz-3d-director/references/props-research-569.json).
+[Paket Director 1.39.0](https://hafidzubaidillah.github.io/hafiz-3d-studio/claude.html) menyediakan tujuh benda dan satu latar dengan referensi daring. [Lihat sumber lima model baru](skills/hafiz-3d-director/references/catalog-research.json) dan [dua wadah](skills/hafiz-3d-director/references/props-research-569.json).
 
-Jalankan contoh berikut dari folder `skills/hafiz-3d-director` untuk menampilkan rencana, membaca dua topik tertentu, lalu menyalin kipas dengan ID baru.
+Jalankan contoh berikut dari folder `skills/hafiz-3d-director` untuk menampilkan rencana, membaca dua topik tertentu, lalu jika perlu mengedit bentuk secara manual, menyalin kipas dengan ID baru.
 
 ```sh
 python scripts/context_router.py "Kamera POV"

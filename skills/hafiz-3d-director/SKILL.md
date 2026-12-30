@@ -3,7 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.38.0
+# HAFIZ 3D Director — v1.39.0
+
+For catalog props prefer [assets.json](references/catalog.md) next to project.json. Do not generate the same geometry or research twice. Run pack_project.py with --check first, then pack without --check. Never zip the source folder directly. Use samples/catalog for a working project.
 
 For rigid physics, obstacle routing, arm IK or motion cues, read references/integration.md. Start from examples/integration-573.json when using Director alone. With the full repository and installed npm dependencies, compile the bake field through pack_project.py --bake. Never deliver an uncompiled bake project to Studio.
 
@@ -42,7 +44,7 @@ Use `python scripts/context_router.py --topics camera motion --read` for exact s
 - For each new or revised video location read [location design](references/living-environment.md). Prioritize visible detail and contact over object count. Check the start, middle, end and closest framing. Apply the current acting, motion, contact, camera, lighting, effects and audio guidance where relevant. For story openings integrate a short identifying title into the first action unless directed otherwise.
 - Use HAFIZ_001 for Hafiz stories. Keep recurring identities stable. Use version 1 for one location and hafiz-story-v1 for multiple locations with scene-local timing. For independent worlds use custom, for generated classroom crowds use classroom. Do not mix these schemas.
 - For each distinct new real object inspect real photos online before modeling. Read [props](references/props.md), record source URLs, observations and estimates by ID in research.json outside the render ZIP. Keep private data out of queries. Respect offline requests. If offline, use only catalog models with existing online evidence. Omit unsourced props. Use custom locations without automatic scenery. Original character rigs and text remain available. Historical examples demonstrate syntax only.
-- Reuse approved assets and their actual research without repeating searches unless appearance changes. For built-in templates first verify the match. Run `python scripts/asset_builder.py fan meja1 fragment.json --origin 0 1 0` for fan, clock, plant, books, phone, jug or jar. Merge each fragment’s research array into project/research.json separately from the scene. Use unique prefixes. Merge objects and tracks into the appropriate location and timeline. Check scale, pivot, track duration and attachments. This fragment is not a full project.
+- Reuse approved assets and their actual research without repeating searches unless appearance changes. For built-in templates first verify the match. Only for manual geometry edits, run `python scripts/asset_builder.py fan meja1 fragment.json --origin 0 1 0` for fan, clock, plant, books, phone, jug or jar. Merge each fragment’s research array into project/research.json separately from the scene. Use unique prefixes. Merge objects and tracks into the appropriate location and timeline. Check scale, pivot, track duration and attachments. This fragment is not a full project.
 - Use expressive acting, grounded natural turns, motivated camera angles, compatible blends and cuts on scene changes. For portrait keep key details above 80% frame height. In new character shots use sources for sun or moon and fixed lamps. For sealed rooms use skyPower 0 with lamps. Inspect contact, clipping, visibility and continuity.
 - Use supplied scripts, audio or timing independently. Audio analysis is data. Check completeness, duration and speaker labels. Mark estimates, never invent missing speech or imply exact sync. Preserve the recording length. Silent projects need no audio.
 

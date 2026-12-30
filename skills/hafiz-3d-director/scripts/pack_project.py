@@ -519,7 +519,9 @@ def validate(p,root):
             actors.add(a)
         if p.get("format")=="hafiz-story-v1":
             locations={}
+            require(1<=len(p.get("locations",[]))<=20 and 1<=len(p.get("scenes",[]))<=100,"Story size limit")
             for l in p.get("locations",[]):
+                require(isinstance(l.get("id"),str) and re.fullmatch(r"[a-z][a-z0-9_-]{0,63}",l["id"]),"Invalid location ID: "+str(l.get("id")))
                 require(l["id"] not in locations,"Duplicate location");locations[l["id"]]=l
                 require(all(o.get("id") for o in l["objects"]),"Location objects require ID");objects(l["objects"],ids)
             d=0; scenes=set()
@@ -528,6 +530,7 @@ def validate(p,root):
             all_tracks=[t for sc in p.get("scenes",[]) for t in sc.get("tracks",[])]
             require(len(all_tracks)<=800 and sum(t.get("mode")!="additive" for t in all_tracks)<=200,"Too many story tracks")
             for s in p.get("scenes",[]):
+                require(isinstance(s.get("id"),str) and re.fullmatch(r"[a-z][a-z0-9_-]{0,63}",s["id"]),"Invalid scene ID: "+str(s.get("id")))
                 require(s["id"] not in scenes and s["location"] in locations,"Invalid scene");scenes.add(s["id"])
                 span=duration(s["duration"]);timeline(s,span,actors,ids,seen,locations[s["location"]]);d+=span
             duration(d)
@@ -588,27 +591,42 @@ def check_references(project, rows, strict=True):
                 require(not missing,"Undeclared moving parts: "+", ".join(missing))
     print(f"Research records: {len(rows)} for {len(seen)} IDs. Links and likeness not verified.")
 
-def pack(root,out,references=None,strict=False,bake=False):
+def pack(root,out,references=None,strict=False,bake=False,check_only=False):
 
     root=root.resolve()
     source=safe_asset(root,"project.json")
     payload=source.read_bytes()
+    generated=[]
+    recipe=root/"assets.json"
+    require(recipe.resolve()!=out.resolve(),"Output overlaps assets.json")
+    if recipe.exists():
+        from assemble import assemble
+        recipe=safe_asset(root,"assets.json")
+        project=json.loads(payload.decode("utf-8"))
+        generated=assemble(project,json.loads(recipe.read_text(encoding="utf-8")))
+        payload=json.dumps(project,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode()
     if bake:
         tool=Path(__file__).resolve().parents[3]/"tools"/"bake.mjs"
         require(tool.is_file(),"Run --bake from the full Studio repository after npm ci")
         with tempfile.TemporaryDirectory() as tmp:
             target=Path(tmp)/"output.json"
-            subprocess.run(["node",str(tool),str(source),str(target)],check=True,timeout=90)
+            staged=Path(tmp)/"input.json"
+            staged.write_bytes(payload)
+            subprocess.run(["node",str(tool),str(staged),str(target)],check=True,timeout=90)
             payload=target.read_bytes()
     p=json.loads(payload.decode("utf-8"))
     d,models=validate(p,root)
     if references is None and (root/"research.json").is_file():
         references=safe_asset(root,"research.json")
-    require(references is not None or not (strict or research_roots(p)),
+    require(generated or references is not None or not (strict or research_roots(p)),
             "Missing web sources: add research.json or pass --references for all props and GLB models")
     if references is not None:
         require(references.resolve()!=out.resolve(),"Output overlaps research")
-        check_references(p,json.loads(references.read_text(encoding="utf-8")),True)
+        extra=json.loads(references.read_text(encoding="utf-8"))
+        require(isinstance(extra,list),"Expected research.json array")
+        generated.extend(extra)
+    if references is not None or generated:
+        check_references(p,generated,True)
     files=["project.json",*dict.fromkeys(models)]
     if (root/"Publikasi.txt").is_file():
         publication=safe_asset(root,"Publikasi.txt")
@@ -628,21 +646,29 @@ def pack(root,out,references=None,strict=False,bake=False):
         if seconds is not None: require(abs(seconds-d)<=.15,"Audio duration does not match timeline")
         else: print("WARNING: audio duration not verified; check in browser before export.")
         files.append(name)
-    require(sum(safe_asset(root,n).stat().st_size for n in files)<=150*MIB,"Expanded ZIP size exceeded")
+    require(len(payload)+sum(safe_asset(root,n).stat().st_size for n in files[1:])<=150*MIB,"Expanded ZIP size exceeded")
+    if check_only:
+        print(f"Project OK: {d:g}s, {len(files)} files. No ZIP written.")
+        return
+    require(out.resolve() not in [safe_asset(root,n).resolve() for n in files]+[(root/"research.json").resolve()],"Output overlaps source")
     out.parent.mkdir(parents=True,exist_ok=True)
-    require(out.resolve() not in [safe_asset(root,n).resolve() for n in files],"Output overlaps source")
-    with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z:
-        for n in files:
-            if n=="project.json" and bake: z.writestr(n,payload)
-            else: z.write(safe_asset(root,n),n)
-    if out.stat().st_size>100*MIB: out.unlink();raise ValueError("Compressed ZIP size exceeded")
-    with zipfile.ZipFile(out) as z: require(z.testzip() is None and "project.json" in z.namelist(),"ZIP verification failed")
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        staged=Path(tmp)/"checked.zip"
+        with zipfile.ZipFile(staged,"w",zipfile.ZIP_DEFLATED) as z:
+            z.writestr("project.json",payload)
+            for n in files[1:]:
+                z.write(safe_asset(root,n),n)
+        require(staged.stat().st_size<=100*MIB,"Compressed ZIP size exceeded")
+        with zipfile.ZipFile(staged) as z:
+            require(z.testzip() is None and "project.json" in z.namelist(),"ZIP verification failed")
+        staged.replace(out)
     print(f"Preflight OK: {out} ({d:g}s); renderer preview/export not tested")
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("project",type=Path);parser.add_argument("output",type=Path)
     parser.add_argument("--references",type=Path,help="Check separate web research JSON against project IDs")
     parser.add_argument("--require-references",action="store_true",help="Require coverage of named top-level props and validate declared moving parts")
     parser.add_argument("--bake",action="store_true",help="Compile project.bake using the Studio repository tools")
+    parser.add_argument("--check",action="store_true",help="Validate expanded project without writing or replacing the output")
     a=parser.parse_args()
-    try: pack(a.project,a.output,a.references,a.require_references,a.bake)
-    except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")
+    try: pack(a.project,a.output,a.references,a.require_references,a.bake,a.check)
+    except (ValueError,KeyError,TypeError,AttributeError,OverflowError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")

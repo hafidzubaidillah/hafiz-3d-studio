@@ -1,6 +1,6 @@
 # Benda 3D dengan bagian bergerak
 
-Gunakan scripts/asset_builder.py untuk aset produksi. Gabungkan daftar research setiap fragmen ke research.json dan masukkan hanya objects dan tracks ke adegan. Untuk buku, buka sampul teratas lewat book3_cover dengan rotasi X negatif. Layar hp_screen menghadap −Z. Tombol hp_power dan hp_volume bergerak sepanjang X.
+Utamakan [katalog otomatis](catalog.md). Hanya jika mengedit bentuk secara manual, gunakan scripts/asset_builder.py. Gabungkan daftar research setiap fragmen ke research.json dan masukkan hanya objects dan tracks ke adegan. Untuk buku, buka sampul teratas lewat book3_cover dengan rotasi X negatif. Layar hp_screen menghadap −Z. Tombol hp_power dan hp_volume bergerak sepanjang X.
 
 ## Cari dahulu, baru bentuk objek
 

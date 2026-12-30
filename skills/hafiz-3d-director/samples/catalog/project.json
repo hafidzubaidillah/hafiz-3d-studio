@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "title": "HAFIZ • Buku di sudut meja",
+  "duration": 6, "aspect": "landscape",
+  "universe": "hafiz-v1", "motionRig": "articulated", "character": "HAFIZ_001",
+  "shots": [{
+    "start": 0, "end": 6, "motion": "idle", "position": [0,0,0],
+    "environment": "custom", "scenery": "off", "hideCharacter": true,
+    "camera": "wide", "timeOfDay": "morning",
+    "sources": {"direction": [-3,4,4], "lamps": [{"position":[1.5,2,1],"range":6,"power":7,"color":"#ffeedc"}]},
+    "cinematic": {"camera":[
+      {"time":0,"eye":[2.3,2.7,7],"target":[0,1.12,0],"fov":32},
+      {"time":3,"eye":[0.1,2.35,6.25],"target":[0,1.05,0],"fov":32},
+      {"time":6,"eye":[-2.1,2.65,6.8],"target":[0,1.1,0],"fov":32}
+    ]}
+  }]
+}

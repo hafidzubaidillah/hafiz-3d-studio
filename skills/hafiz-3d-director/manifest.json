@@ -1,5 +1,5 @@
 {
-  "version": "1.38.0",
+  "version": "1.39.0",
   "studio": "5.3.73",
   "topics": {
     "schema": {
@@ -573,6 +573,11 @@
     "jar": {
       "example": "examples/props-569.json",
       "root": "jar",
+      "research": "references/props-research-569.json"
+    },
+    "studio": {
+      "example": "examples/props-569.json",
+      "root": "studio",
       "research": "references/props-research-569.json"
     }
   }

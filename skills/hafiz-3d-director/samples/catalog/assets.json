@@ -1,0 +1,6 @@
+[
+  {"asset":"studio","prefix":"set"},
+  {"asset":"plant","prefix":"leaf","position":[-1.68,0,-0.75],"grounded":true,"scale":0.78},
+  {"asset":"books","prefix":"novel","position":[0,0,0.48],"grounded":true,"scale":0.85,"yaw":-12,"play":[0.8,4.6]},
+  {"asset":"clock","prefix":"red","position":[1.76,0,-0.15],"grounded":true,"scale":0.60,"yaw":-18,"play":[0,6]}
+]
