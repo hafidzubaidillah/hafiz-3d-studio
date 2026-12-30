@@ -41,3 +41,16 @@ Use shot-local camera keys for optical zoom or camera travel. Use a continuous t
 ## Review
 
 Check footing, contact, scale, clipping, labels, important expressions and continuity at the start, end and extremes of motion. Report what was actually checked. A school courtyard, a particular shot duration or a target object count is not a delivery requirement.
+
+## Penyutradaraan setiap episode
+
+Sebelum membuat timeline, petakan setiap perubahan cerita ke waktu audio, hal yang perlu dilihat, sudut yang menjelaskannya, posisi tangan dan barang, serta akibat yang terlihat. Gunakan peta ini di semua AI. Sesuaikan jumlah potongan dengan aksi.
+
+- Masuk saat kegiatan sudah berjalan. Sisakan ruang untuk judul di gambar pertama. Perlihatkan arah tujuan dan hubungan tokoh dengan tempat. Jika ada kejutan di belakang tokoh, bingkai lewat pintu atau jendela dan jaga siluetnya.
+- Ketika berjalan, ikut dari belakang sedikit lebih tinggi bila jalan penting. Arahkan pandangan lebih dulu ke tujuan, belok mengikuti lintasan, lalu perlambat kamera saat langkah terakhir. Pakai sudut tiga perempat untuk reaksi. Pertahankan arah layar antarbidikan.
+- Saat tangan bekerja, lihat dari serong atas agar tangan, benda dan bidang tumpu terbaca bersama. Untuk benda kecil, dekatkan kamera. Gunakan POV bila penonton perlu membaca apa yang dilihat tokoh. Sambung potongan saat gerakan berlanjut. Tahan cukup lama untuk membaca akibatnya.
+- Contoh orisinal di kios. Hafiz mendekati meja. Dari atas bahu terlihat roti dan tempat kembalian. Tatapan turun, berat badan bergeser, tangan masuk saku, uang keluar mengikuti tangan, menyentuh baki lalu dilepas. Potong ke wajah saat ia melihat baki kosong di sisi penjual. Jaga posisi roti dan uang pada potongan berikutnya.
+- Tempatkan detail sesuai fungsi. Misalnya sisi baki yang sering tersentuh lebih kusam, rak terisi sebagian, pintu menyediakan jalur masuk. Jaga kontras latar di bawah subjek. Tentukan arah cahaya dari matahari, bulan atau lampu, lalu periksa bayangan kaki, bawah benda dan pantulan. Jangan tambahkan lampu tanpa alasan untuk mengatasi wajah gelap. Ubah posisi subjek atau eksposur dahulu.
+- Tinjau awal, titik sentuh, lepas dan akhir tiap aksi dari kamera final. Putar juga lintas potongan pada kecepatan normal. Cek selip kaki, tangan menembus, benda melayang, garis pandang, tulisan tertutup dan perubahan ukuran. Gunakan pose yang sesuai tujuan. Tidak perlu menggerakkan kamera bila komposisi diam lebih jelas.
+
+Catatan studi dari sampel video pengguna 111,7 detik, waktu dibulatkan. Pada 0,0 dtk jendela membingkai tokoh kedua. Pada 26,7 dtk satu benda memenuhi gambar. Pada 40,0 dtk sudut tinggi menunjukkan pekerjaan tangan. Pada 80,0 dtk tampak atas memperjelas hubungan empat catatan. Pada 93,3 dtk pintu memberi kedalaman. Ambil fungsi tiap sudut, buat komposisi dan karakter sendiri.

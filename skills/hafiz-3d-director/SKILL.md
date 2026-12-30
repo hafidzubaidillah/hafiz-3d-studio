@@ -3,7 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.36.1
+# HAFIZ 3D Director — v1.36.2
+
+For EVERY episode, apply [cinematic staging](references/living-environment.md#penyutradaraan-setiap-episode) and [physical scale](references/props.md#skala-produksi) before creating shots. Preserve HAFIZ identity and approved audio. Plan what the viewer needs to notice, stage a clear action and consequence, and establish one world scale across locations. For measurable props run the packer with --references research.json --units-per-meter N using the calibrated N. Report measured coverage, estimates and any unreviewed frames separately. Keep production notes outside the renderer ZIP.
 
 For a two-hand outer garment removal, release, curtain or falling towel, read references/fabric.md. Use examples/fabric-572.json or examples/panels-572.json. Keep the performer stationary and reserve both hands for cloth. For rigid items use regular attachments.
 

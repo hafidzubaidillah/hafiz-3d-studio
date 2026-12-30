@@ -580,12 +580,51 @@ def check_references(project, rows, strict=False):
                 require(not missing,"Undeclared moving parts: "+", ".join(missing))
     print(f"Research records: {len(rows)} for {len(seen)} IDs. Links and likeness not verified.")
 
-def pack(root,out,references=None,strict=False):
-    require(not strict or references is not None,"Provide --references for full coverage")
+def check_scale(project,rows,units):
+    """Compare reference dimensions to authored local geometry before animation."""
+    require(number(units) and units>0,"Expected positive units per meter")
+    groups=project["locations"] if project.get("format")=="hafiz-story-v1" else [project]
+    def walk(items,root=None):
+        for item in items:
+            owner=item.get("id") if root is None else root
+            if item.get("id"):
+                yield item["id"], (owner,item)
+            if item["type"]=="group":
+                yield from walk(item["children"],owner)
+    index={}
+    for group in groups:
+        for key,entry in walk(group.get("objects",[])):
+            index.setdefault(key,[]).append(entry)
+    checked=set()
+    for row in rows:
+        checks=row.get("measurements",[])
+        require(isinstance(checks,list),"Expected measurements list")
+        for check in checks:
+            require(isinstance(check,dict),"Invalid measurement")
+            key=check.get("id")
+            require(isinstance(key,str) and len(index.get(key,[]))==1,"Unknown or ambiguous measured ID "+str(key))
+            owner,obj=index[key][0]
+            require(owner in row["ids"],"Measurement outside research group "+key)
+            require(obj["type"] in ("box","sphere","cone","cylinder"),"Measure a primitive with size XYZ in "+key)
+            axis=check.get("axis")
+            require(axis in ("x","y","z") and (key,axis) not in checked,"Invalid or repeated measurement axis for "+key)
+            lo,hi=check.get("minM"),check.get("maxM")
+            require(number(lo) and number(hi) and 0<lo<=hi,"Invalid meter range for "+key)
+            actual=obj["size"]["xyz".index(axis)]/units
+            require(lo-1e-9<=actual<=hi+1e-9,f"{key}.{axis} = {actual:.5g} m, expected {lo:g} to {hi:g} m")
+            checked.add((key,axis))
+    require(checked,"No measurements in research records")
+    print(f"Scale checked on {len(checked)} local dimensions only. Preview animated contacts separately.")
+
+def pack(root,out,references=None,strict=False,units=None):
+    require((not strict and units is None) or references is not None,"Provide --references for full coverage")
     root=root.resolve();p=json.loads((root/"project.json").read_text(encoding="utf-8"));d,models=validate(p,root)
     if references is not None:
         require(references.resolve()!=out.resolve(),"Output overlaps research")
-        check_references(p,json.loads(references.read_text(encoding="utf-8")),strict)
+        rows=json.loads(references.read_text(encoding="utf-8"))
+        check_references(p,rows,strict)
+        if units is not None:
+            check_scale(p,rows,units)
     files=["project.json",*dict.fromkeys(models)]
     if (root/"Publikasi.txt").is_file():
         publication=safe_asset(root,"Publikasi.txt")
@@ -617,6 +656,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("project",type=Path);parser.add_argument("output",type=Path)
     parser.add_argument("--references",type=Path,help="Check separate web research JSON against project IDs")
     parser.add_argument("--require-references",action="store_true",help="Require coverage of named top-level props and validate declared moving parts")
+    parser.add_argument("--units-per-meter",type=float,help="Check local dimensions declared in research measurements")
     a=parser.parse_args()
-    try: pack(a.project,a.output,a.references,a.require_references)
+    try: pack(a.project,a.output,a.references,a.require_references,a.units_per_meter)
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")

@@ -183,15 +183,20 @@ void main(){
  #include <colorspace_fragment>
 }`;
 
+// Keep automatic quality stable across resize and touch input changes.
+export function filmEnabled(mode,supported,memoryGB){
+ return supported&&(mode==='film'||(mode==='auto'&&!(memoryGB>0&&memoryGB<=4)));
+}
+
 export function createVisual(r,scene,camera,sun,select){
  const gl=r.getContext();
  const supported=r.capabilities.isWebGL2&&r.extensions.has('EXT_color_buffer_float');
  const samples=supported?Math.min(4,...[gl.RGBA16F,gl.DEPTH_COMPONENT24].map(format=>
   Math.max(0,...gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)))):0;
- const compact=matchMedia('(pointer: coarse)').matches||innerWidth<760||navigator.deviceMemory<=4;
+
  if(!supported)select.querySelector('[value=film]').disabled=true;
- const useFilm=()=>supported&&(select.value==='film'||(select.value==='auto'&&!compact));
- select.options[0].textContent='Otomatis · '+(useFilm()?'Sinematik':'Ringan');
+ const useFilm=()=>filmEnabled(select.value,supported,navigator.deviceMemory);
+ select.options[0].textContent='Otomatis · '+(filmEnabled('auto',supported,navigator.deviceMemory)?'Sinematik':'Ringan');
  const edge=new T.DirectionalLight(0xffedcc,1.22);
  const bounce=new T.DirectionalLight(0xb7dcff,.43);
  scene.add(edge,bounce,edge.target,bounce.target);

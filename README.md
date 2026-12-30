@@ -43,11 +43,11 @@ Perbandingan ini menjumlahkan karakter Unicode di SKILL.md dan panduan yang dipi
 
 ### Riset objek
 
-Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
+Aktifkan pencarian web pada AI. Sebelum membuat benda baru, Director diarahkan untuk memeriksa foto asli, mencatat tautan dan membedakan hasil pengamatan dari perkiraan. [Panduan riset](skills/hafiz-3d-director/references/props.md) menjelaskan pemeriksaan ID dengan `--references`. Untuk memeriksa skala sebelum mengemas ZIP, ikuti [contoh pengukuran](skills/hafiz-3d-director/references/props.md#skala-produksi). Render Studio tetap bisa membuka ZIP lama tanpa catatan riset.
 
-## Visual otomatis 5.3.72.1
+## Visual otomatis 5.3.72.2
 
-Buka ZIP proyek lama atau baru seperti biasa. Material dan tekstur aktif secara bawaan. Pilih Sinematik pada perangkat WebGL 2 yang mendukung HDR untuk fokus kedalaman, pendar dan warna film. Mode Otomatis dapat memilih Ringan pada layar kecil. CPU memakai pencahayaan sederhana. Kios malam dengan dressing balanced atau quiet mendapat lampu. Efek water memakai dasar prosedural dan efek steam memakai partikel berlapis. Posisi air dan uap ditentukan proyek.
+Buka ZIP proyek lama atau baru seperti biasa. Material dan tekstur aktif secara bawaan. Pilih Sinematik pada perangkat WebGL 2 yang mendukung HDR untuk fokus kedalaman, pendar dan warna film. Mode Otomatis memilih Sinematik jika WebGL 2 mendukung target float, kecuali jika browser melaporkan memori 4 GB atau kurang. Ukuran layar dan layar sentuh tidak lagi menentukan kualitas. CPU memakai pencahayaan sederhana. Kios malam dengan dressing balanced atau quiet mendapat lampu. Efek water memakai dasar prosedural dan efek steam memakai partikel berlapis. Posisi air dan uap ditentukan proyek.
 
 ## Kain dan kontak tangan • 5.3.72
 

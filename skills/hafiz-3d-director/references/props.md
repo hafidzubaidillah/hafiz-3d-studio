@@ -72,3 +72,19 @@ origin adalah pusat alas tepat di permukaan meja. Contoh gerak berlangsung lima 
 | pin | Tombol osilasi di atas motor |
 | rotor | Poros bersama untuk blade1, blade2, blade3 |
 | guard | Pelindung yang tetap diam terhadap motor |
+
+## Skala produksi
+
+Pilih patokan dengan ukuran dunia nyata yang diketahui dan ukuran model yang sudah disetujui. Bagi ukuran model dengan ukuran asli dalam meter untuk memperoleh N unit per meter. Gunakan satu N untuk seluruh episode. Cocokkan tinggi telapak, kursi, gagang dan jangkauan tangan dengan rig chibi. Jika tidak cocok, sesuaikan posisi atau pose. Jangan membesarkan benda setiap kali kamera menjauh.
+
+Contoh hitungan ilustratif. Patokan sepanjang 2 m dengan panjang 3 unit memberi N = 1,5. Jika lebar bagian bernama papan pada grup meja adalah 1,2 unit, hasilnya 0,8 m. Tambahkan bidang berikut pada baris research.json yang memuat meja dalam ids. Catat sumber dimensi dan alasan toleransi pada observed atau estimates. Ganti angka contoh dengan data produksi.
+
+```json
+{"measurements":[{"id":"papan","axis":"x","minM":0.79,"maxM":0.81}]}
+```
+
+```sh
+python scripts/pack_project.py project animation.zip --references research.json --require-references --units-per-meter 1.5
+```
+
+Ukur setidaknya patokan ruang dan benda utama yang dapat diukur. Gunakan ID unik di seluruh lokasi. Untuk grup ukur bagian bernama di dalamnya. Sumbu x, y, z dibaca dari size lokal box, cylinder, sphere atau cone sebelum rotasi dan animasi. Untuk model kurva, gabungan dan GLB periksa bentang keseluruhan secara terpisah. Laporkan bagian yang belum diukur. Pemeriksa tidak menilai kebenaran foto, kontak atau ukuran yang tidak didaftarkan. ZIP lama tetap dapat dikemas tanpa opsi pengukuran.
