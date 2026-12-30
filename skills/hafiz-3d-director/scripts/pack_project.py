@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.72; not a renderer."""
+"""Structural preflight and ZIP packer for HAFIZ Studio 5.3.73; not a renderer."""
 import argparse
 from urllib.parse import urlsplit
 import json
@@ -549,7 +549,34 @@ def validate(p,root):
         require(p.get("format")!="hafiz-custom-v1","Wearables require a built-in cast")
         check_wearables(p)
     return d,models
-def check_references(project, rows, strict=False):
+def check_views(parent,row):
+    """Audit evidence coverage only. Visual comparison belongs to the director."""
+    def names(item):
+        if item.get("type")=="text":
+            return
+        if item.get("type")=="group":
+            require(item.get("id"),"Name each group for visual review under "+parent["id"])
+            for child in item.get("children",[]):
+                yield from names(child)
+        if item.get("id"):
+            yield item["id"]
+    expected=set(names(parent))
+    views=row.get("views")
+    require(isinstance(views,list) and views,"Missing visual review for "+parent["id"])
+    covered=set()
+    for view in views:
+        require(isinstance(view,dict),"Invalid view")
+        for field in ("angle","observed","comparison"):
+            require(isinstance(view.get(field),str) and view[field].strip(),"Missing view "+field)
+        require(type(view.get("photo")) is int and 0<=view["photo"]<len(row["photos"]),"Invalid photo index")
+        ids=view.get("ids")
+        require(isinstance(ids,list) and ids and all(isinstance(i,str) for i in ids),"Missing view IDs")
+        require(set(ids)<=expected,"View outside "+parent["id"])
+        covered.update(ids)
+    require(not expected-covered,"Missing visual review IDs: "+", ".join(sorted(expected-covered)))
+
+def check_references(project, rows, strict=False, production=False):
+    strict=strict or production
     def collect(items):
         for item in items:
             if item.get("id"):
@@ -557,7 +584,10 @@ def check_references(project, rows, strict=False):
             if item.get("type")=="group":
                 yield from collect(item["children"])
     groups=project["locations"] if project.get("format")=="hafiz-story-v1" else [project]
-    ids={name for group in groups for name in collect(group.get("objects",[]))}
+    assets=[o for group in groups for o in group.get("objects",[])]
+    if production and project.get("format")=="hafiz-custom-v1":
+        assets.extend(project.get("models",[]))
+    ids=set(collect(assets))
     require(isinstance(rows,list) and rows,"Missing web research records")
     seen=set()
     for row in rows:
@@ -576,14 +606,16 @@ def check_references(project, rows, strict=False):
     if strict:
         scenes=project.get("scenes",[]) if project.get("format")=="hafiz-story-v1" else [project]
         animated={t["target"] for scene in scenes for t in scene.get("tracks",[])}
-        roots=[o for group in groups for o in group.get("objects",[]) if o.get("type")!="text"]
+        roots=[o for o in assets if o.get("type")!="text"]
         require(all(o.get("id") for o in roots),"Name every top-level prop for reference review")
         missing=sorted(o["id"] for o in roots if o["id"] not in seen)
         require(not missing,"No reference for: "+", ".join(missing))
         for row in rows:
             for root in row["ids"]:
-                parent=next((o for group in groups for o in group.get("objects",[]) if o.get("id")==root),None)
+                parent=next((o for o in assets if o.get("id")==root),None)
                 require(parent is not None,"Use the top-level object ID for "+root)
+                if production:
+                    check_views(parent,row)
                 members=set(collect(parent.get("children",[])))
                 parts=row.get("moving",[])
                 require(isinstance(parts,list) and all(isinstance(k,str) and k in members for k in parts),"Moving part must belong to "+root)
@@ -627,13 +659,13 @@ def check_scale(project,rows,units):
     require(checked,"No measurements in research records")
     print(f"Scale checked on {len(checked)} local dimensions only. Preview animated contacts separately.")
 
-def pack(root,out,references=None,strict=False,units=None):
-    require((not strict and units is None) or references is not None,"Provide --references for full coverage")
+def pack(root,out,references=None,strict=False,units=None,production=False):
+    require((not strict and not production and units is None) or references is not None,"Provide --references for full coverage")
     root=root.resolve();p=json.loads((root/"project.json").read_text(encoding="utf-8"));d,models=validate(p,root)
     if references is not None:
         require(references.resolve()!=out.resolve(),"Output overlaps research")
         rows=json.loads(references.read_text(encoding="utf-8"))
-        check_references(p,rows,strict)
+        check_references(p,rows,strict,production)
         if units is not None:
             check_scale(p,rows,units)
     files=["project.json",*dict.fromkeys(models)]
@@ -668,6 +700,7 @@ if __name__=="__main__":
     parser.add_argument("--references",type=Path,help="Check separate web research JSON against project IDs")
     parser.add_argument("--require-references",action="store_true",help="Require coverage of named top-level props and validate declared moving parts")
     parser.add_argument("--units-per-meter",type=float,help="Check local dimensions declared in research measurements")
+    parser.add_argument("--production",action="store_true",help="Require web research and visual comparison for custom roots and named parts")
     a=parser.parse_args()
-    try: pack(a.project,a.output,a.references,a.require_references,a.units_per_meter)
+    try: pack(a.project,a.output,a.references,a.require_references,a.units_per_meter,a.production)
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e: parser.exit(1,f"Preflight failed: {e}\n")

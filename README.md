@@ -236,3 +236,7 @@ Contoh lanjutan untuk penyunting proyek 3D tersedia di [dokumentasi kamera](docs
 ## Kamera kabin 5.3.73
 
 [Panduan mobil dan contoh ZIP](skills/hafiz-3d-director/references/vehicles.md) menjelaskan cara membuat demo kamera pengemudi, penumpang dan kursi belakang. Kamera juga bisa mengikuti grup bergerak lain dengan shot.mount. AI dapat menggunakan generator Python yang disertakan dalam unduhan Director.
+
+### Riset visual untuk produksi baru
+
+Buka [panduan foto dan perbandingan render](skills/hafiz-3d-director/references/props.md#produksi-baru) sebelum membuat aset. Mode pengemasan `--production --references research.json` memeriksa catatan foto dan cakupan komponen bernama untuk proyek dengan aset khusus. Pemeriksaan kemiripan tetap dilakukan pada hasil render. ZIP lama tetap bisa dibuka.

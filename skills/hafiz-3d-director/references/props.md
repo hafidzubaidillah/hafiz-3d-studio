@@ -84,7 +84,20 @@ Contoh hitungan ilustratif. Patokan sepanjang 2 m dengan panjang 3 unit memberi 
 ```
 
 ```sh
-python scripts/pack_project.py project animation.zip --references research.json --require-references --units-per-meter 1.5
+python scripts/pack_project.py project animation.zip --production --references research.json --units-per-meter 1.5
 ```
 
 Ukur setidaknya patokan ruang dan benda utama yang dapat diukur. Gunakan ID unik di seluruh lokasi. Untuk grup ukur bagian bernama di dalamnya. Sumbu x, y, z dibaca dari size lokal box, cylinder, sphere atau cone sebelum rotasi dan animasi. Untuk model kurva, gabungan dan GLB periksa bentang keseluruhan secara terpisah. Laporkan bagian yang belum diukur. Pemeriksa tidak menilai kebenaran foto, kontak atau ukuran yang tidak didaftarkan. ZIP lama tetap dapat dikemas tanpa opsi pengukuran.
+
+## Produksi baru
+
+1. Sebelum menggambar, inventarisasi setiap jenis benda yang muncul, termasuk aksesori, interior, bangunan dan latar jauh. Beri setiap benda berbeda sebuah ID. Di dalam grup besar seperti jalan, pisahkan lampu, bangku, pembatas dan etalase menjadi subgrup bernama. Primitif tanpa nama hanya untuk detail pembentuk benda yang sama. Pertahankan identitas karakter HAFIZ.
+2. Buka foto nyata dari internet sebelum memodelkan. Catat tautan, sudut, siluet, rasio ukuran, material, sambungan dan sumbu komponen. Untuk tampak berbeda yang terlihat, cari foto tambahan dari varian yang sama. Simpan catatan untuk dipakai kembali selama desain dan sudut masih cocok. Video pengguna memandu komposisi dan ritme. Jangan mengunggah materi pribadi ke pencarian.
+3. Cocokkan render dengan foto pada sudut serupa. Periksa siluet dahulu, lalu tinggi dan lebar relatif, ruang kosong, detail permukaan dan bagian bergerak. Perbaiki selisih yang mengubah bentuk, fungsi atau kontak. Ulangi pada awal, tengah dan akhir gerak. Tulis hasil aktual dalam comparison setelah melihat render. Jika foto atau render belum tersedia, tandai draf dan sebutkan apa yang kurang.
+4. Tambahkan views pada tiap baris research.json. photo adalah indeks mulai nol pada photos. Setiap ID induk dan komponen bernama selain teks harus tercakup. Untuk beberapa salinan identik dalam satu baris, gunakan ID induk masing-masing dalam satu daftar ids. Untuk grup dengan anak bernama, buat baris terpisah per induk dan gunakan kembali URL. Gunakan moving untuk anak dengan track. Cantumkan juga ID model GLB tingkat atas. Contoh struktur satu entri views berikut berisi petunjuk yang harus diganti.
+
+```json
+{"photo":0,"angle":"dari kursi penumpang","ids":["mobil","setir","konsol"],"observed":"ciri spesifik yang terlihat di foto","comparison":"hasil pemeriksaan frame beserta waktu, perbedaan dan koreksi"}
+```
+
+5. Kemasan akhir memakai `python scripts/pack_project.py project animation.zip --production --references research.json`. Tambahkan --units-per-meter beserta nilai kalibrasi untuk data ukuran. Perintah lama tanpa --production tetap tersedia untuk uji, draf dan arsip. Pemeriksa offline hanya mengecek struktur catatan, indeks foto, cakupan ID dan track. AI wajib membandingkan gambar secara visual, termasuk objek bawaan, detail tanpa nama dan isi GLB yang tidak terjangkau pemeriksa.

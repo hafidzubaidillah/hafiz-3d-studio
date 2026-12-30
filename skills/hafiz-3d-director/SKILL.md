@@ -3,7 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.37.0
+# HAFIZ 3D Director — v1.37.1
+
+For every new production, research BEFORE modeling. First inventory every visible real-world asset type including background, architecture, interiors, accessories and moving components. Open actual online photographs, record the features at each angle and retain the links. Use supplied animation for staging and timing. Preserve the original Hafiz cast. Follow [photo review](references/props.md#produksi-baru) and pack new custom sets with --production --references research.json. A test ZIP or an unreviewed draft must never be labelled visually verified.
 
 For cars or cameras on moving sets, read [vehicle cameras](references/vehicles.md). Use scripts/hatchback.py for an original Indonesian right-hand drive car. Check sightlines, wheel travel and clearances. Only use mount with Studio 5.3.73 or newer.
 
@@ -51,7 +53,7 @@ Use `python scripts/context_router.py --topics camera motion --read` for exact s
 ## Delivery
 
 For short vertical social video set aspect to portrait at creation. Recommend Social HD 1080p at 30 fps and the original MP4. Use 60 fps for fast movement when supported. Export quality, adaptive sharpening and optional supersampling are Render Studio controls, never add them to project JSON. Check thin lines, texture shimmer and shadow contact at playback size. Report the actual tested resolution, fps and audio codec when available.
-Stage project.json at root with embedded assets and at most one matching audio file. Run `python scripts/pack_project.py project animation.zip`. For web-researched sets use `--references research.json --require-references`. Cover each custom root except text, including background props. List animated child IDs in moving. For mixed or user-only references document exceptions separately and report partial coverage. Check shape, material, scale and movement against the images before delivery. The offline check cannot verify source photos or likeness. Report sources and estimates. Keep research, timing analysis and Director files outside the render ZIP.
+Stage project.json at root with embedded assets and at most one matching audio file. For production with custom assets run `python scripts/pack_project.py project animation.zip --production --references research.json`. For legacy, test or built-in-only projects use ordinary packing and disclose the scope of manual review. Cover each custom root except text, including background props. List animated child IDs in moving. For mixed or user-only references document exceptions separately and report partial coverage. Check shape, material, scale and movement against the images before delivery. The offline check cannot verify source photos or likeness. Report sources and estimates. Keep research, timing analysis and Director files outside the render ZIP.
 
 Return the actual project ZIP with [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html) and state which checks ran. Distinguish packing, visual preview and MP4 export. If file tools are unavailable give usable contents and instructions.
 

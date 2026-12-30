@@ -35,3 +35,13 @@ Gunakan posisi mata dan sasaran dalam koordinat lokal grup utama. FOV vertikal 1
 ## Referensi bentuk
 
 Foto [kabin setir kanan](https://philkotse.com/new-releases/2023-honda-brio-facelift-asean-debut-14630) memperlihatkan dua ventilasi di atas layar, panel gelap, aksen jingga, instrumen bundar dan konsol tengah. Foto [tampak depan](https://www.rushlane.com/2023-honda-brio-facelift-launch-price-rs-9-24-lakh-12468866.html) memperlihatkan kisi hitam, lampu memanjang dan rumah lampu bawah. Model orisinal tanpa logo. Desain belakang, geometri kursi dan mekanisme engsel merupakan interpretasi. Untuk meniru tipe tertentu, periksa foto tambahan dan dimensi resmi dahulu.
+
+## Studi pengambilan gambar malam
+
+Sampel video pengguna Part 5 memperlihatkan hubungan perhatian, tindakan dan akibat. Terapkan sesuai cerita tanpa menyalin tokoh atau urutan adegan.
+
+- Sekitar 36 detik, kunci kecil di dalam kabin mengambil seluruh perhatian. Kembali ke sudut penumpang pada 37–38 detik agar tangan, konsol dan tatapan terhubung. Jika benda berpindah, tunjukkan arah perpindahannya.
+- Pada 41–42 detik, bingkai bawah dari dasbor menjaga orientasi penonton terhadap jalan. Sekitar 46 detik sudut tinggi menjelaskan posisi relatif kendaraan. Sekitar 54 detik sisipan panel memperjelas perubahan kondisi. Selaraskan jarum dengan gerakan kendaraan.
+- Sekitar 92 dan 100 detik, tangan dan benda kecil menceritakan peristiwa. Pastikan kontak dua tangan tidak tertutup dan skala benda tetap sama.
+- Contoh pengamatan foto [kabin kupe](https://www.autocar.co.uk/car-news/used-cars/used-car-buying-guide-toyota-supra) menunjukkan konsol mengarah ke pengemudi, panel instrumen membulat dan tuas terpisah. Contoh [trotoar malam](https://avetahotelmalioboro.com/malioboro.html) menunjukkan urutan lampu hangat, bangku, pembatas dan aktivitas di kedalaman gambar. Gunakan hanya jika tipe kendaraan atau lokasi cocok. Cari foto baru untuk varian lain.
+- Pada 101–105 detik, dua tokoh berjalan menjauh sambil bergandengan. Kamera dari belakang menjaga jalan di depan tetap terlihat. Biarkan panjang langkah masing-masing berbeda sambil menyelaraskan kecepatan maju. Jaga jarak kedua telapak. Pada 106–107 detik, sudut melalui kaca depan menunjukkan reaksi dan posisi benda di kursi yang sama. Gunakan sudut ini jika pantulan tidak menutup mata.
