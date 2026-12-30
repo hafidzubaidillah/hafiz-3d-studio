@@ -232,3 +232,7 @@ Formulir membuat monolog Hafiz di satu kamar dengan empat sudut kamera, ekspresi
 | Render tersendat | Gunakan **Ringan**, tutup tab berat dan coba satu cerita pendek. Dukungan ekspor video tergantung browser dan perangkat. |
 
 Contoh lanjutan untuk penyunting proyek 3D tersedia di [dokumentasi kamera](docs/Kamera.md), [pencahayaan](docs/Cahaya.md) dan [material](docs/Material.md).
+
+## Kamera kabin 5.3.73
+
+[Panduan mobil dan contoh ZIP](skills/hafiz-3d-director/references/vehicles.md) menjelaskan cara membuat demo kamera pengemudi, penumpang dan kursi belakang. Kamera juga bisa mengikuti grup bergerak lain dengan shot.mount. AI dapat menggunakan generator Python yang disertakan dalam unduhan Director.

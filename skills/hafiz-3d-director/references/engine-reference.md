@@ -49,3 +49,7 @@ Optional audio/narration.mp3 or audio/narration.wav must match total duration wi
 - [plants](plants.md)
 - [props](props.md)
 - [environment](living-environment.md)
+
+### Camera on a moving group (5.3.73)
+
+See [vehicle cameras](vehicles.md) for shot.mount. A custom shot may bind local eye, target and vertical fov to one top-level group in its active location. Use a single camera owner.

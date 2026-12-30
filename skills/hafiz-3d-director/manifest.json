@@ -1,6 +1,6 @@
 {
-  "version": "1.36.2",
-  "studio": "5.3.72.2",
+  "version": "1.37.0",
+  "studio": "5.3.73",
   "topics": {
     "schema": {
       "file": "references/engine-reference.md",
@@ -521,6 +521,24 @@
         "examples/fabric-572.json",
         "examples/panels-572.json"
       ]
+    },
+    "vehicles": {
+      "file": "references/vehicles.md",
+      "keywords": [
+        "mobil",
+        "kabin",
+        "car",
+        "hatchback",
+        "vehicle",
+        "setir",
+        "dashboard",
+        "mount"
+      ],
+      "needs": [
+        "camera",
+        "props"
+      ],
+      "examples": []
     }
   },
   "assets": {

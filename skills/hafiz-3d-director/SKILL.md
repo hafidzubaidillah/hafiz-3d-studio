@@ -3,7 +3,9 @@ name: hafiz-3d-director
 description: Direct original HAFIZ Studio 3D stories, research props, plan animation and camera work, align audio and build or revise validated project ZIPs.
 ---
 
-# HAFIZ 3D Director — v1.36.2
+# HAFIZ 3D Director — v1.37.0
+
+For cars or cameras on moving sets, read [vehicle cameras](references/vehicles.md). Use scripts/hatchback.py for an original Indonesian right-hand drive car. Check sightlines, wheel travel and clearances. Only use mount with Studio 5.3.73 or newer.
 
 For EVERY episode, apply [cinematic staging](references/living-environment.md#penyutradaraan-setiap-episode) and [physical scale](references/props.md#skala-produksi) before creating shots. Preserve HAFIZ identity and approved audio. Plan what the viewer needs to notice, stage a clear action and consequence, and establish one world scale across locations. For measurable props run the packer with --references research.json --units-per-meter N using the calibrated N. Report measured coverage, estimates and any unreviewed frames separately. Keep production notes outside the renderer ZIP.
 

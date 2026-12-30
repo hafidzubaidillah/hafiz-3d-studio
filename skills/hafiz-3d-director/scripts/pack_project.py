@@ -192,6 +192,17 @@ def timeline(p,d,actors,ids,seen,location=None):
     last=0
     for index,s in enumerate(p.get("shots",[])):
         check_sources(s)
+        if "mount" in s:
+            mount=s["mount"]
+            require(isinstance(mount,dict) and (location or s.get("environment")=="custom") and
+                    isinstance(mount.get("object"),str) and mount["object"] and
+                    any(o.get("id")==mount["object"] and o.get("type")=="group" for o in (location or p).get("objects",[])),
+                    "Missing local camera mount group")
+            require(not any(k in s for k in ("orbit","pov","rig","cameraBlend")) and "camera" not in s.get("cinematic",{}),
+                    "Conflicting camera mount")
+            require(vector(mount.get("eye")) and vector(mount.get("target")) and
+                    math.dist(mount["eye"],mount["target"])>.01 and number(mount.get("fov")) and 15<=mount["fov"]<=100,
+                    "Invalid camera mount pose")
         if "dressing" in s: require(s["dressing"] in ("classic","quiet","balanced"),"Invalid scenery dressing")
         if "slowMotion" in s:
             m=s["slowMotion"]
