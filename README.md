@@ -1,5 +1,7 @@
 # HAFIZ 3D Studio
 
+**Serah terima koleksi aset Blender / GLB (31 Desember 2026):** [inventaris, pemulihan aset, standar kualitas, dan backlog AI](assets/handoff/README.md).
+
 **Untuk membuat animasi dengan AI, mulai dari [panduan HAFIZ Director](skills/hafiz-3d-director/SKILL.md).** Untuk pengembangan kode, buka [AGENTS.md](AGENTS.md).
 
 Contoh pesan untuk AI yang punya akses ke GitHub

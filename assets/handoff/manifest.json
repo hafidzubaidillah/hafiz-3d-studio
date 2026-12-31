@@ -1,0 +1,129 @@
+{
+  "format": "hafiz-handoff-v1",
+  "assets": [
+    {
+      "filename": "HAFIZ-Oval-Test.zip",
+      "size": 2315878,
+      "sha256": "316505e926fe5dec41513cb06bc0156e586c2c2e84e1934bf9b6b29e0d886219",
+      "parts": [
+        {
+          "file": "HAFIZ-Oval-Test.zip",
+          "sha256": "316505e926fe5dec41513cb06bc0156e586c2c2e84e1934bf9b6b29e0d886219",
+          "size": 2315878
+        }
+      ]
+    },
+    {
+      "filename": "Laguna-01-Master.zip",
+      "size": 12032851,
+      "sha256": "f0d54be8021c4984be480e322961bee1cf4f496dc26a9ad0032810206f4c2cef",
+      "parts": [
+        {
+          "file": "Laguna-01-Master.zip",
+          "sha256": "f0d54be8021c4984be480e322961bee1cf4f496dc26a9ad0032810206f4c2cef",
+          "size": 12032851
+        }
+      ]
+    },
+    {
+      "filename": "HAFIZ-Hair-Female.zip",
+      "size": 16211285,
+      "sha256": "0c75f0fb33fb5d1b618bb066c0d73d63f55e88786b19c4011a3213910b16df87",
+      "parts": [
+        {
+          "file": "parts/HAFIZ-Hair-Female.zip.chunk00",
+          "sha256": "d3c6987bacb536df205a8c3e2bc63840bbccbc08cada49e2a255d3efdf99f8ea",
+          "size": 6000000
+        },
+        {
+          "file": "parts/HAFIZ-Hair-Female.zip.chunk01",
+          "sha256": "bc68cd3e9b4581d47e0b28a65c1735f9c99be248b68e2b31ed29ee42f229cca1",
+          "size": 6000000
+        },
+        {
+          "file": "parts/HAFIZ-Hair-Female.zip.chunk02",
+          "sha256": "581d3c66fbe47396718e39ae6b4f1a237d692ee91ea4f37ab6c91326baf93abb",
+          "size": 4211285
+        }
+      ]
+    },
+    {
+      "filename": "HAFIZ-Hair-Male.zip",
+      "size": 12753789,
+      "sha256": "a9aa7d98e4ff3399d614a5e4b76783488a55cb45efe093b53577d7be4fd091ca",
+      "parts": [
+        {
+          "file": "parts/HAFIZ-Hair-Male.zip.chunk00",
+          "sha256": "c5301e4c675f9f986de627c5738d7ee517699ce9ffcde6deff8a40d04c3df53f",
+          "size": 6000000
+        },
+        {
+          "file": "parts/HAFIZ-Hair-Male.zip.chunk01",
+          "sha256": "1c7a4db91633633479e92bd8b20be62f845af0f763837289192795328c136bab",
+          "size": 6000000
+        },
+        {
+          "file": "parts/HAFIZ-Hair-Male.zip.chunk02",
+          "sha256": "3c79418a84df86aecc8e650d8cb5f23043cb202fb44ca4efc4343d4bf40e3037",
+          "size": 753789
+        }
+      ]
+    },
+    {
+      "filename": "HAFIZ-Satria-Assets.zip",
+      "size": 17560030,
+      "sha256": "b099cb0daaa797436c6e91020dc175d789358b57416fa5bc5202ee90412ff7b2",
+      "parts": [
+        {
+          "file": "parts/HAFIZ-Satria-Assets.zip.chunk00",
+          "sha256": "f2c9e79f2dc3f4fd61ffffb019475ba1213e959ffbb15e0267e34cca3af63400",
+          "size": 6000000
+        },
+        {
+          "file": "parts/HAFIZ-Satria-Assets.zip.chunk01",
+          "sha256": "11502c95a30ab72479f03a49d240858025a14840441c5a4cb79a166ed5b8b1a4",
+          "size": 6000000
+        },
+        {
+          "file": "parts/HAFIZ-Satria-Assets.zip.chunk02",
+          "sha256": "9ad7d864f2537fca598cb1f0293ac7b467e7d0bb8a5393b8498e73273a7821bc",
+          "size": 5560030
+        }
+      ]
+    },
+    {
+      "filename": "Dress-R3-Melambai.glb",
+      "size": 3174128,
+      "sha256": "b826d0c3ef7922ba3df50d20fce5ceae9bd344d4db8de1d02ea3a2fcabd1c472",
+      "parts": [
+        {
+          "file": "Dress-R3-Melambai.glb",
+          "sha256": "b826d0c3ef7922ba3df50d20fce5ceae9bd344d4db8de1d02ea3a2fcabd1c472",
+          "size": 3174128
+        }
+      ]
+    },
+    {
+      "filename": "Blender-R5-Project.zip",
+      "size": 14565806,
+      "sha256": "e13c505ebc5511f6fedd4117c11347741d9eb9494d1808fac84812f90c218615",
+      "parts": [
+        {
+          "file": "parts/Blender-R5-Project.zip.chunk00",
+          "sha256": "36f914a8667a13fa3448ee78984e0e283bdb7742525c89b6bb347c4e7706c296",
+          "size": 6000000
+        },
+        {
+          "file": "parts/Blender-R5-Project.zip.chunk01",
+          "sha256": "edd9987a888e4e68b2ee71167f418e6aa13dab9dcf987dfb780337408c74c46d",
+          "size": 6000000
+        },
+        {
+          "file": "parts/Blender-R5-Project.zip.chunk02",
+          "sha256": "722e39c1f19026d84d3320e89b094f070aae32d3dda2fba3136341c5ce11cd1b",
+          "size": 2565806
+        }
+      ]
+    }
+  ]
+}
