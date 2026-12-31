@@ -53,3 +53,24 @@ Model tubuh dan rambut disimpan terpisah. Model persetujuan lama tidak perlu dim
 Satria V1 punya 239.854 tri, tiga LOD (136.856 / 68.117 / 31.939), klip Showcase, Roll_5m, Steer, dan titik ergonomi. Paket uji pernah dimuat di R5 lokal. Bentuk lampu/bodi/mesin interpretatif; rantai, lampu dan LCD masih statis, simulasi suspensi, IK dan pengendara belum selesai. Hair GLB belum memiliki fisika ayunan. Dress R3 belum memiliki cloth simulation. Jangan klaim model sudah sempurna atau seluruh aset telah disetujui.
 
 Sebelum kode runtime diedit, baca AGENTS.md dan panduan Director. Untuk engine: `npm ci`, `npm test`, `npm run test:motion`. Uji render ZIP di browser, bump cache-buster jika module diubah, lalu commit/push ke main sesuai instruksi pengguna. Pastikan GitHub Pages dan CI aktual; publikasi aset saja tidak mengubah engine.
+
+## Katalog QA aset (tanpa Blender)
+
+Setelah restorasi, periksa paket asli dan metadata GLB tanpa membuat ulang model:
+
+```sh
+python3 assets/handoff/catalog_assets.py --assets ./hafiz-local-assets --check assets/handoff/catalog.json
+python3 -m unittest discover -s assets/handoff -p 'test_catalog_assets.py'
+```
+
+Katalog [catalog.json](catalog.json) dihasilkan dari paket yang cocok dengan manifest. Notasi `paket.zip!/folder/model.glb` adalah lokasi di dalam arsip, bukan path yang dimasukkan ke project.json. Katalog mencatat hash, nama klip, jumlah node/mesh/skin, sumber Blender, dan paket proyek uji. Model yang sama di ZIP proyek dan paket induk dapat memiliki SHA-256 identik. Validasi meliputi SHA-256/ukuran paket, CRC ZIP, metadata GLB dasar, batas runtime custom, serta referensi model dan nama klip. Ini **bukan** validasi penuh glTF, pembuktian visual, persetujuan pengguna, atau tes export MP4.
+
+Untuk memperbarui katalog setelah perubahan aset yang sah:
+
+```sh
+python3 assets/handoff/restore_assets.py --extract --output ./hafiz-local-assets
+python3 assets/handoff/catalog_assets.py --assets ./hafiz-local-assets --output assets/handoff/catalog.json
+python3 assets/handoff/catalog_assets.py --assets ./hafiz-local-assets --check assets/handoff/catalog.json
+```
+
+Jangan commit folder hasil restorasi `hafiz-local-assets/`. Lihat [roadmap pengembangan dua AI](../../docs/development-roadmap.md) untuk pembagian kerja dan kriteria penerimaan.

@@ -17,3 +17,6 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run test:motion
+      - run: python3 -m unittest discover -s assets/handoff -p 'test_catalog_assets.py'
+      - run: python3 assets/handoff/restore_assets.py --output "$RUNNER_TEMP/hafiz-local-assets"
+      - run: python3 assets/handoff/catalog_assets.py --assets "$RUNNER_TEMP/hafiz-local-assets" --check assets/handoff/catalog.json

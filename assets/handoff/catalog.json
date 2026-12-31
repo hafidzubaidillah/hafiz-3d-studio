@@ -1,0 +1,383 @@
+{
+  "format": "hafiz-asset-catalog-v1",
+  "manifestSha256": "f261eed0612330cfa4db5d0be2940b4939729b494565c788da0062148704a087",
+  "packages": [
+    {
+      "path": "HAFIZ-Oval-Test.zip",
+      "bytes": 2315878,
+      "sha256": "316505e926fe5dec41513cb06bc0156e586c2c2e84e1934bf9b6b29e0d886219"
+    },
+    {
+      "path": "Laguna-01-Master.zip",
+      "bytes": 12032851,
+      "sha256": "f0d54be8021c4984be480e322961bee1cf4f496dc26a9ad0032810206f4c2cef"
+    },
+    {
+      "path": "HAFIZ-Hair-Female.zip",
+      "bytes": 16211285,
+      "sha256": "0c75f0fb33fb5d1b618bb066c0d73d63f55e88786b19c4011a3213910b16df87"
+    },
+    {
+      "path": "HAFIZ-Hair-Male.zip",
+      "bytes": 12753789,
+      "sha256": "a9aa7d98e4ff3399d614a5e4b76783488a55cb45efe093b53577d7be4fd091ca"
+    },
+    {
+      "path": "HAFIZ-Satria-Assets.zip",
+      "bytes": 17560030,
+      "sha256": "b099cb0daaa797436c6e91020dc175d789358b57416fa5bc5202ee90412ff7b2"
+    },
+    {
+      "path": "Dress-R3-Melambai.glb",
+      "bytes": 3174128,
+      "sha256": "b826d0c3ef7922ba3df50d20fce5ceae9bd344d4db8de1d02ea3a2fcabd1c472"
+    },
+    {
+      "path": "Blender-R5-Project.zip",
+      "bytes": 14565806,
+      "sha256": "e13c505ebc5511f6fedd4117c11347741d9eb9494d1808fac84812f90c218615"
+    }
+  ],
+  "archives": [
+    {
+      "path": "HAFIZ-Oval-Test.zip",
+      "bytes": 2315878,
+      "expandedBytes": 4107438,
+      "files": 3
+    },
+    {
+      "path": "Laguna-01-Master.zip",
+      "bytes": 12032851,
+      "expandedBytes": 13134549,
+      "files": 10
+    },
+    {
+      "path": "Laguna-01-Master.zip!/HAFIZ-Bicycle-01.zip",
+      "bytes": 1787172,
+      "expandedBytes": 2748631,
+      "files": 2
+    },
+    {
+      "path": "HAFIZ-Hair-Female.zip",
+      "bytes": 16211285,
+      "expandedBytes": 20977117,
+      "files": 12
+    },
+    {
+      "path": "HAFIZ-Hair-Male.zip",
+      "bytes": 12753789,
+      "expandedBytes": 15879799,
+      "files": 10
+    },
+    {
+      "path": "HAFIZ-Satria-Assets.zip",
+      "bytes": 17560030,
+      "expandedBytes": 26339716,
+      "files": 19
+    },
+    {
+      "path": "HAFIZ-Satria-Assets.zip!/HAFIZ-Satria-Test.zip",
+      "bytes": 2516702,
+      "expandedBytes": 6785448,
+      "files": 2
+    },
+    {
+      "path": "Blender-R5-Project.zip",
+      "bytes": 14565806,
+      "expandedBytes": 60956262,
+      "files": 7
+    }
+  ],
+  "models": [
+    {
+      "path": "HAFIZ-Oval-Test.zip!/models/female_parts.glb",
+      "bytes": 2722888,
+      "sha256": "63183ff247ed70e4104f98186d58fc0100f57b6c1a36922a29c7287f8416a35e",
+      "nodes": 39,
+      "meshes": 18,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 441380,
+      "clips": [
+        "Wave"
+      ],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Oval-Test.zip!/models/male_parts.glb",
+      "bytes": 1384196,
+      "sha256": "e7ce870fec3cd0a3ea3af08194536ca1df8b425b442cfa0fdd16ad343c1734e6",
+      "nodes": 39,
+      "meshes": 18,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 218276,
+      "clips": [
+        "Wave"
+      ],
+      "requiredExtensions": []
+    },
+    {
+      "path": "Laguna-01-Master.zip!/HAFIZ-Bicycle-01.zip!/models/bicycle_01.glb",
+      "bytes": 2748152,
+      "sha256": "4d8bab367b84af8660c70cecbc42068fa92d8756b3ed232b2b732cb88f510f27",
+      "nodes": 48,
+      "meshes": 39,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 556088,
+      "clips": [],
+      "requiredExtensions": []
+    },
+    {
+      "path": "Laguna-01-Master.zip!/bicycle_01.glb",
+      "bytes": 2748152,
+      "sha256": "4d8bab367b84af8660c70cecbc42068fa92d8756b3ed232b2b732cb88f510f27",
+      "nodes": 48,
+      "meshes": 39,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 556088,
+      "clips": [],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Hair-Female.zip!/Bob-Studio/Bob-Studio.glb",
+      "bytes": 3310716,
+      "sha256": "9ad941569ad8ed99a7504aee4a0f9a4d1affd4dd546c9f7991b96464e3d68976",
+      "nodes": 39,
+      "meshes": 39,
+      "skins": 0,
+      "images": 3,
+      "accessorElements": 531162,
+      "clips": [],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Hair-Female.zip!/High-Pony/High-Pony.glb",
+      "bytes": 4106620,
+      "sha256": "766c1739533d038c90d242df947bf6801ed06dde78879d7c71cb3f7cb8dacdf0",
+      "nodes": 54,
+      "meshes": 54,
+      "skins": 0,
+      "images": 3,
+      "accessorElements": 562069,
+      "clips": [],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Hair-Female.zip!/Long-Waves/Long-Waves.glb",
+      "bytes": 4849740,
+      "sha256": "a8094afeff2dc968a86dc40755c510a016e9f569018ecbc282fc5e81ce9c1731",
+      "nodes": 61,
+      "meshes": 61,
+      "skins": 0,
+      "images": 3,
+      "accessorElements": 572182,
+      "clips": [],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Hair-Female.zip!/Twin-Buns/Twin-Buns.glb",
+      "bytes": 3835156,
+      "sha256": "7cfd36b2502f1b73c2604a71e5161a6b76a249beb0a9d99bb421de17d0c70ce8",
+      "nodes": 63,
+      "meshes": 63,
+      "skins": 0,
+      "images": 3,
+      "accessorElements": 478582,
+      "clips": [],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Hair-Male.zip!/Curtain-Wave/Curtain-Wave.glb",
+      "bytes": 4029224,
+      "sha256": "5edba96b8c005b1ec3951c0080db4e884406d65ec33a8783d4f1f1e30e841fe5",
+      "nodes": 78,
+      "meshes": 78,
+      "skins": 0,
+      "images": 3,
+      "accessorElements": 484591,
+      "clips": [],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Hair-Male.zip!/Side-Sweep/Side-Sweep.glb",
+      "bytes": 3027452,
+      "sha256": "b97209da5813d250bf1924b1127fe802d81bb1c017f0a8a25aa319447099dae7",
+      "nodes": 52,
+      "meshes": 52,
+      "skins": 0,
+      "images": 3,
+      "accessorElements": 397345,
+      "clips": [],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Hair-Male.zip!/Wild-Crop/Wild-Crop.glb",
+      "bytes": 4731208,
+      "sha256": "1fc2d2aedb3a91105ddd4f1e283b53ee03e7a9afec483594e73eaa7fd932c52c",
+      "nodes": 96,
+      "meshes": 96,
+      "skins": 0,
+      "images": 3,
+      "accessorElements": 549229,
+      "clips": [],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Satria-Assets.zip!/HAFIZ-Satria-Test.zip!/models/Satria-FU150.glb",
+      "bytes": 6785164,
+      "sha256": "c45677d7fa0b53737570c94269b3b9645d9c4ce9dc09d0cf0a8e8d3c3d37b475",
+      "nodes": 159,
+      "meshes": 129,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 1140314,
+      "clips": [
+        "Showcase",
+        "Roll_5m",
+        "Steer"
+      ],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Satria-Assets.zip!/LOD/Satria-FU150-LOD1.glb",
+      "bytes": 4572748,
+      "sha256": "61441784ea76a5725b108a1db650237c75b716c108ae587b2b548a7bfea62a43",
+      "nodes": 159,
+      "meshes": 129,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 706009,
+      "clips": [
+        "Showcase",
+        "Roll_5m",
+        "Steer"
+      ],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Satria-Assets.zip!/LOD/Satria-FU150-LOD2.glb",
+      "bytes": 2678336,
+      "sha256": "502f133f98abc7af9ec97302f2ea7c5835712fd0cad954773d42307064dc1548",
+      "nodes": 159,
+      "meshes": 129,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 380656,
+      "clips": [
+        "Showcase",
+        "Roll_5m",
+        "Steer"
+      ],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Satria-Assets.zip!/LOD/Satria-FU150-LOD3.glb",
+      "bytes": 1563256,
+      "sha256": "33274a9b3023721a1b3d87e1ceb2c42050606991265f4251d76cfc77712de658",
+      "nodes": 159,
+      "meshes": 129,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 199708,
+      "clips": [
+        "Showcase",
+        "Roll_5m",
+        "Steer"
+      ],
+      "requiredExtensions": []
+    },
+    {
+      "path": "HAFIZ-Satria-Assets.zip!/Satria-FU150.glb",
+      "bytes": 6785164,
+      "sha256": "c45677d7fa0b53737570c94269b3b9645d9c4ce9dc09d0cf0a8e8d3c3d37b475",
+      "nodes": 159,
+      "meshes": 129,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 1140314,
+      "clips": [
+        "Showcase",
+        "Roll_5m",
+        "Steer"
+      ],
+      "requiredExtensions": []
+    },
+    {
+      "path": "Dress-R3-Melambai.glb",
+      "bytes": 3174128,
+      "sha256": "b826d0c3ef7922ba3df50d20fce5ceae9bd344d4db8de1d02ea3a2fcabd1c472",
+      "nodes": 45,
+      "meshes": 24,
+      "skins": 0,
+      "images": 0,
+      "accessorElements": 638621,
+      "clips": [
+        "Wave"
+      ],
+      "requiredExtensions": []
+    }
+  ],
+  "projects": [
+    {
+      "path": "HAFIZ-Oval-Test.zip",
+      "title": "HAFIZ V3 | Modular R2",
+      "duration": 8,
+      "format": "hafiz-custom-v1",
+      "models": [
+        {
+          "id": "boy",
+          "file": "models/male_parts.glb",
+          "clip": "Wave"
+        },
+        {
+          "id": "girl",
+          "file": "models/female_parts.glb",
+          "clip": "Wave"
+        }
+      ]
+    },
+    {
+      "path": "Laguna-01-Master.zip!/HAFIZ-Bicycle-01.zip",
+      "title": "Laguna 01",
+      "duration": 8,
+      "format": "hafiz-custom-v1",
+      "models": [
+        {
+          "id": "bicycle_01",
+          "file": "models/bicycle_01.glb",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "path": "HAFIZ-Satria-Assets.zip!/HAFIZ-Satria-Test.zip",
+      "title": "HAFIZ | Satria FU 150",
+      "duration": 10,
+      "format": "hafiz-custom-v1",
+      "models": [
+        {
+          "id": "satria",
+          "file": "models/Satria-FU150.glb",
+          "clip": "Showcase"
+        }
+      ]
+    }
+  ],
+  "blenderSources": [
+    "Laguna-01-Master.zip!/Laguna.blend",
+    "HAFIZ-Hair-Female.zip!/Bob-Studio/Bob-Studio.blend",
+    "HAFIZ-Hair-Female.zip!/High-Pony/High-Pony.blend",
+    "HAFIZ-Hair-Female.zip!/Long-Waves/Long-Waves.blend",
+    "HAFIZ-Hair-Female.zip!/Twin-Buns/Twin-Buns.blend",
+    "HAFIZ-Hair-Male.zip!/Curtain-Wave/Curtain-Wave.blend",
+    "HAFIZ-Hair-Male.zip!/Side-Sweep/Side-Sweep.blend",
+    "HAFIZ-Hair-Male.zip!/Wild-Crop/Wild-Crop.blend",
+    "HAFIZ-Satria-Assets.zip!/Satria-FU150.blend",
+    "Blender-R5-Project.zip!/Kendaraan.blend",
+    "Blender-R5-Project.zip!/Kota.blend"
+  ],
+  "scope": "Manifest SHA-256, ZIP CRC, GLB metadata and project model/clip references only; no visual approval."
+}
