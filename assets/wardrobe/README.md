@@ -1,4 +1,8 @@
-# HAFIZ Studio · Sky dan Rose · R7–R13
+# HAFIZ Studio · Sky dan Rose · R7–R14
+
+## R14 · kerangka bersama Sky dan Rose
+
+[Buka Studio Gerak](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r14.html) · [Panduan dan pengujian](r14/README.md)
 
 ## R13 · lemari pakaian
 

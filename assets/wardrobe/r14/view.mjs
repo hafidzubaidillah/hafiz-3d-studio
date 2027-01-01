@@ -1,0 +1,152 @@
+import * as T from 'three'
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
+import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'
+import {outfitSource,looks} from './source.mjs?v=14.0'
+import {rig} from './rig.mjs?v=14.0'
+import {clips,joints} from './motion.mjs?v=14.0'
+const $=id=>document.getElementById(id)
+const pick=[$('sky'),$('rose')],angle=$('angle'),status=$('status')
+async function read(path){
+ const response=await fetch(path)
+ if(!response.ok)throw Error('Gagal memuat '+path)
+ return new Uint8Array(await response.arrayBuffer())
+}
+async function init(){
+ const manifest=await (await fetch('manifest.json')).json()
+ const entry=manifest.archives.find(e=>e.path==='hood/HAFIZ-Hoodie-R9.zip')
+ const data=await new Blob(await Promise.all(entry.parts.map(p=>read(p.path)))).arrayBuffer()
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('')
+ if(digest!==entry.sha256)throw Error('Arsip dasar belum lengkap')
+ const archive=await JSZip.loadAsync(data)
+ const labels=['Sky','Rose'],tile=await read('r13/tile.png?v=13.1'),bases=[]
+ for(const label of labels){
+  status.textContent='Menyiapkan '+label
+  const input=await archive.file('models/'+label+'.glb').async('uint8array')
+  bases.push(outfitSource(input,label,await read('r11/'+label+'.png?v=11.1'),tile))
+ }
+ const canvas=$('surface'),stage=$('stage'),overlay=$('bones'),ctx=overlay.getContext('2d')
+ const context=canvas.getContext('webgl2',{alpha:true,antialias:true})
+ const renderer=context?new T.WebGLRenderer({canvas,context,alpha:true}):null
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,12)
+ const light=new T.DirectionalLight(0xfff1df,1.95),rim=new T.DirectionalLight(0xeaf6ff,1.65)
+ light.position.set(-2,4,4);rim.position.set(2,3,-4)
+ scene.add(light,rim,new T.HemisphereLight(0xfffaff,0xd7d3cb,1.65))
+ camera.position.set(0,.82,4);camera.updateMatrixWorld()
+ const mode=$('clip'),seek=$('seek'),show=$('show'),actors=[]
+ if(!renderer){show.checked=true;show.disabled=true}
+ for(const select of pick)for(const [key,name] of looks)select.add(new Option(name,key))
+ for(const [id,title] of Object.entries({Netral:'Pose netral',Napas:'Bernapas',Sapa:'Melambaikan tangan',Raih:'Meraih ke depan',Langkah:'Jalan di tempat',Tekuk:'Menekuk lutut'}))mode.add(new Option(title,id))
+ mode.value='Sapa'
+ let seconds=0,playing=true,prev=0,dirty=true
+ function dispose(actor){
+  scene.remove(actor.root)
+  actor.mixer.stopAllAction();actor.mixer.uncacheRoot(actor.root)
+  const used=new Set()
+  actor.root.traverse(o=>{
+   if(!o.isMesh)return
+   used.add(o.geometry)
+   if(o.skeleton)used.add(o.skeleton)
+   for(const m of [o.material].flat()){
+    used.add(m)
+    for(const value of Object.values(m))if(value?.isTexture)used.add(value)
+   }
+  })
+  for(const x of used){x.dispose();if(x.isTexture)x.image?.close?.()}
+ }
+ function activate(a){
+  a.mixer.stopAllAction()
+  a.mixer.clipAction(a.clips.find(c=>c.name===mode.value)).reset().play()
+ }
+ let busy=false
+ function lock(on){
+  busy=on
+  for(const e of [...pick,$('download'),mode])e.disabled=on
+ }
+ async function load(i){
+  const bytes=rig(bases[i],pick[i].value,labels[i])
+  const result=await new GLTFLoader().parseAsync(bytes.buffer,'')
+  const root=result.scene
+  root.position.x=i?.51:-.51
+  const bones=joints.map(n=>root.getObjectByName(n))
+  const actor={root,bones,bytes,clips:result.animations,mixer:new T.AnimationMixer(root)}
+  if(actors[i])dispose(actors[i])
+  actors[i]=actor;scene.add(root);activate(actor);dirty=true
+ }
+ await load(0);await load(1);lock(false)
+ pick.forEach((p,i)=>p.onchange=async()=>{
+  lock(true)
+  try{await load(i)}
+  catch(e){$('note').textContent='Set gagal dimuat. '+e.message;p.value=p.dataset.previous||'Sekolah'}
+  finally{p.dataset.previous=p.value;lock(false)}
+ })
+ function play(on){playing=on;$('play').textContent=on?'Jeda':'Putar';dirty=true}
+ mode.onchange=()=>{seconds=0;actors.forEach(activate);play(mode.value!=='Netral')}
+ $('play').onclick=()=>play(!playing)
+ seek.oninput=()=>{play(false);seconds=+seek.value*clips[mode.value]}
+ $('reset').onclick=()=>angle.value=0
+ $('back').onclick=()=>angle.value=180
+ $('download').onclick=async()=>{
+  lock(true)
+  try{
+   const zip=new JSZip(),clip=mode.value
+   const models=actors.map((a,i)=>{
+    const file='models/'+labels[i]+'.glb'
+    zip.file(file,a.bytes)
+    return {id:i?'girl':'boy',file,position:[i?.51:-.51,0,0],clip}
+   })
+   zip.file('project.json',JSON.stringify({format:'hafiz-custom-v1',duration:clips[clip],title:'HAFIZ | Rig R14',aspect:'landscape',background:'#dfe9f1',camera:{eye:[0,1.02,3.6],target:[0,.83,0],fov:31},models},null,2))
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}}))
+   a.download='HAFIZ-R14-'+clip+'.zip';document.body.append(a);a.click();a.remove()
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+  }catch(e){$('note').textContent='Gagal mengemas ZIP. '+e.message}finally{lock(false)}
+ }
+ let drag,last=''
+ overlay.onpointerdown=e=>{drag=[e.clientX,+angle.value];overlay.setPointerCapture(e.pointerId)}
+ overlay.onpointermove=e=>{if(overlay.hasPointerCapture(e.pointerId))angle.value=((drag[1]+(e.clientX-drag[0])*360/overlay.clientWidth+540)%360)-180}
+ function drawRig({bones},index,w,h){
+  const points=new Map()
+  for(const b of bones){
+   const p=b.getWorldPosition(new T.Vector3()).project(camera)
+   points.set(b,[(1+p.x)*w/2,(1-p.y)*h/2])
+  }
+  ctx.lineCap='round'
+  for(const [b,pos] of points){
+   if(!points.has(b.parent)||b.parent.name==='Root')continue
+   ctx.beginPath();ctx.moveTo(...points.get(b.parent));ctx.lineTo(...pos)
+   ctx.lineWidth=5;ctx.strokeStyle='#ffffffed';ctx.stroke()
+   ctx.lineWidth=2.8;ctx.strokeStyle=index?'#a22e59':'#096889';ctx.stroke()
+  }
+  for(const [b,pos] of points){
+   if(b.name==='Root')continue
+   ctx.beginPath();ctx.arc(...pos,3.6,0,Math.PI*2);ctx.fillStyle='#ffd567';ctx.fill()
+   ctx.strokeStyle='#46391d';ctx.lineWidth=1;ctx.stroke()
+  }
+ }
+ function frame(now){
+  const w=stage.clientWidth,h=stage.clientHeight,d=clips[mode.value],tag=[w,h,angle.value,show.checked].join('/')
+  if(playing)seconds=(seconds+Math.min(.08,(now-prev)/1000)*Number($('speed').value))%d
+  prev=now
+  if(w&&h&&(dirty||playing||last!==tag)){
+   if(overlay.width!==w||overlay.height!==h){
+    overlay.width=w;overlay.height=h
+    renderer?.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer?.setSize(w,h,false)
+    const span=Math.max(1.95,2.14*h/w)
+    camera.left=-span*w/h/2;camera.right=-camera.left;camera.top=span/2;camera.bottom=-camera.top;camera.updateProjectionMatrix()
+   }
+   for(const actor of actors){
+    actor.root.rotation.y=+angle.value*Math.PI/180
+    actor.mixer.setTime(Math.min(seconds,d-1e-6))
+   }
+   scene.updateMatrixWorld(true);renderer?.render(scene,camera)
+   ctx.clearRect(0,0,w,h)
+   if(show.checked)actors.forEach((a,i)=>drawRig(a,i,w,h))
+   status.textContent=renderer?'R14 · 20 sendi':'Kerangka 2D · WebGL 2 tidak tersedia'
+   seek.value=seconds/d;$('clock').textContent=seconds.toFixed(2)+' / '+d+' dtk'
+   last=tag;dirty=false
+  }
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+init().catch(e=>{status.textContent='Gagal memuat. '+e.message;console.error(e)})
