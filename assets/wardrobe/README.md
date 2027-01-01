@@ -1,4 +1,17 @@
-# HAFIZ Studio · Sky dan Rose · R7–R11
+# HAFIZ Studio · Sky dan Rose · R7–R12
+
+## R12 · rambut Sky dan Rose
+
+[Pratinjau R12](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/?revision=12) · [Bandingkan dengan R11](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/?revision=11)
+
+R12 membentuk ulang poni samping dan tengkuk Sky serta lengkungan bob Rose. Warna rambut tetap hitam dengan kilau yang lebih lembut. Tekstur wajah R11 dan animasi hoodie R10 tetap sama. Prototipe ini terpisah dari roster utama. Rambut mengikuti kepala tanpa simulasi. Video cadangan masih R9.
+
+Unduh ZIP R11 dari tautan pembanding dan ekstrak. Setelah npm ci, jalankan dari root repo dengan jalur ke direktori yang berisi models/.
+
+```sh
+node assets/wardrobe/r12/test-hair.mjs /path/to/R11
+```
+
 ## R11 · wajah dan rambut Sky & Rose
 
 [Pratinjau R11](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/?revision=11) · [Bandingkan dengan R10](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/?revision=10)

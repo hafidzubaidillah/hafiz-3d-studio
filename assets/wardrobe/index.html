@@ -2,10 +2,10 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f3ee;color:#1e373a;font:15px system-ui,sans-serif}main{max-width:1270px;margin:3vh auto;padding:0 2vw}header,.bar,.actor{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin:0 0 20px;font-weight:800;letter-spacing:.1em}header span{font-size:12px;letter-spacing:.06em;color:#567173}section{display:grid;grid-template-columns:minmax(0,1fr) 320px;box-shadow:0 16px 48px #12333310;border-radius:24px;overflow:hidden;background:white}article{display:flex;flex-direction:column;background:#dee9ed}#stage{position:relative;flex:1;min-height:490px;display:grid;place-items:center}canvas,#still{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}#status{position:absolute;top:12px;left:12px;font-size:12px;padding:6px 10px;background:#ffffffdf;border-radius:30px}aside{padding:26px 23px}h1{font-size:25px;margin:0;letter-spacing:-.03em}h2{font-size:17px;margin:0;display:flex;align-items:center;gap:8px}h2:before{content:"";display:inline-block;width:12px;height:12px;background:#5da9dc;border-radius:50%}#rose h2:before{background:#df87a3}.actor{margin-bottom:13px}.actor span{font-size:12px;color:#506567}p{font-size:13px;line-height:1.55;color:#526568;margin:6px 0 18px}.card{padding:18px 0;border-top:1px solid #dfe7e8}.card button{width:100%;margin:4px 0;text-align:left;padding:11px 14px}button,select{border:1px solid #c6d8da;border-radius:11px;padding:9px 12px;background:white;font:inherit;cursor:pointer;color:inherit}button:not(:disabled):hover{border-color:#0a7161;color:#0a7161}button:disabled{opacity:.46;cursor:default}button.active{background:#e1f2ea;border-color:#308b72}button#demo{background:#126857;color:white;width:100%;padding:13px}button#demo:hover{background:#0a5246;color:white}footer{padding:16px;background:#f9fbfb}input{width:100%;min-width:0;accent-color:#196556}#pause{min-width:82px}small{font-size:12px}#help{margin:12px 0 0}select{font-size:13px}button#reset{font-size:13px;white-space:nowrap}@media(max-width:780px){section{grid-template-columns:1fr}#stage{min-height:0;flex:auto;height:42vh}header{font-size:13px;margin-bottom:10px}aside{padding:18px}footer{padding:10px}h1{font-size:21px}.card{padding:10px 0}.card button{width:49%;text-align:center;padding:10px 2px;font-size:13px}.actor{margin-bottom:4px}main{margin:12px auto}#help{font-size:12px}}
 </style>
-<main><header>HAFIZ STUDIO <span><b id=version>WAJAH · R11</b></span></header>
+<main><header>HAFIZ STUDIO <span><b id=version>RAMBUT · R12</b></span></header>
 <section><article><div id=stage><video id=still hidden muted controls playsinline loop></video><div id=status>Memuat hoodie · 21 MB</div></div>
 <footer class=bar><button id=pause>Jeda</button><input id=angle type=range min=-180 max=180 value=0 aria-label="Sudut putar"><button id=reset>Depan</button><select id=speed aria-label="Kecepatan"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="1.5">1,5×</option></select></footer></article>
-<aside><h1>Sky &amp; Rose</h1><a id=compare href="?revision=10">Bandingkan dengan R10</a><p>Geser untuk menurunkan wajah kedua karakter. Perubahan hanya untuk pratinjau.</p>
+<aside><h1>Sky &amp; Rose</h1><a id=compare href="?revision=11">Bandingkan dengan R11</a><p>Geser untuk menurunkan wajah kedua karakter. Perubahan hanya untuk pratinjau.</p>
 <label for=drop class=bar>Posisi wajah <output id=mm>23 mm</output></label><input type=range id=drop min=0 max=40 value=23 disabled>
 <div class=bar style="margin:10px 0 16px"><button id=old disabled>R6</button><button id=fresh disabled>R7</button><button id=zoom disabled>Lihat wajah</button></div>
 <div id=sky class=card><div class=actor><h2>Sky</h2><span id=state0>Siap</span></div><button id=t0 disabled>Lepas hoodie</button> </div>
@@ -66,7 +66,13 @@ $('demo').onclick=()=>{closeView=false;for(const a of actors){a.t=0;a.end=12;a.a
 $('pause').onclick=()=>{paused=!paused;controls()}
 $('reset').onclick=()=>$('angle').value=0
 controls()
-const revision=new URLSearchParams(location.search).get('revision')==='10'?'R10':'R11'
+const requested=new URLSearchParams(location.search).get('revision')
+const revision=['10','11'].includes(requested)?'R'+requested:'R12'
+if(revision==='R11'){
+ $('version').textContent='WAJAH · R11'
+ $('compare').textContent='Lihat rambut R12'
+ $('compare').href='?revision=12'
+}
 if(revision==='R10'){
  $('version').textContent='HOODIE · R10'
  $('compare').textContent='Lihat wajah R11'
@@ -86,7 +92,8 @@ async function start(){
  if(digest!==entry.sha256)throw Error('Arsip hoodie tidak lengkap')
  const archive=await JSZip.loadAsync(bytes)
  const {bakeHoodie}=await import('./hoodie-r10.mjs?v=10.1')
- const portraitKit=revision==='R11'?await import('./r11/portrait.mjs?v=11.1'):null
+ const portraitKit=revision!=='R10'?await import('./r11/portrait.mjs?v=11.1'):null
+ const hairKit=revision==='R12'?await import('./r12/hair.mjs?v=12.1'):null
  const files=await Promise.all(['Sky','Rose'].map(async name=>{
   const path='models/'+name+'.glb'
   let file=bakeHoodie(await archive.file(path).async('uint8array'))
@@ -94,6 +101,7 @@ async function start(){
    const response=await fetch('r11/'+name+'.png?v=11.1')
    if(!response.ok)throw Error('Tekstur wajah '+name)
    file=portraitKit.portrait(file,name,new Uint8Array(await response.arrayBuffer()))
+   if(hairKit)file=hairKit.hair(file,name)
   }
   archive.file(path,file)
   return file
@@ -171,7 +179,7 @@ async function start(){
   }
   requestAnimationFrame(frame)
  }
- closeView=revision==='R11';available=true;controls();frame(performance.now());$('status').textContent='3D · '+revision
+ closeView=revision!=='R10';available=true;controls();frame(performance.now());$('status').textContent='3D · '+revision
 }
 start().catch(error=>{
  available=false;controls();document.querySelector('canvas')?.remove()
