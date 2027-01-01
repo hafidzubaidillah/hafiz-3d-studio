@@ -1,5 +1,6 @@
 # HAFIZ Studio — serah terima produksi aset (31 Desember 2026)
 
+Untuk karakter Sky dan Rose versi R7–R9, lanjutkan ke [panduan pakaian dan pemulihan](../wardrobe/README.md).
 Repo utama: `hafidzubaidillah/hafiz-3d-studio`, cabang `main`.
 Baseline engine R5 adalah commit `221ebf0d17111f73b1aa8f8d28618ab70af9cf0b`.
 Paket ini menambah inventaris model dan panduan untuk AI berikutnya; engine lama dipertahankan.

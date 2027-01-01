@@ -1,0 +1,250 @@
+{
+  "archives": [
+    {
+      "path": "face/HAFIZ-Wajah-R7.zip",
+      "size": 34745057,
+      "sha256": "018ba371af5f44d9f887d7ae8d20ca975dbd8fab1ef63cc9205d175b60b8bdaf",
+      "parts": [
+        {
+          "path": "parts/HAFIZ-Wajah-R7.zip.part00",
+          "size": 4320000,
+          "sha256": "81ef8f18c8858c066defac4fdcfce854bedca06834b94a4123ba3432516586c0"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-R7.zip.part01",
+          "size": 4320000,
+          "sha256": "bf329ea7c7d6230dc22d4ed97e287d15f0ad08e8e5b5ae7bd239c95f9f40a05b"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-R7.zip.part02",
+          "size": 4320000,
+          "sha256": "0a3116b13bd792d33264f339f4d5af8a77a94870a1bfa46ea4b583b78459ce0a"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-R7.zip.part03",
+          "size": 4320000,
+          "sha256": "f847c4d2a263efa361ef2f78821adc85923b7c0450ba64cfe9aaad2c83912872"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-R7.zip.part04",
+          "size": 4320000,
+          "sha256": "c788ba9ac551d40d11615c939023861ebf913076276c71f0d853b7c40a2de674"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-R7.zip.part05",
+          "size": 4320000,
+          "sha256": "7dd98514f3f3d8240af46052ecd863d5c136f304ca243d6b3032f4c9b7b0eebb"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-R7.zip.part06",
+          "size": 4320000,
+          "sha256": "7bfef1c40ccd3279775d7e26923e8adc7b9f4f77d29a8c3852f17360a6ffd834"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-R7.zip.part07",
+          "size": 4320000,
+          "sha256": "8b1a6915cb22dd5757a18803081e55d220db2beef82041d927e3df5d70ee51da"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-R7.zip.part08",
+          "size": 185057,
+          "sha256": "908d3d0987f200d9970af80a81cc8cd95fd721b7c93ef2043daae52b2279e7bd"
+        }
+      ]
+    },
+    {
+      "path": "hood/HAFIZ-Hoodie-R9.zip",
+      "size": 21746154,
+      "sha256": "00103d457d668b31d66875091d880cc92377a74fb6c28ea735701c9a46724011",
+      "parts": [
+        {
+          "path": "parts/HAFIZ-Hoodie-R9.zip.part00",
+          "size": 4320000,
+          "sha256": "867e26103683bda515cd8a8f91f58380926334c3c0b167894010a36167c49456"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-R9.zip.part01",
+          "size": 4320000,
+          "sha256": "02ea84977f18ae8da128dac788d44ccdcce5d17b0bd6c4c486bf10ca528aea92"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-R9.zip.part02",
+          "size": 4320000,
+          "sha256": "06e933ea26844f67bbf11a141b9b66d2fa3e47daa644c1d1e39bda4fbe88af31"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-R9.zip.part03",
+          "size": 4320000,
+          "sha256": "eaac6b375fd7d9cae63bee2e9ae6d7ee57b5a57b1e027de69d6084333537d11d"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-R9.zip.part04",
+          "size": 4320000,
+          "sha256": "48eb13f91ae8d289d1810de7a0291f8a122358cf5b4034a49c69797fcc441865"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-R9.zip.part05",
+          "size": 146154,
+          "sha256": "4cfa0ae999040744d1d8754e784de7b2586dde5abf6481803d1a8690da5717fd"
+        }
+      ]
+    },
+    {
+      "path": "hood/HAFIZ-Hoodie-Sumber-R9.zip",
+      "size": 37432583,
+      "sha256": "62eff9a7e2dfd7d9922b5b15cf1b13500f22fead7579431b7c823d843d38fffd",
+      "parts": [
+        {
+          "path": "parts/HAFIZ-Hoodie-Sumber-R9.zip.part00",
+          "size": 4320000,
+          "sha256": "8e7e849c69663cf1b56db5059e1ebfacfb050a3fed143750c39b1cbb487309ba"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-Sumber-R9.zip.part01",
+          "size": 4320000,
+          "sha256": "175f98e499b064353c64ee3891fcec3e6100394fbf9b18c6c7c2241bbab2f308"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-Sumber-R9.zip.part02",
+          "size": 4320000,
+          "sha256": "a776b3ec76837018fd4ff2c8daa54dbdbdc1f94f87319a7092fcf88399503e17"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-Sumber-R9.zip.part03",
+          "size": 4320000,
+          "sha256": "2ecb191aef9a021915c2ea71e1884a69f99cf55e85e37cab42ee10456f294f47"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-Sumber-R9.zip.part04",
+          "size": 4320000,
+          "sha256": "c68165cae1556fe84b7b283cf82cde2d7a534b65bf6d6ee7aba8581980d6c269"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-Sumber-R9.zip.part05",
+          "size": 4320000,
+          "sha256": "9970151f090b5cb272b268f149fc8577b6efcfeeef3d230696cea22eaa5990fe"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-Sumber-R9.zip.part06",
+          "size": 4320000,
+          "sha256": "152fc7ff2cf8b41cce7c0d83b37e00fe81d9747649193a4c6f05f478cc4d61e1"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-Sumber-R9.zip.part07",
+          "size": 4320000,
+          "sha256": "8e257d8e1798e9177088fb575a45aa8ec0848cf9ee58a2d830ce163ffc7096e5"
+        },
+        {
+          "path": "parts/HAFIZ-Hoodie-Sumber-R9.zip.part08",
+          "size": 2872583,
+          "sha256": "30464a5a993bd7c78f95eda67dbe3d4a37da325a3c1322a0a0c148f7bc6ffcd2"
+        }
+      ]
+    },
+    {
+      "path": "face/HAFIZ-Wajah-Sumber-R7.zip",
+      "size": 46772533,
+      "sha256": "07159e4dd9fe2f378cce793e881a68113ac0ee31586d0b19f8b21dbd3262e988",
+      "parts": [
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part00",
+          "size": 4320000,
+          "sha256": "260e955c72a1fdc0c7694c8186305449ffb5ef28ca2e26c3fd4a4c23bc308214"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part01",
+          "size": 4320000,
+          "sha256": "712a1478a5f3dc3c5d54e592de766e385883b68aaba6baa16df5ab09c3af6646"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part02",
+          "size": 4320000,
+          "sha256": "2cbbe2aaf7736a615e53764dd584e2e7fbab501ad6902085f47fb9470c8648e9"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part03",
+          "size": 4320000,
+          "sha256": "014f7ddc1f2c7f7d0a5f6fbc5d0f8feb4b82e56b5afdc616b0b6561b1188ee64"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part04",
+          "size": 4320000,
+          "sha256": "90d1bf2bfeab015c074eefc0f67c83d7270fd146b8e68c321bda5f636968f289"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part05",
+          "size": 4320000,
+          "sha256": "44d9a8ac549cc70f7e94053bc917e0d94540eec0a05bf499c4013043344972e1"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part06",
+          "size": 4320000,
+          "sha256": "cfe4c812fa9a747fce5d1ddb7a7191b0283a12fa513e1d355cf6a0b5909fe91c"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part07",
+          "size": 4320000,
+          "sha256": "f406b0f5b7e34ad81d608afa3f459a438cf39f295a5990a67de5e2e1b7873909"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part08",
+          "size": 4320000,
+          "sha256": "202cab37d84a295a24811d169c630b48c32b36e2d5730feff736d7ee6092cdb3"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part09",
+          "size": 4320000,
+          "sha256": "09785a4c566a6754c3882c385f7814099320ad0c2a4a0607340e1d484f8d21c3"
+        },
+        {
+          "path": "parts/HAFIZ-Wajah-Sumber-R7.zip.part10",
+          "size": 3572533,
+          "sha256": "2ca4fcaa4ee40befc33b345b72a5b7f44f0c7aea38425769e5398d5c6f2ac911"
+        }
+      ]
+    }
+  ],
+  "extras": [
+    {
+      "path": "sets/R8-data.zip",
+      "size": 1150457,
+      "sha256": "5cfceb5ddc654a482230257eec3e46a3b0f2e388d197cb8450e1ac6600d36ef8"
+    },
+    {
+      "path": "sets/HAFIZ-Sumber-R8.zip",
+      "size": 72936,
+      "sha256": "64667c6c1ddff94b2337b2dc10458ca4b281764655537a3b1a908b7e6a3e48b8"
+    },
+    {
+      "path": "hood/HAFIZ-Hoodie-R9.mp4",
+      "size": 3015114,
+      "sha256": "53288730eb2faf33aa4ce21e93de26ecb8ba1a49a972c6f694fe7923b41628be"
+    }
+  ],
+  "models": {
+    "Pesisir/Rose.glb": {
+      "sha256": "86cfa9e7ddf4b5c7f4dc7322677ebdacba916a942c623337c70452ead78dba40",
+      "offset": 215944
+    },
+    "Pesisir/Sky.glb": {
+      "sha256": "9c756d91c15f520573b840c19cf6fc0f012fd4adbc4ab40e104e1fa3f8e9df08",
+      "offset": 285948
+    },
+    "Tim/Rose.glb": {
+      "sha256": "57bc5bd226eeac9a0f03bb2471e668b5eabac0ce23690b31f72c858a1952f904",
+      "offset": 215944
+    },
+    "Tim/Sky.glb": {
+      "sha256": "f22486c73521d6bc44ee590bbf2e00d147476e9f9e78972d87de98e144f0992d",
+      "offset": 285948
+    },
+    "Rimba/Rose.glb": {
+      "sha256": "4c711432a167f23bf33c681051f6447958a361d4026e9560d3008088e0379290",
+      "offset": 215944
+    },
+    "Rimba/Sky.glb": {
+      "sha256": "26e682824227b38c2584e5fa6b618b6f2990a51f9d0af9c3e30fcaa56c1bf443",
+      "offset": 285948
+    }
+  }
+}
