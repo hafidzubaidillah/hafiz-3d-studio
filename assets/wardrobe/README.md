@@ -1,10 +1,28 @@
-# HAFIZ Studio · Sky dan Rose · R7–R9
+# HAFIZ Studio · Sky dan Rose · R7–R10
+
+## R10 · prototipe gerak hoodie
+
+[Buka pratinjau](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/). Tekan **Lihat ritsleting** untuk berhenti saat Sky dan Rose menarik ritsleting, lalu geser waktu atau sudut pandang. Tekan **Unduh ZIP R10** untuk membuat proyek 12 detik. Impor ZIP di Render Studio. Video cadangan tetap R9.
+
+Halaman memeriksa SHA-256 paket R9 sebelum membangun salinan GLB baru dengan hoodie-r10.mjs. Arsip R9 dan roster lama tetap utuh. Jangan gunakan fungsi ini untuk GLB lain karena ia mengandalkan urutan titik kain R9. Klip Ganti, LepasHoodie dan PakaiHoodie tetap tersedia pada 24 fps. Pakai memakai penjadwalan terpisah, gestur pergelangan dan arah pandang baru, dengan bentuk kain lama. IK dua ruas mengikuti tarikan ritsleting. Baris titik manset dan lengan mengikuti perubahan posisi pergelangan dan siku.
+
+### Uji setelah npm ci
+
+Ekstrak HAFIZ-Hoodie-R9.zip ke folder r9 yang berisi models/ lalu jalankan dari root repo.
+
+```sh
+node assets/wardrobe/test-hoodie-r10.mjs r9
+```
+
+Pada sampel 24 fps saat ritsleting bergerak, jarak maksimum pusat tarikan ke permukaan tangan kanan Sky turun dari 42,16 menjadi 4,82 mm dan Rose dari 12,26 menjadi 4,80 mm. Ada 48 sampel R9 dan 57 sampel R10 per karakter karena perubahan tempo. Nilai ini adalah jarak absolut. Uji tidak mendeteksi arah penetrasi atau menjamin kain bebas tembus. Uji berikutnya mencakup WebGL, ekspor MP4 di Studio, gerakan memakai lengan independen sepenuhnya dan integrasi ke R8.
+
+## Arsip R7–R9
 
 [Serah terima lengkap karakter dan aset HAFIZ](../history/README.md). Untuk memulihkan semua versi dari root repository, jalankan `python3 assets/history/restore_all.py --workspace`.
 
 Serah terima 1 Januari 2027. Mulai dari **Hoodie R9** untuk gerakan memakai pakaian. Lanjutkan dari **R8** untuk variasi kaos dan bawahan. Paket ini berdiri sendiri dan tidak mengganti karakter bawaan atau engine lama.
 
-[Pratinjau interaktif R9](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/) · [Video 12 detik](hood/HAFIZ-Hoodie-R9.mp4) · [Panduan aset lama](../handoff/README.md)
+[Pratinjau interaktif R10](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/) · [Video 12 detik](hood/HAFIZ-Hoodie-R9.mp4) · [Panduan aset lama](../handoff/README.md)
 
 ![Hoodie Sky dan Rose dari depan dan belakang](hood/preview.jpg)
 
@@ -28,7 +46,7 @@ Perintah kedua memeriksa SHA-256 dan menghasilkan delapan ZIP di `hafiz-local-as
 
 ![Pesisir, Tim dan Rimba](sets/preview.jpg)
 
-## Status dan prioritas AI berikutnya
+## Catatan historis R9
 
 1. Pertahankan wajah 2D, bentuk mata, rambut, warna dan aset yang sudah disetujui. Buka GLB terlebih dahulu. Untuk mengedit gerak, buka HAFIZ-Hoodie-R9.blend di Blender 4.3.2 pada frame 1–289, 24 fps. Frame 145 menahan kain di tangan. Video lokal dirender di Blender pada 12 fps.
 2. Uji halaman pratinjau di browser dengan WebGL 2. Coba kedua tombol lepas/pakai, jeda, sudut belakang, slider waktu, dan periksa console. Uji impor ZIP serta ekspor MP4 di Render Studio. Tes DOM lokal belum mencakup WebGL atau ekspor situs.
@@ -47,3 +65,4 @@ python3 -m unittest discover -s assets/wardrobe -p test_restore.py
 Hasil lokal saat serah terima mencakup 177 tes utama, rangkaian gerak, 4 tes katalog lama, pemulihan arsip dan pencocokan seluruh isi delapan ZIP dengan sumber. Klip R9 diuji di Three.js pada 289 sampel gabungan dan 145 sampel per klip pendek per karakter. Hasil ini tidak menjamin semua sudut bebas perpotongan.
 
 Untuk menjalankan skrip arsip, gunakan folder saudara dari clone bernama hafiz-3d-studio. Ekstrak sumber R7 ke face/, proyek R7 ke face/project/, sumber R8 ke sets/, sumber R9 ke hood/ dan proyek R9 ke hood/project/. Salin face/project/project.json ke wind/project/project.json sebagai templat pack.py yang lama. Untuk menguji tanpa Blender, jalankan node verify.mjs dan node uitest.cjs dari hood/. Gunakan direktori kerja terpisah untuk regenerasi karena skrip ekspor menulis ulang file. Halaman index.html di sini memuat bagian ZIP melalui HTTP dan membutuhkan CDN Three.js dan JSZip. Jika pemuatan 3D gagal, halaman menyediakan video lokal.
+

@@ -2,16 +2,18 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f3ee;color:#1e373a;font:15px system-ui,sans-serif}main{max-width:1270px;margin:3vh auto;padding:0 2vw}header,.bar,.actor{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin:0 0 20px;font-weight:800;letter-spacing:.1em}header span{font-size:12px;letter-spacing:.06em;color:#567173}section{display:grid;grid-template-columns:minmax(0,1fr) 320px;box-shadow:0 16px 48px #12333310;border-radius:24px;overflow:hidden;background:white}article{display:flex;flex-direction:column;background:#dee9ed}#stage{position:relative;flex:1;min-height:490px;display:grid;place-items:center}canvas,#still{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}#status{position:absolute;top:12px;left:12px;font-size:12px;padding:6px 10px;background:#ffffffdf;border-radius:30px}aside{padding:26px 23px}h1{font-size:25px;margin:0;letter-spacing:-.03em}h2{font-size:17px;margin:0;display:flex;align-items:center;gap:8px}h2:before{content:"";display:inline-block;width:12px;height:12px;background:#5da9dc;border-radius:50%}#rose h2:before{background:#df87a3}.actor{margin-bottom:13px}.actor span{font-size:12px;color:#506567}p{font-size:13px;line-height:1.55;color:#526568;margin:6px 0 18px}.card{padding:18px 0;border-top:1px solid #dfe7e8}.card button{width:100%;margin:4px 0;text-align:left;padding:11px 14px}button,select{border:1px solid #c6d8da;border-radius:11px;padding:9px 12px;background:white;font:inherit;cursor:pointer;color:inherit}button:not(:disabled):hover{border-color:#0a7161;color:#0a7161}button:disabled{opacity:.46;cursor:default}button.active{background:#e1f2ea;border-color:#308b72}button#demo{background:#126857;color:white;width:100%;padding:13px}button#demo:hover{background:#0a5246;color:white}footer{padding:16px;background:#f9fbfb}input{width:100%;min-width:0;accent-color:#196556}#pause{min-width:82px}small{font-size:12px}#help{margin:12px 0 0}select{font-size:13px}button#reset{font-size:13px;white-space:nowrap}@media(max-width:780px){section{grid-template-columns:1fr}#stage{min-height:0;flex:auto;height:42vh}header{font-size:13px;margin-bottom:10px}aside{padding:18px}footer{padding:10px}h1{font-size:21px}.card{padding:10px 0}.card button{width:49%;text-align:center;padding:10px 2px;font-size:13px}.actor{margin-bottom:4px}main{margin:12px auto}#help{font-size:12px}}
 </style>
-<main><header>HAFIZ STUDIO <span>HOODIE · R9</span></header>
+<main><header>HAFIZ STUDIO <span>HOODIE · R10</span></header>
 <section><article><div id=stage><video id=still hidden muted controls playsinline loop></video><div id=status>Memuat hoodie · 21 MB</div></div>
 <footer class=bar><button id=pause>Jeda</button><input id=angle type=range min=-180 max=180 value=0 aria-label="Sudut putar"><button id=reset>Depan</button><select id=speed aria-label="Kecepatan"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="1.5">1,5×</option></select></footer></article>
-<aside><h1>Hoodie</h1><p>Geser untuk menurunkan wajah kedua karakter. Perubahan hanya untuk pratinjau.</p>
+<aside><h1>Hoodie R10</h1><p>Geser untuk menurunkan wajah kedua karakter. Perubahan hanya untuk pratinjau.</p>
 <label for=drop class=bar>Posisi wajah <output id=mm>23 mm</output></label><input type=range id=drop min=0 max=40 value=23 disabled>
 <div class=bar style="margin:10px 0 16px"><button id=old disabled>R6</button><button id=fresh disabled>R7</button><button id=zoom disabled>Lihat wajah</button></div>
 <div id=sky class=card><div class=actor><h2>Sky</h2><span id=state0>Siap</span></div><button id=t0 disabled>Lepas hoodie</button> </div>
 <div id=rose class=card><div class=actor><h2>Rose</h2><span id=state1>Siap</span></div><button id=t1 disabled>Lepas hoodie</button> </div>
 <div class=bar><label for=seek>Gerak bersama</label><small id=stamp>0,0 / 12 dtk</small></div><input style="margin:12px 0" type=range min=0 max=12 step=0.041666666666666664 value=0 id=seek disabled>
-<button id=demo disabled>Putar semua · 12 detik</button><p id=help>Pilih Lepas hoodie lalu Pakai hoodie setelah kain ada di tangan. Geser Gerak bersama untuk meninjau kedua karakter. Gunakan Lanjut untuk meneruskan gerakan.</p><p><a href="hood/HAFIZ-Hoodie-R9.mp4">Tonton video</a> · <a href="https://github.com/hafidzubaidillah/hafiz-3d-studio/tree/main/assets/wardrobe">Sumber &amp; panduan</a></p></aside></section></main>
+<button id=demo disabled>Putar semua · 12 detik</button>
+<div class=bar style="margin-top:10px"><button id=grip disabled>Lihat ritsleting</button><button id=download disabled>Unduh ZIP R10</button></div>
+<p id=help>Pilih Lepas hoodie lalu Pakai hoodie setelah kain ada di tangan. Geser Gerak bersama untuk meninjau kedua karakter. Gunakan Lanjut untuk meneruskan gerakan.</p><p><a href="hood/HAFIZ-Hoodie-R9.mp4">Video R9</a> · <a href="https://github.com/hafidzubaidillah/hafiz-3d-studio/tree/main/assets/wardrobe">Sumber &amp; panduan</a></p></aside></section></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script>
 const $=id=>document.getElementById(id),decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)),moduleURL=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}))
@@ -77,7 +79,29 @@ async function start(){
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
  if(digest!==entry.sha256)throw Error('Arsip hoodie tidak lengkap')
  const archive=await JSZip.loadAsync(bytes)
- const files=await Promise.all(['Sky','Rose'].map(name=>archive.file('models/'+name+'.glb').async('uint8array')))
+ const {bakeHoodie}=await import('./hoodie-r10.mjs?v=10.1')
+ const files=await Promise.all(['Sky','Rose'].map(async name=>{
+  const path='models/'+name+'.glb'
+  const file=bakeHoodie(await archive.file(path).async('uint8array'))
+  archive.file(path,file)
+  return file
+ }))
+ const project=JSON.parse(await archive.file('project.json').async('string'))
+ project.title='HAFIZ | Hoodie R10'
+ archive.file('project.json',JSON.stringify(project))
+ const download=$('download')
+ download.disabled=false
+ download.onclick=async()=>{
+  download.disabled=true;download.textContent='Mengemas…'
+  try{
+   const blob=await archive.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}})
+   const link=document.createElement('a')
+   link.href=URL.createObjectURL(blob);link.download='HAFIZ-Hoodie-R10.zip'
+   document.body.append(link);link.click();link.remove()
+   setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+  }catch(error){$('help').textContent='Gagal mengemas ZIP. Coba muat ulang halaman.';console.error(error)}
+  finally{download.disabled=false;download.textContent='Unduh ZIP R10'}
+ }
  const T=await import('three'),{GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),r=new T.WebGLRenderer({antialias:true}),stage=$('stage')
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,20)
  const sun=new T.DirectionalLight(0xfff4ea,2.05);sun.position.set(-2,4,3);scene.add(sun)
@@ -108,7 +132,14 @@ async function start(){
  for(const id of ['drop','old','fresh','zoom'])$(id).disabled=false
  $('old').onclick=()=>{drop.value=0;drop.oninput()}
  $('fresh').onclick=()=>{drop.value=23;drop.oninput()}
- $('zoom').onclick=()=>{closeView=!closeView}
+ $('zoom').onclick=()=>{closeView=closeView?false:true}
+ $('grip').disabled=false
+ $('grip').onclick=()=>{
+  $('seek').value=10.33
+  $('seek').oninput()
+  $('angle').value=25
+  closeView='hands'
+ }
  stage.append(r.domElement)
  let previous='',last=performance.now()
  function frame(now){
@@ -122,18 +153,18 @@ async function start(){
    $('zoom').textContent=closeView?'Seluruh badan':'Lihat wajah'
    const span=closeView?Math.max(1.04,1.95*h/w):Math.max(1.88,2.02*h/w)
    if(r.domElement.clientWidth!==w||r.domElement.clientHeight!==h)r.setSize(w,h)
-   cam.left=-span*w/h/2;cam.right=-cam.left;cam.top=span/2;cam.bottom=-cam.top;cam.position.set(0,closeView?1.23:.855,4);cam.updateProjectionMatrix()
+   cam.left=-span*w/h/2;cam.right=-cam.left;cam.top=span/2;cam.bottom=-cam.top;cam.position.set(0,closeView==='hands'?.69:closeView?1.23:.855,4);cam.updateProjectionMatrix()
    models.forEach(({root,mixer},i)=>{mixer.setTime(actors[i].t);root.position.x=(i?1:-1)*.47;root.rotation.y=angle*Math.PI/180})
    r.render(scene,cam);previous=id
   }
   requestAnimationFrame(frame)
  }
- available=true;controls();frame(performance.now());$('status').textContent='3D · R9'
+ available=true;controls();frame(performance.now());$('status').textContent='3D · R10'
 }
 start().catch(error=>{
  available=false;controls();document.querySelector('canvas')?.remove()
  $('angle').disabled=$('reset').disabled=true
- $('status').textContent='Pratinjau R9'
+ $('status').textContent='Video cadangan R9'
  $('help').textContent='Mode video. Tampilan 3D membutuhkan jaringan dan WebGL 2.'
  $('still').hidden=false;$('still').src='hood/HAFIZ-Hoodie-R9.mp4'
  $('speed').disabled=true
