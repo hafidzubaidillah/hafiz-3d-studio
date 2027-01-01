@@ -1,0 +1,65 @@
+{
+  "HAFIZ-Tim-R8.zip": [
+    [
+      [
+        "project.json",
+        "UEsDBBQAAAAIAMOIIV6NcPvJCgEAAFECAAAMAAAAcHJvamVjdC5qc29u",
+        6
+      ],
+      [
+        "models/Sky.glb",
+        "UEsDBBQAAAAIAMOIIV6Nx/Z9BFYOAcwoYAEOAAAAbW9kZWxzL1NreS5nbGI=",
+        6
+      ],
+      [
+        "models/Rose.glb",
+        "UEsDBBQAAAAIAMOIIV731mszJnUIAbTpTwEPAAAAbW9kZWxzL1Jvc2UuZ2xi",
+        6
+      ]
+    ],
+    "UEsBAhQDFAAAAAgAw4ghXo1w+8kKAQAAUQIAAAwAAAAAAAAAAAAAAKSBAAAAAHByb2plY3QuanNvblBLAQIUAxQAAAAIAMOIIV6Nx/Z9BFYOAcwoYAEOAAAAAAAAAAAAAACkgTQBAABtb2RlbHMvU2t5LmdsYlBLAQIUAxQAAAAIAMOIIV731mszJnUIAbTpTwEPAAAAAAAAAAAAAACkgWRXDgFtb2RlbHMvUm9zZS5nbGJQSwUGAAAAAAMAAwCzAAAAt8wWAgAA",
+    "3fbdaf99349fd744f29a51bb237f36c8be5ed13461622ce3fb842c4d25b384f0"
+  ],
+  "HAFIZ-Pesisir-R8.zip": [
+    [
+      [
+        "project.json",
+        "UEsDBBQAAAAIAMOIIV54+RS6DAEAAFUCAAAMAAAAcHJvamVjdC5qc29u",
+        6
+      ],
+      [
+        "models/Sky.glb",
+        "UEsDBBQAAAAIAMOIIV4icYjwyCkOATAAYAEOAAAAbW9kZWxzL1NreS5nbGI=",
+        6
+      ],
+      [
+        "models/Rose.glb",
+        "UEsDBBQAAAAIAMOIIV78YAe81lsIAXjTTwEPAAAAbW9kZWxzL1Jvc2UuZ2xi",
+        6
+      ]
+    ],
+    "UEsBAhQDFAAAAAgAw4ghXnj5FLoMAQAAVQIAAAwAAAAAAAAAAAAAAKSBAAAAAHByb2plY3QuanNvblBLAQIUAxQAAAAIAMOIIV4icYjwyCkOATAAYAEOAAAAAAAAAAAAAACkgTYBAABtb2RlbHMvU2t5LmdsYlBLAQIUAxQAAAAIAMOIIV78YAe81lsIAXjTTwEPAAAAAAAAAAAAAACkgSorDgFtb2RlbHMvUm9zZS5nbGJQSwUGAAAAAAMAAwCzAAAALYcWAgAA",
+    "9a70ecbf4759370b7d401b04fdf87b849b0abce525cfbce14a07b5091a788a9a"
+  ],
+  "HAFIZ-Rimba-R8.zip": [
+    [
+      [
+        "project.json",
+        "UEsDBBQAAAAIAMOIIV4ExLqHCwEAAFMCAAAMAAAAcHJvamVjdC5qc29u",
+        6
+      ],
+      [
+        "models/Sky.glb",
+        "UEsDBBQAAAAIAMSIIV71ZsMTLE8OATghYAEOAAAAbW9kZWxzL1NreS5nbGI=",
+        6
+      ],
+      [
+        "models/Rose.glb",
+        "UEsDBBQAAAAIAMSIIV6gTg97I4QIAdD3TwEPAAAAbW9kZWxzL1Jvc2UuZ2xi",
+        6
+      ]
+    ],
+    "UEsBAhQDFAAAAAgAw4ghXgTEuocLAQAAUwIAAAwAAAAAAAAAAAAAAKSBAAAAAHByb2plY3QuanNvblBLAQIUAxQAAAAIAMSIIV71ZsMTLE8OATghYAEOAAAAAAAAAAAAAACkgTUBAABtb2RlbHMvU2t5LmdsYlBLAQIUAxQAAAAIAMSIIV6gTg97I4QIAdD3TwEPAAAAAAAAAAAAAACkgY1QDgFtb2RlbHMvUm9zZS5nbGJQSwUGAAAAAAMAAwCzAAAA3dQWAgAA",
+    "65bca3f0c380b69ff3edf76e38360cc799ba0993c93e0276bbf396f24d77ef9e"
+  ]
+}

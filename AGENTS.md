@@ -1,5 +1,7 @@
 # AGENTS.md
 
+[Serah terima lengkap karakter dan aset HAFIZ](assets/history/README.md). Untuk memulihkan semua versi dari root repository, jalankan `python3 assets/history/restore_all.py --workspace`.
+
 ## Choose the task
 
 For animation tasks (themes, scripts, audio, scenes, assets or project ZIPs), open [HAFIZ Director](skills/hafiz-3d-director/SKILL.md) first. Follow that single production guide. A request to make an episode does not require editing the engine.

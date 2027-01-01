@@ -1,5 +1,7 @@
 # HAFIZ Studio · Sky dan Rose · R7–R9
 
+[Serah terima lengkap karakter dan aset HAFIZ](../history/README.md). Untuk memulihkan semua versi dari root repository, jalankan `python3 assets/history/restore_all.py --workspace`.
+
 Serah terima 1 Januari 2027. Mulai dari **Hoodie R9** untuk gerakan memakai pakaian. Lanjutkan dari **R8** untuk variasi kaos dan bawahan. Paket ini berdiri sendiri dan tidak mengganti karakter bawaan atau engine lama.
 
 [Pratinjau interaktif R9](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/) · [Video 12 detik](hood/HAFIZ-Hoodie-R9.mp4) · [Panduan aset lama](../handoff/README.md)

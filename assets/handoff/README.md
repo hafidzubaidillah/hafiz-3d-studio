@@ -1,5 +1,7 @@
 # HAFIZ Studio — serah terima produksi aset (31 Desember 2026)
 
+[Serah terima lengkap karakter dan aset HAFIZ](../history/README.md). Untuk memulihkan semua versi dari root repository, jalankan `python3 assets/history/restore_all.py --workspace`.
+
 Untuk karakter Sky dan Rose versi R7–R9, lanjutkan ke [panduan pakaian dan pemulihan](../wardrobe/README.md).
 Repo utama: `hafidzubaidillah/hafiz-3d-studio`, cabang `main`.
 Baseline engine R5 adalah commit `221ebf0d17111f73b1aa8f8d28618ab70af9cf0b`.
