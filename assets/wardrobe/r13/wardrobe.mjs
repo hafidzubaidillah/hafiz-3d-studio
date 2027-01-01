@@ -1,4 +1,4 @@
-import {tailor,looks} from './looks.mjs?v=13.1'
+import {tailor,looks} from './looks.mjs?v=13.2'
 export {looks}
 // R12 contains a neutral shirt under the hoodie. Preserve the rig and head.
 // Only use this on the two exact source characters.
@@ -35,6 +35,7 @@ export function wardrobe(bytes,label,tile){
  root.children=root.children.filter(i=>g.nodes[i].name.startsWith('Root'))
  // R12 has a separate sleeve/hand rig. Keep its initial relaxed pose.
  const nodes=[]
+ let hoodNode
  for(const [id,[key]] of looks.entries()){
   const group={name:'Set_'+key,children:[],scale:id?[0,0,0]:[1,1,1]}
   const index=g.nodes.push(group)-1
@@ -63,7 +64,13 @@ export function wardrobe(bytes,label,tile){
   })
   for(const [part,primitives] of parts){
    const name=key+'_'+part,mesh=g.meshes.push({name,primitives})-1
-   group.children.push(g.nodes.push({mesh,name,extras:{garment:part}})-1)
+   const child=g.nodes.push({mesh,name,extras:{garment:part}})-1
+   if(part==='Hood'){
+    // Rotate the hood around the same pivot as the head, within Set_Hujan.
+    hoodNode=g.nodes.push({name:'Hujan_Pivot',translation:[0,.914,.018],children:[child]})-1
+    g.nodes[child].translation=[0,-.914,-.018]
+    group.children.push(hoodNode)
+   }else group.children.push(child)
   }
  }
  // One active group at each key. STEP avoids overlapping garments between sets.
@@ -78,10 +85,12 @@ export function wardrobe(bytes,label,tile){
   }
   nodes.forEach((node,j)=>track(node,'scale',[...order,order[0]].flatMap(i=>Array(3).fill(i===j?1:0)),'VEC3',3,'STEP'))
   const head=g.nodes.findIndex(o=>/^Head(\.001)?$/.test(o.name))
-  track(head,'rotation',times.flatMap((t,i)=>{
+  const rotation=times.flatMap((t,i)=>{
    const a=.095*Math.sin(i/order.length*2*Math.PI)
    return [0,Math.sin(a),0,Math.cos(a)]
-  }),'VEC4',4,'LINEAR')
+  })
+  track(head,'rotation',rotation,'VEC4',4,'LINEAR')
+  if(order.includes(9))track(hoodNode,'rotation',rotation,'VEC4',4,'LINEAR')
   g.animations.push({name,samplers,channels})
  }
  clip('Katalog',looks.map((_,i)=>i),1.6)

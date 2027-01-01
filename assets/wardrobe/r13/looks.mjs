@@ -10,7 +10,7 @@ export const looks=[
  ['Ibadah','Koko & sarung · Gamis','f8edd1','246459','22675d'],
  ['Lebaran','Koko & chino · Gamis','98c7bc','386961','eddbb0'],
  ['Varsity','Jaket varsity','8e3042','fff0d1','253654'],
- ['Hujan','Jas hujan','ffb915','274362','334769'],
+ ['Hujan','Jas hujan bertudung','ffb915','274362','ffb915'],
  ['Tim','Olahraga','17569a','92ebce','142d59'],
  ['Dapur','Celemek kanvas','f7eacd','bd633a','483434'],
  ['Patroli','Seragam polisi fiksi','a89885','463a34','433932'],
@@ -130,7 +130,66 @@ export function tailor(id,rose,emit){
  }
  if(rain){
   ring('e8f5fa',.65,.032,.012)
-  grid(main,56,18,(u,v)=>[.131*sin(tau*u)*(.24+.76*smooth(v/.76)),.638+.222*v,-.132+.044*cos(tau*u)+.095*v**3],[8,5])
+  // A continuous hood from the face opening to the centre back.
+  // Profiles describe depth, half width, crown and lower edge relative to Head.
+  part='Hood'
+  const profile=[
+   [.314,.261,.548,.005],[.322,.299,.60,-.026],[.312,.339,.655,-.049],
+   [.268,.365,.705,-.067],[.165,.376,.724,-.087],[.04,.38,.722,-.096],
+   [-.108,.378,.701,-.093],[-.23,.345,.663,-.069],[-.318,.276,.591,-.033],
+   [-.382,.173,.488,.079],[-.409,.083,.393,.176],[-.418,0,.287,.287]
+  ]
+  function hood(u,t,pad=0){
+   const a=u*tau,b=cos(a),c=sin(a)
+   const i=Math.min(profile.length-2,Math.floor(t)),v=t-i
+   const [z,w,high,lo]=profile[i].map((x,k)=>{
+    const y=profile[i+1][k],p=profile[Math.max(0,i-1)][k],q=profile[Math.min(i+2,profile.length-1)][k]
+    return x+(y-x)*smooth(v)+.5*v*(1-v)*((y-p)*(1-v)-(q-x)*v)
+   })
+   const fade=smooth((11-t)/2)
+   const fold=.009*sin(13*a+1.4*t)*smooth(-b)*fade
+   const radius=w+(rose?.046:0)*smooth(t/3)*fade+pad+fold
+   const curve=x=>Math.sign(x)*Math.abs(x)**.77
+   const h=(high+lo)/2+((high-lo)/2+pad+fold)*curve(b)
+   return [radius*curve(c),.914+h,.018+z+(.048*b-.041)*(.5+.5*Math.abs(b))*(1-smooth(t/4))]
+  }
+  grid(main,112,80,(u,v)=>hood(u,11*v),[33,13],true)
+  grid(dark,112,6,(u,v)=>hood(u,.055+.43*v,.006),[32,1],true)
+  grid('e8f5fa',112,4,(u,v)=>hood(u,.61+.115*v,.006),[32,1],true)
+  // Rolled edge and an inset navy lining at the opening.
+  grid(dark,112,10,(u,v)=>{
+   const p=hood(u,0,.006*cos(PI*v))
+   p[2]+=.007*sin(PI*v)
+   return p
+  },[32,1])
+  grid(dark,112,18,(u,v)=>hood(u,3*v,-.005),[32,4])
+  // Crown seams and a curved rain peak, with a bound leading edge.
+  for(const s of [-1,1]){
+   grid('e7a012',6,70,(u,v)=>hood(s*(.079+.003*u),.86+9.34*v,.002*sin(PI*u)+.001),[1,22])
+   grid('ffca47',4,70,(u,v)=>hood(s*(.083+.0016*u),.86+9.34*v,.0015),[1,22])
+  }
+  function peak(u,v){
+   const arc=(u-.5)*.34,weight=sin(PI*u)**1.35
+   const p=hood(arc,.88,.003)
+   p[0]*=1+.058*v*weight
+   p[1]+=weight*v*(.021-.031*v)
+   p[2]+=weight*v*.08
+   return p
+  }
+  grid(main,64,14,peak,[13,2])
+  grid(dark,64,6,(u,v)=>{
+   const p=peak(u,1)
+   p[1]+=.005*cos(PI*v)
+   p[2]+=.005*sin(PI*v)
+   return p
+  },[13,1])
+  for(const s of [-1,1]){
+   const [x,y,z]=hood(s*.398,1,.004)
+   oval(dark,x,y,z,.019,.019,.013)
+   oval('e8f5fa',x,y,z+.01,.009,.009,.005)
+  }
+  part='Top'
+  grid(main,60,10,(u,v)=>[(.102+.081*v)*sin(tau*u),.804+.081*v,.008+(.102+.072*v)*cos(tau*u)],[10,2])
  }
  if(id===11){
   part='Apron'
@@ -171,9 +230,9 @@ export function tailor(id,rose,emit){
     return [s*.078+width*sin(a),floor+(.538-floor)*t,(shorts?.05:.009+.044*t)+(width+(shorts?.016:.021*t))*cos(a)]
    }
    grid(pants,52,36,(u,v)=>leg(tau*u,v),[12,10])
-   grid(team?trim:pants,52,5,(u,v)=>leg(tau*u,.06*v,.003),[12,1])
+   grid(rain?dark:team?trim:pants,52,5,(u,v)=>leg(tau*u,.06*v,.003),[12,1])
    grid(team?trim:rain?'e8f5fa':pants,4,33,(u,v)=>leg(s*1.41+.13*u,v,.003),[1,9])
-   if(rain)grid(white,52,4,(u,v)=>leg(tau*u,.21+.04*v,.004))
+   if(rain)grid('e8f5fa',52,4,(u,v)=>leg(tau*u,.21+.04*v,.004))
   }
   // Continuous seat above the crotch.
   grid(pants,56,14,(u,v)=>{

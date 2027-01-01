@@ -16,6 +16,10 @@ for(const label of ['Sky','Rose']){
  const {scene,animations}=await new GLTFLoader().parseAsync(bytes.buffer,'')
  assert.equal(animations.length,looks.length+1)
  const sets=looks.map(([key])=>scene.getObjectByName('Set_'+key))
+ const pivot=scene.getObjectByName("Hujan_Pivot")
+ const head=scene.getObjectByName(label==="Sky"?"Head":"Head001")
+ assert(pivot&&head)
+ assert.equal(pivot.parent,sets[9])
  const mixer=new AnimationMixer(scene)
  for(const [k,clip] of animations.entries()){
   mixer.stopAllAction()
@@ -25,6 +29,7 @@ for(const label of ['Sky','Rose']){
    const t=frame/24
    mixer.setTime(t)
    const expected=k?k-1:Math.floor(t/1.6+1e-6)
+   if(expected===9)assert(pivot.quaternion.equals(head.quaternion))
    assert.deepEqual(sets.filter(o=>o.scale.x>.5).map(o=>o.name),['Set_'+looks[expected][0]],clip.name+' '+frame)
   }
  }

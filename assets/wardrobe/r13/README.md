@@ -1,5 +1,10 @@
 # Lemari R13
 
+## R13.2 · revisi set 10
+
+Empat belas set R13 disetujui pemilik proyek pada 1 Januari 2027. Pertahankan set 01–09 dan 11–15, termasuk jas formal 06. Set 10 menunggu tinjauan setelah revisi. Tudung jas hujan terpasang di kepala dan mengikuti putaran kepala. Celana memakai warna kuning jaket, lis reflektif, dan manset biru tua.
+
+
 [Buka lemari di GitHub Pages](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r13.html)
 
 Pilih set Sky dan Rose secara terpisah. **Samakan set** mengikuti pilihan Sky. **Putar semua** menampilkan 15 pasang selama 24 detik. Tekan **Unduh ZIP katalog** saat pemutaran atau **Unduh ZIP pilihan** untuk dua set tetap selama 6 detik. Impor hasilnya di Render Studio. Setiap GLB membawa semua set dan project.json memilih klip awal. Penampil GLB tanpa animasi akan membuka seragam sekolah.
@@ -15,7 +20,7 @@ Pilih set Sky dan Rose secara terpisah. **Samakan set** mengikuti pilihan Sky. *
 - `Ibadah` — Koko & sarung · Gamis
 - `Lebaran` — Koko & chino · Gamis
 - `Varsity` — Jaket varsity
-- `Hujan` — Jas hujan
+- `Hujan` — Jas hujan bertudung
 - `Tim` — Olahraga
 - `Dapur` — Celemek kanvas
 - `Patroli` — Seragam polisi fiksi
