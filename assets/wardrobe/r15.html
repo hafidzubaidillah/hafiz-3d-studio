@@ -1,0 +1,38 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Gerak · Sky & Rose · HAFIZ Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6f1;color:#193b3d;font:16px system-ui,sans-serif}
+main{width:min(1180px,95vw);margin:3vh auto}header,footer,.row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+header{margin:16px 0;font-size:13px;letter-spacing:.06em}a{color:#12665f;letter-spacing:0}section{display:grid;grid-template-columns:1fr 330px;background:white;overflow:hidden;border-radius:26px;box-shadow:0 14px 50px #1d403b10}
+#stage{position:relative;flex:1;min-height:520px;background:radial-gradient(#fffdf5,#dbe6e5)}
+canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y}
+article{display:flex;flex-direction:column}footer,aside{padding:22px}footer{background:#edf2ef}
+#status{position:absolute;top:12px;left:12px;background:#ffffffdc;padding:7px 13px;border-radius:16px;font-size:13px}
+h1{margin:0;letter-spacing:-.04em;font-size:29px}p{font-size:14px;color:#526669;line-height:1.55}label{font-weight:700;font-size:14px;display:block;margin:14px 0 6px}
+select,button{padding:11px 12px;border:1px solid #ccd9d6;border-radius:12px;color:inherit;font:inherit;cursor:pointer;background:white}
+select,aside button{width:100%}select{background:#f4f8f7}button:hover{border-color:#157366}button:disabled{opacity:.45}
+input{min-width:60px;width:100%;accent-color:#137161}#download{background:#116961;color:white;margin:16px 0 0;border:0}
+.row{margin:20px 0 0}.row button{font-size:14px}small{display:block;line-height:1.5;color:#637474;margin-top:12px}
+@media(max-width:780px){section{display:block}#stage{min-height:0;height:42vh}aside,footer{padding:14px}main{margin:10px auto}header{font-size:11px}h1{font-size:22px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pair div{min-width:0}select{font-size:14px}p{margin:6px 0}.row{margin-top:12px}}
+#show{width:auto;min-width:0;margin:0 7px 0 0}#bones{cursor:grab}#status{pointer-events:none}#clock{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#play{width:90px}#speed{width:90px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair div{min-width:0}#note{margin-top:0}#stage{min-height:460px}
+@media(max-width:780px){#stage{min-height:0;height:43vh}}
+#phase{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 15px;background:#183e42;color:#fff;border-radius:18px;font-size:13px;pointer-events:none;font-variant-numeric:tabular-nums}
+#marks{display:flex;gap:5px;margin:5px 0 15px}#marks[hidden]{display:none}#marks button{padding:7px 3px;font-size:12px;color:#116961;background:#e7f1eb;border:0}
+#marks button:hover{background:#c3e9de}
+</style>
+<main><header><strong>HAFIZ STUDIO · GERAK R15</strong><a href="r13.html">Lemari R13</a></header>
+<section><article><div id="stage"><canvas id="surface"></canvas><canvas id="bones"></canvas><span id="status" role="status">Memuat model dasar · 21 MB</span><output id="phase"></output></div>
+<footer><button id="reset">Depan</button><input type="range" id="angle" min="-180" max="180" value="-32" aria-label="Sudut pandang"><button id="back">Belakang</button></footer></article>
+<aside><h1>Sky &amp; Rose</h1><p>Kamera mengikuti langkah Sky dan Rose. Geser tampilan untuk memutar keduanya.</p>
+<label for="clip">Gerakan</label><select disabled id="clip"></select>
+<div class="row"><button id="play">Jeda</button><output id="clock">0,00 dtk</output><select aria-label="Kecepatan" id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option></select></div>
+<label for="seek">Waktu</label><input type="range" id="seek" min="0" max="1" value="0" step="0.001">
+<nav aria-label="Tinjau fase" id="marks" hidden><button data-at="1.1">Jalan</button><button data-at="3.2">Lari</button><button data-at="5.6">Pelan</button><button data-at="8.9">Duduk</button><button data-at="10.7">Bangkit</button></nav>
+<label><input type="checkbox" id="show">Tampilkan kerangka</label>
+<div class="pair"><div><label for="sky">Sky</label><select disabled id="sky"></select></div><div><label for="rose">Rose</label><select disabled id="rose"></select></div></div>
+<button disabled id="download">Unduh ZIP gerakan</button>
+<small id="note">Dua GLB dengan 12 klip. Render Studio memutar gerakan pilihanmu.</small>
+<p><a href="../../render.html">Render Studio</a> · <a href="r15/demo.mp4">Video contoh</a></p></aside></section></main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module" src="./r15/view.mjs?v=15.0"></script></html>
