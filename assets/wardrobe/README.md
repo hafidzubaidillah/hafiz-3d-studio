@@ -1,4 +1,10 @@
-# HAFIZ Studio · Sky dan Rose · R7–R12
+# HAFIZ Studio · Sky dan Rose · R7–R13
+
+## R13 · lemari pakaian
+
+[Buka lemari R13](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r13.html) · [Katalog, sumber foto, dan uji](r13/README.md)
+
+Pilih satu dari 15 set untuk masing-masing karakter atau unduh katalog 24 detik. Gerakan melepas hoodie tetap tersedia di R12.
 
 ## R12 · rambut Sky dan Rose
 
