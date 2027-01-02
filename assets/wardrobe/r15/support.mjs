@@ -1,5 +1,5 @@
 import {BoxGeometry} from 'three'
-import {clips,distance} from './motion.mjs?v=15.0'
+import {clips,distance} from './motion.mjs?v=15.1'
 
 // A removable seat reference, outside the skeleton. Its top is 218 mm above ground.
 export function support(g,add){

@@ -1,8 +1,8 @@
-import {support} from './support.mjs?v=15.0'
+import {support} from './support.mjs?v=15.1'
 import {rig as base,inspect} from '../r14/rig.mjs?v=14.0'
 import {clips as previous} from '../r14/motion.mjs?v=14.0'
-import {drape} from "./drape.mjs?v=15.0"
-import {controller,seat,joints,clips} from './motion.mjs?v=15.0'
+import {drape} from "./drape.mjs?v=15.1"
+import {controller,seat,joints,clips} from './motion.mjs?v=15.1'
 export {inspect}
 export function rig(bytes,key,label){
  const input=base(bytes,key,label)
@@ -47,7 +47,7 @@ export function rig(bytes,key,label){
   g.animations.push({name,channels,samplers})
  }
  g.buffers[0].byteLength=size
- g.asset.generator='HAFIZ Studio R15'
+ g.asset.generator='HAFIZ Studio R15.1'
  const data=new TextEncoder().encode(JSON.stringify(g)),n=Math.ceil(data.length/4)*4
  const out=new Uint8Array(28+n+size),v=new DataView(out.buffer)
  out.set(bytes.subarray(0,20));out.fill(32,20,20+n);out.set(data,20)

@@ -11,4 +11,4 @@ const models=['Sky','Rose'].map((label,i)=>{
  writeFileSync(out+'/'+file,rig(source(dir,label),key,label))
  return {id:i?'girl':'boy',file,position:[i?.51:-.51,0,0],clip}
 })
-writeFileSync(out+'/project.json',JSON.stringify({format:'hafiz-custom-v1',title:'HAFIZ | Rig R15',duration:clips[clip],aspect:'landscape',background:'#dfe9f1',camera:{eye:[0,1.02,4.55],target:[0,.83,0],fov:31},models},null,2))
+writeFileSync(out+'/project.json',JSON.stringify({format:'hafiz-custom-v1',title:'HAFIZ | Gerak R15.1',duration:clips[clip],aspect:'landscape',background:'#dfe9f1',camera:{eye:[0,1.02,4.55],target:[0,.83,0],fov:31},models},null,2))

@@ -100,4 +100,4 @@ for(const label of ['Sky','Rose']){
  }
 }
 console.log({peak,flight,planted,neutral,stance,maxAngle,verts,transfer})
-assert(peak<.19&&flight>0&&planted>0&&neutral<1e-6&&stance<1e-4&&transfer<1e-5&&maxAngle<.15)
+assert(peak<.14&&flight>0&&planted>0&&neutral<1e-6&&stance<1e-4&&transfer<1e-5&&maxAngle<.15)

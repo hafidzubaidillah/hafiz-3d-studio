@@ -40,7 +40,12 @@ export function gait(name,t){
  const a=points[i],b=points[i+1],d=b.t-a.t,u=clamp((t-a.t)/d)
  // Hermite interpolation keeps forward velocity continuous across gait changes.
  const z=mix(a.z,b.z,u*u*(3-2*u))+d*u*(1-u)*((1-u)*a.speed-u*b.speed)
- return {z,phase:(i+u)*PI,drive:ease(t/.7)*ease((stop-t)/.7),run:mix(a.r,b.r,ease(u))}
+ // Ease the first and last weight exchanges, then match cadence on both
+ // sides of each support centre without a discontinuity in angular velocity.
+ const left=i?2*d/(b.t-points[i-1].t):.75
+ const right=i+2<points.length?2*d/(points[i+2].t-a.t):.75
+ const cycle=u*u*(3-2*u)+u*(1-u)*((1-u)*left-u*right)
+ return {z,phase:(i+cycle)*PI,drive:ease(t/.7)*ease((stop-t)/.7),run:mix(a.r,b.r,ease(u))}
 }
 export function step(name,t,s){
  const path=paths[name]
@@ -56,8 +61,8 @@ export function step(name,t,s){
   if(t<b.on){
    const u=(t-a.off)/(b.on-a.off),r=mix(a.r,b.r,u)
    const hump=Math.sin(PI*u)**2
-   return {z:mix(a.z,b.z,ease(u)),y:hump*(.046+.062*r)*(1+.38*r*Math.cos(PI*u)),
-    pitch:hump*(.12+.47*r)*Math.cos(PI*u)}
+   return {z:mix(a.z,b.z,mix(ease(u),u*u*(3-2*u),.76)),y:hump*(.046+.041*r)*(1+.125*r*Math.cos(PI*u)),
+    pitch:hump*(.18+.46*r)*Math.cos(PI*u)}
   }
  }
 }
@@ -79,8 +84,9 @@ export function controller(nodes){
   const root=new V(0,0,z-distance(name)/2)
   const hip=B.Pelvis.p.clone()
   hip.x+=sway*mix(.037,.018,run)+.009*lean
-  hip.z-=drive*(.036+.014*run)+.242*depth+.011*lean
-  hip.y-=.224*depth+drive*mix(.019+.013*Math.sin(phase)**2,.053-.032*Math.sin(phase)**2,run)
+  // Move the hips forward over planted feet before rising.
+  hip.z-=drive*(.036+.014*run)+.242*depth+.008*lean-.033*lean*depth
+  hip.y-=.224*depth+drive*mix(.019+.013*Math.sin(phase)**2,.055-.022*Math.sin(phase)**2,run)
   const sides=[1,-1].map(s=>{
    const tag=s===1?'_L':'_R',th='Thigh'+tag,sh='Shin'+tag,ft='Foot'+tag
    const f=step(name,t,s),target=bind.world[ft].p.clone().add(new V(0,f.y,f.z-z))
@@ -94,7 +100,9 @@ export function controller(nodes){
   const local={}
   function set(n,q,p=B[n].p){local[n]={p,q}}
   set('Root',new Q(),root);set('Pelvis',new Q(),hip)
-  const pitch=drive*(.071+.148*run)+.49*lean+.046*depth
+  const seatTime=name==='Berdiri'?t+3:name==='Rangkaian'?t-suite.duration+5:t
+  const breath=contact*Math.sin((seatTime-2)*PI)**2
+  const pitch=drive*(.071+.148*run)+.49*lean+.046*depth-.024*breath
   set('Spine',turn(.51*pitch,.067*twist,-.034*sway))
   set('Chest',turn(.49*pitch,.105*twist,-.032*sway))
   set('Neck',turn(-.33*pitch,-.075*twist,.022*sway))
@@ -102,12 +110,12 @@ export function controller(nodes){
   for(const {s,tag,th,sh,ft,target,f} of sides){
    const [a,b]=solve(hip.clone().add(B[th].p),B[sh].p,B[ft].p,target,new V(s*.045*depth,0,1))
    set(th,a);set(sh,a.clone().invert().multiply(b));set(ft,b.invert().multiply(turn(f.pitch)))
-   const swing=s*twist
+   const swing=s*drive*Math.sin(phase-.13*Math.sin(phase)**2)
    set('Clavicle'+tag,turn(0,.07*twist,s*.035*run))
    const arm='UpperArm'+tag,el='Forearm'+tag,hand='Hand'+tag
-   set(arm,turn(-swing*(.36+.29*run)+.17*run-.48*lean-.33*depth,0,-s*(.19*drive+.16*contact)).multiply(B[arm].q))
-   set(el,turn(-.12*drive-.79*run-.16*swing-.31*lean-.61*depth).multiply(B[el].q))
-   set(hand,turn(.12*run+.12*depth).multiply(B[hand].q))
+   set(arm,turn(-swing*(.36+.29*run)+.17*run-.64*lean-.33*depth-.14*contact,0,-s*(.21*drive+.49*contact+.08*lean)).multiply(B[arm].q))
+   set(el,turn(-.12*drive-.79*run-.16*swing-.31*lean-.61*depth-.12*contact).multiply(B[el].q))
+   set(hand,turn(.12*run+.39*depth+.065*s*drive*Math.cos(phase)).multiply(B[hand].q))
   }
   return {local}
  }

@@ -1,9 +1,10 @@
+import {switchTo,evaluate} from './blend.mjs?v=15.1'
 import * as T from 'three'
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'
 import {outfitSource,looks} from '../r14/source.mjs?v=14.0'
-import {rig} from './rig.mjs?v=15.0'
-import {clips,joints,gait} from './motion.mjs?v=15.0'
+import {rig} from './rig.mjs?v=15.1'
+import {clips,joints,gait} from './motion.mjs?v=15.1'
 const $=id=>document.getElementById(id)
 const pick=[$('sky'),$('rose')],angle=$('angle'),status=$('status')
 async function read(path){
@@ -33,7 +34,12 @@ async function init(){
  scene.add(light,rim,new T.HemisphereLight(0xfffaff,0xd7d3cb,1.65))
  camera.position.set(0,.82,4);camera.updateMatrixWorld()
  const mode=$('clip'),seek=$('seek'),show=$('show'),actors=[]
- if(!renderer){show.checked=true;show.disabled=true}
+ const film=$('film')
+ let videoFailed=false,alignVideo=true
+ function fallback(){videoFailed=true;film.hidden=true;show.checked=true;dirty=true}
+ film.onerror=fallback
+ film.onloadedmetadata=()=>{dirty=true;alignVideo=true}
+ if(!renderer){film.src='r15/demo.mp4?v=15.1';film.muted=true;film.preload='auto'}
  for(const select of pick)for(const [key,name] of looks)select.add(new Option(name,key))
  for(const [id,title] of Object.entries({Rangkaian:'Jalan → lari → jalan → duduk → berdiri',Jalan:'Berjalan maju',Lari:'Berlari maju',Kursi:'Duduk lalu berdiri',Duduk:'Duduk',Berdiri:'Berdiri',Netral:'Pose netral',Napas:'Bernapas',Sapa:'Melambaikan tangan',Raih:'Meraih ke depan',Langkah:'Jalan di tempat',Tekuk:'Menekuk lutut'}))mode.add(new Option(title,id))
  mode.value='Rangkaian'
@@ -53,10 +59,8 @@ async function init(){
   })
   for(const x of used){x.dispose();if(x.isTexture)x.image?.close?.()}
  }
- function activate(a){
-  a.mixer.stopAllAction()
-  a.mixer.clipAction(a.clips.find(c=>c.name===mode.value)).reset().play()
- }
+ let fade=1,fadeDuration=.46
+ function jump(t){fade=1;seconds=t;alignVideo=true;play(false)}
  let busy=false
  function lock(on){
   busy=on
@@ -70,7 +74,7 @@ async function init(){
   const bones=joints.map(n=>root.getObjectByName(n))
   const actor={root,bones,bytes,clips:result.animations,mixer:new T.AnimationMixer(root)}
   if(actors[i])dispose(actors[i])
-  actors[i]=actor;scene.add(root);activate(actor);dirty=true
+  actors[i]=actor;scene.add(root);switchTo(actor,mode.value,false);dirty=true
  }
  await load(0);await load(1);lock(false)
  pick.forEach((p,i)=>p.onchange=async()=>{
@@ -80,11 +84,22 @@ async function init(){
   finally{p.dataset.previous=p.value;lock(false)}
  })
  function play(on){playing=on;$('play').textContent=on?'Jeda':'Putar';dirty=true}
+ for(const id of ['play','seek','prevFrame','nextFrame','show'])$(id).disabled=false
+ for(const [id,sign] of [['prevFrame',-1],['nextFrame',1]])$(id).onclick=()=>{
+  const rate=film.hidden?60:24
+  jump(Math.max(0,Math.min(clips[mode.value],(Math.round(seconds*rate)+sign)/rate)))
+ }
  $('marks').hidden=false
- for(const b of $('marks').children)b.onclick=()=>{seconds=+b.dataset.at;play(false)}
- mode.onchange=()=>{$('marks').hidden=mode.value!=='Rangkaian';seconds=0;actors.forEach(activate);play(mode.value!=='Netral')}
- $('play').onclick=()=>{if(seconds>=clips[mode.value])seconds=0;play(!playing)}
- seek.oninput=()=>{play(false);seconds=+seek.value*clips[mode.value]}
+ for(const b of $('marks').children)b.onclick=()=>jump(+b.dataset.at)
+ mode.onchange=()=>{
+  $('marks').hidden=mode.value!=='Rangkaian'
+  fadeDuration=(actors[0].bones[1].position.y<.4||mode.value==='Berdiri') ? .88 : .46
+  seconds=0;fade=0;alignVideo=true
+  actors.forEach(a=>switchTo(a,mode.value))
+  play(mode.value!=='Netral')
+ }
+ $('play').onclick=()=>{if(seconds>=clips[mode.value]){seconds=0;alignVideo=true}play(!playing)}
+ seek.oninput=()=>jump(+seek.value*clips[mode.value])
  $('reset').onclick=()=>angle.value=0
  $('back').onclick=()=>angle.value=180
  $('download').onclick=async()=>{
@@ -96,10 +111,10 @@ async function init(){
     zip.file(file,a.bytes)
     return {id:i?'girl':'boy',file,position:[i?.51:-.51,0,0],clip}
    })
-   zip.file('project.json',JSON.stringify({format:'hafiz-custom-v1',duration:clips[clip],title:'HAFIZ | Rig R15',aspect:'landscape',background:'#dfe9f1',camera:{eye:[0,1.02,4.55],target:[0,.83,0],fov:31},models},null,2))
+   zip.file('project.json',JSON.stringify({format:'hafiz-custom-v1',duration:clips[clip],title:'HAFIZ | Gerak R15.1',aspect:'landscape',background:'#dfe9f1',camera:{eye:[0,1.02,4.55],target:[0,.83,0],fov:31},models},null,2))
    const a=document.createElement('a')
    a.href=URL.createObjectURL(await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}}))
-   a.download='HAFIZ-R15-'+clip+'.zip';document.body.append(a);a.click();a.remove()
+   a.download='HAFIZ-R15.1-'+clip+'.zip';document.body.append(a);a.click();a.remove()
    setTimeout(()=>URL.revokeObjectURL(a.href),60000)
   }catch(e){$('note').textContent='Gagal mengemas ZIP. '+e.message}finally{lock(false)}
  }
@@ -134,12 +149,41 @@ async function init(){
  }
  function frame(now){
   const w=stage.clientWidth,h=stage.clientHeight,d=clips[mode.value],tag=[w,h,angle.value,show.checked].join('/')
+  const available=!renderer&&!videoFailed&&mode.value==='Rangkaian'&&pick.every(p=>p.value==='Sekolah')
+  if(!renderer){
+   show.disabled=!available
+   if(!available)show.checked=true
+  }
+  const video=available&&!show.checked
+  if(film.hidden===video){
+   film.hidden=!video
+   alignVideo=true
+   if(!video)film.pause()
+   dirty=true
+  }
+  for(const el of [$('reset'),$('back'),angle])if(el.disabled!==video)el.disabled=video
+  overlay.style.pointerEvents=video?'none':'auto'
+  const dt=Math.min(.08,(now-prev)/1000)*Number($('speed').value)
+  if(fade<1){
+   fade=Math.min(1,fade+dt/fadeDuration)
+   dirty=true
+  }
   if(playing){
-   seconds+=Math.min(.08,(now-prev)/1000)*Number($('speed').value)
+   if(!video)seconds+=dt
+   else if(!alignVideo&&!film.seeking)seconds=film.ended?d:film.currentTime
    if(seconds>=d){seconds=d;play(false)}
   }
   prev=now
   if(w&&h&&(dirty||playing||last!==tag)){
+   if(video){
+    film.playbackRate=Number($('speed').value)
+    if(!playing)film.pause()
+    if(alignVideo&&film.readyState>=1){
+     film.currentTime=seconds
+     alignVideo=false
+    }
+    if(playing&&film.paused&&seconds<d)film.play().catch(e=>{if(e.name!=='AbortError')fallback()})
+   }
    if(overlay.width!==w||overlay.height!==h){
     overlay.width=w;overlay.height=h
     renderer?.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer?.setSize(w,h,false)
@@ -148,7 +192,7 @@ async function init(){
    }
    for(const actor of actors){
     actor.root.rotation.y=+angle.value*Math.PI/180
-    actor.mixer.setTime(Math.min(seconds,d-1e-5))
+    evaluate(actor,Math.min(seconds,d-1e-5),fade)
     // Track each Root independently, without cancelling the exported stride.
     const z=actor.bones[0].position.z,theta=actor.root.rotation.y
     actor.root.position.set((actor===actors[0]?-.51:.51)-z*Math.sin(theta),0,-z*Math.cos(theta))
@@ -159,8 +203,8 @@ async function init(){
    const t=seconds
    const title=t<1.8?'Berjalan':t<2.65?'Mempercepat':t<4.1?'Berlari':t<5.16?'Melambat':t<6.1?'Berjalan':t<d-5?'Berhenti':t<d-3.35?'Menurunkan badan':t<d-2?'Duduk':t<d-.24?'Bangkit':'Berdiri'
    $('phase').textContent=mode.value==='Rangkaian'?title+'  ·  '+gait(mode.value,t).z.toFixed(2).replace('.',',')+' m':mode.selectedOptions[0].text
-   status.textContent=renderer?'R15 · 20 sendi':'Kerangka 2D · WebGL 2 tidak tersedia'
-   seek.value=seconds/d;$('clock').textContent=seconds.toFixed(2)+' / '+d+' dtk'
+   status.textContent=video?'Video Blender · Sekolah':renderer?'R15.1 · 20 sendi':'Kerangka 2D · WebGL 2 tidak tersedia'
+   seek.value=seconds/d;$('clock').textContent=[seconds,d].map(v=>v.toFixed(2).replace('.',',')).join(' / ')+' dtk'
    last=tag;dirty=false
   }
   requestAnimationFrame(frame)
