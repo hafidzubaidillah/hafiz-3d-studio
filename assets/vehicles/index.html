@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garasi • HAFIZ Studio</title><link rel="icon" href="../../logo.svg">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1170px;padding:24px;background:#10171f;color:#f1f5fb;font:16px/1.5 system-ui}
+a{color:#b5e7fa;text-decoration:none}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:38px}header a:first-child{font-weight:bold;color:white;display:flex;align-items:center;gap:10px}
+small{color:#7bdfc6;font:bold 12px system-ui;letter-spacing:2px}h1{font-size:clamp(26px,4vw,42px);line-height:1.15;margin:.35em 0}
+main{display:grid;grid-template-columns:2.1fr 1fr;gap:26px}section,aside{min-width:0}
+#stage{aspect-ratio:1.5;border-radius:18px;overflow:hidden;background:#cbd4dd;position:relative}
+#photo,canvas{position:absolute;width:100%;height:100%;background-size:200% 200%;inset:0}
+button,.link{color:#e0ebf5;background:#202e3b;border:1px solid #344556;border-radius:10px;padding:10px 13px;font:inherit;cursor:pointer}
+button:hover,.link:hover{border-color:#b4e7db}button[aria-pressed=true],.primary{background:#87ead0;color:#0e2725}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}nav button{flex:auto;font-size:14px}
+p{color:#b9c7d4}.link{display:block;text-align:center;margin:10px 0}a.primary{font-weight:700;background:#87ead0;color:#0e2725}
+#fleet{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:14px 0 24px}
+#fleet button{padding:4px 4px 9px;overflow:hidden;font-size:14px}i{display:block;aspect-ratio:1.5;background-size:200% 200%;border-radius:7px;margin-bottom:6px}
+#status{font-size:14px}input{accent-color:#87ead0;width:100%}button:disabled{opacity:.5}
+@media(max-width:830px){main{grid-template-columns:1fr;gap:8px}#fleet{grid-template-columns:repeat(4,1fr)}body{padding:15px}header{margin-bottom:20px}}
+</style>
+<header><a href="../../"><img width="34" alt="" src="../../logo.svg">HAFIZ Studio</a><a href="../../render.html">Render Studio ↗</a></header>
+<main><section>
+<div id="stage"><div id="photo" role="img"></div></div>
+<nav id="angles" aria-label="Sudut pandang"></nav>
+<div id="player" hidden><div class="row"><button id="pause">Jeda</button><label><input style="width:auto" type="checkbox" id="lights"> Lampu</label><span id="time"></span></div>
+<input id="scrub" type="range" min="0" max="6" step=".01" value="0" aria-label="Waktu"></div>
+<div id="status" role="status"></div>
+</section><aside>
+<small>GARASI &nbsp; / &nbsp; 01</small>
+<h1 id="title"></h1><p id="detail"></p><p id="note"></p>
+<a class="link primary" id="zip" download>Unduh ZIP Render Studio</a>
+<a class="link" id="source">Sumber Blender</a>
+<p>Buka satu ZIP di Render Studio untuk memutar demo. Model GLB ada di dalam folder models.</p>
+</aside></main>
+<div class="row"><h2>Koleksi kendaraan</h2><a class="link" href="jalan.zip" download>Uji jalan bersama • ZIP ↓</a></div><div id="fleet"></div>
+<a href="https://github.com/hafidzubaidillah/hafiz-3d-studio/tree/main/assets/vehicles">Catatan teknis dan referensi ↗</a>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./garage.mjs?v=1"></script></html>
