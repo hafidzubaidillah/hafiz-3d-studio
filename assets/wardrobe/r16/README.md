@@ -1,5 +1,13 @@
 # HAFIZ Studio R16 · kain dinamis
 
+## R16.3 · ekspresi Sky dan Rose
+
+[Buka demo ekspresi](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html?ekspresi=1). Pilih satu dari 21 ekspresi untuk setiap karakter atau gunakan Demo 6 emosi. Demo membagi durasi klip menjadi tujuh bagian yang sama dari senyum, bingung, kaget, marah, sedih, tertawa hingga kembali tersenyum. Gunakan penggeser waktu untuk membandingkan pose.
+
+Pilihan disimpan di GLB saat ZIP diunduh. Wajah tetap memakai tekstur R11 untuk senyum. Mode demo memakai pergantian langsung (STEP) dengan satu permukaan kepala untuk kontak kain. Tidak ada sinkronisasi audio. Pratinjau wajah memerlukan WebGL 2. Variasi emosi mengacu pada [contoh お紡つむ di foriio](https://www.foriio.com/otsumugitsumu/wk_AeB2sRMMVFzU5tMDRmC00L03YRtgJ3Q78I2cLtwaDTUSYZrxXA). Semua bentuk tambahan digambar melalui kode, tanpa menyertakan ilustrasi referensi.
+
+Uji demo setelah memilih Demo 6 emosi pada kedua tokoh dan mengekstrak ZIP dengan perintah `node assets/wardrobe/r16/expression-test.mjs models/Sky.glb models/Rose.glb` dari root repo.
+
 ## R16.2 · rok sekolah panjang
 
 [Buka seragam Rose dengan hijab Gading](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html?sekolah=1). Rok abu-abu berlipit mencapai mata kaki dan melipat di atas lutut saat duduk. Pilihan hijab dapat diganti atau dilepas sebelum mengunduh ZIP.

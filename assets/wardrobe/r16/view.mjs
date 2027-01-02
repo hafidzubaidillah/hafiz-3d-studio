@@ -1,3 +1,4 @@
+import {express,expressions} from './expression.mjs?v=16.3'
 import {hijab,shades} from './hijab.mjs?v=16.2'
 import {cloth} from './cloth.mjs?v=16.0'
 import {wire} from './wire.mjs?v=16.0'
@@ -58,7 +59,16 @@ async function init(){
  if(new URLSearchParams(location.search).has('sekolah')){
   pick[1].value='Sekolah';scarf.value=shades.Gading;angle.value=0
  }
- mode.value='Rangkaian'
+ const faces=[$('faceSky'),$('faceRose')]
+ const demo=new URLSearchParams(location.search).has('ekspresi')
+ for(const select of faces){
+  for(const mood of expressions)select.add(new Option(mood,mood))
+  select.add(new Option('Demo 6 emosi','Demo'))
+  if(demo)select.value='Demo'
+ }
+ if(demo){angle.value=0;scarf.value=shades.Gading}
+ mode.value=demo?'Napas':'Rangkaian'
+ if(!renderer)$('note').textContent='Wajah 3D memerlukan WebGL 2. Ekspresi tetap disimpan di ZIP.'
  let seconds=0,playing=true,prev=0,dirty=true
  function dispose(actor){
   actor.fabric.dispose();scene.remove(actor.root)
@@ -80,11 +90,11 @@ async function init(){
  let busy=false
  function lock(on){
   busy=on
-  for(const e of [...pick,scarf,$('download'),mode])e.disabled=on
+  for(const e of [...pick,...faces,scarf,$('download'),mode])e.disabled=on
  }
  async function load(i){
   const body=rig(bases[i],pick[i].value,labels[i])
-  const bytes=i===1?hijab(body,scarf.value):body
+  const bytes=await express(i===1?hijab(body,scarf.value):body,faces[i].value)
   const result=await new GLTFLoader().parseAsync(bytes.buffer,'')
   const root=result.scene
   root.position.x=i?.51:-.51
@@ -95,12 +105,12 @@ async function init(){
  }
  await load(0);await load(1);lock(false)
  function remember(){
-  for(const p of [...pick,scarf])p.dataset.previous=p.value
+  for(const p of [...pick,...faces,scarf])p.dataset.previous=p.value
  }
  remember()
- for(const [i,p] of [pick[0],pick[1],scarf].entries())p.onchange=async()=>{
+ for(const [i,p] of [...pick,...faces,scarf].entries())p.onchange=async()=>{
   lock(true)
-  try{await load(i===0?0:1);remember();resetFabric=true}
+  try{await load(i===0||i===2?0:1);remember();resetFabric=true}
   catch(e){$('note').textContent='Set gagal dimuat. '+e.message;p.value=p.dataset.previous}
   finally{lock(false)}
  }
@@ -110,7 +120,7 @@ async function init(){
   const rate=film.hidden?60:24
   jump(Math.max(0,Math.min(clips[mode.value],(Math.round(seconds*rate)+sign)/rate)))
  }
- $('marks').hidden=false
+ $('marks').hidden=mode.value!=='Rangkaian'
  for(const b of $('marks').children)b.onclick=()=>jump(+b.dataset.at)
  mode.onchange=()=>{
   $('marks').hidden=mode.value!=='Rangkaian'
@@ -170,7 +180,7 @@ async function init(){
  }
  function frame(now){
   const w=stage.clientWidth,h=stage.clientHeight,d=clips[mode.value],tag=[w,h,angle.value,show.checked].join('/')
-  const available=!scarf.value&&+wind.value===0&&!renderer&&!videoFailed&&mode.value==='Rangkaian'&&pick.every(p=>p.value==='Sekolah')
+  const available=faces.every(f=>f.value==='Senyum')&&!scarf.value&&+wind.value===0&&!renderer&&!videoFailed&&mode.value==='Rangkaian'&&pick.every(p=>p.value==='Sekolah')
   if(!renderer){
    show.disabled=!available
    if(!available)show.checked=true
