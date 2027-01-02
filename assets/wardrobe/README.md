@@ -1,4 +1,8 @@
-# HAFIZ Studio · Sky dan Rose · R7–R15
+# HAFIZ Studio · Sky dan Rose · R7–R16
+
+## R16 · kain dinamis untuk Sky dan Rose
+
+[Buka Studio Kain](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html) · [Cara kerja, hasil dan batas uji](r16/README.md)
 
 ## R15.1 · perpindahan berat badan dan gerak maju
 

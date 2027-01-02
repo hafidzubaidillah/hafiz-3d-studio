@@ -50,7 +50,9 @@ export async function customScene(q,zip){
     throw Error('Check title, duration, aspect, background and models/objects');
   const scene=new T.Scene(),root=buildObjects(objects),aim=new T.Group(),eye=new T.Group();
   scene.add(root);
-  const mixers=[];
+  const mixers=[],garments=[];
+  const wind=q.clothWind??0;
+  let clothTime;
   try{
     scene.background=new T.Color(background);
     const visual=q.visual??{};
@@ -134,6 +136,8 @@ export async function customScene(q,zip){
     const fov=camera.fov??40;
     if(!Number.isFinite(fov)||fov<10||fov>100) throw Error('Camera FOV 10–100');
     let total=0;
+    const textile=q.clothVersion===16?await import('../assets/wardrobe/r16/cloth.mjs?v=16.0'):null;
+    if(textile&&(!Number.isFinite(wind)||Math.abs(wind)>1||models.length>2))throw Error('R16 requires wind in [-1,1] and at most two actors');
     const plans=models.map(m=>{
       if(typeof m.id!=='string'||!/^[-\w]{1,80}$/.test(m.id)||typeof m.file!=='string'||
         !/^models\/[\w .-]+\.glb$/i.test(m.file)) throw Error('Use an ID and models/name.glb');
@@ -155,6 +159,7 @@ export async function customScene(q,zip){
       const glb=await readGLB(entry);
       node.add(glb.scene);
       glb.scene.traverse(n=>{if(n.isMesh)n.castShadow=n.receiveShadow=true});
+      if(textile)garments.push(textile.cloth(glb.scene));
       if(m.clip!==undefined){
         const clip=glb.animations.find(a=>a.name===m.clip);
         if(!clip) throw Error(m.id+' clips: '+(glb.animations.map(a=>a.name).join(', ')||'none'));
@@ -173,6 +178,11 @@ export async function customScene(q,zip){
         light.color.copy(a.color).lerp(b.color,u);
       }
       for(const mixer of mixers)mixer.setTime(t);
+      if(garments.length&&t!==clothTime){
+        scene.updateMatrixWorld(true);
+        for(const garment of garments)garment.simulate(t,{wind,reset:t===0});
+        clothTime=t;
+      }
       if(scene.userData.environmentSetup){const setup=scene.userData.environmentSetup;delete scene.userData.environmentSetup;setup(r)}
       cam.position.copy(eye.position);cam.lookAt(aim.position);
       cam.fov=fov;cam.updateProjectionMatrix();const previous=r.toneMappingExposure;r.toneMappingExposure=exposure;try{wrap(scene,()=>{

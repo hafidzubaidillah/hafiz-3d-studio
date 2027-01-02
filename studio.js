@@ -299,7 +299,7 @@ if(/\.zip$/i.test(f.name)){
  z=await JSZip.loadAsync(f);
  if(Object.values(z.files).reduce((n,e)=>n+(e.dir?0:e._data.uncompressedSize),0)>150*1024*1024)throw Error('Expanded ZIP exceeds 150 MiB');const entry=z.file('project.json');if(!entry)throw Error('ZIP needs project.json');q=JSON.parse(await entry.async('string'));let a=z.file('audio/narration.mp3')||z.file('audio/narration.wav');if(!a){a=z.file('audio/soundtrack.mp3')||z.file('audio/soundtrack.wav');role='soundtrack'}if(a){audioLabel=a.name; b=await decode(await a.async('blob'))}}else q=JSON.parse(await f.text());if(q.format==='hafiz-custom-v1'){
  if((q.wearables!==undefined||q.clothPanels!==undefined))throw Error('Wearables require a built-in cast');
- const {customScene}=await import('./engine/custom.js?v=5.3.69');
+ const {customScene}=await import('./engine/custom.js?v=5.3.69-r16');
  validateLook(q);const candidate=await customScene(q,z);
  stage52?.dispose();stage52=null;classroom?.dispose();classroom=null;independent?.dispose();scenery?.dispose();scenery=null;effects?.dispose();effects=null;independent=candidate;p=q;tracks=candidate.tracks;
  $('ratio').value=p.aspect==='portrait'?'tall':'wide';size();
