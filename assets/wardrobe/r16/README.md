@@ -1,5 +1,13 @@
 # HAFIZ Studio R16 · kain dinamis
 
+## R16.4 · kedipan dan peralihan ekspresi
+
+[Buka pratinjau](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html?ekspresi=1). Gunakan **Kedip Sky** dan **Kedip Rose** untuk mengatur masing-masing tokoh. Centang keduanya saat menjalankan uji demo di bawah. Matikan untuk mempertahankan ekspresi statis atau pergantian langsung R16.3.
+
+Senyum, Ceria, Puas, Bingung, Kaget, Marah, Kesal, Sedih dan Terharu memakai kedipan otomatis. Pose mata tertutup, kedip satu mata dan efek grafis dipertahankan. Jadwal mengikuti waktu klip. Kedipan pertama Sky dimulai pada detik 1,13 dan Rose pada 1,88 jika waktu tersisa cukup untuk membuka mata kembali. Satu kedipan berlangsung 190 milidetik.
+
+Demo memakai enam emosi yang sama dengan R16.3. Klip mulai 2,4 detik memakai pose peralihan saat kelopak turun dan terbuka. Klip singkat memakai pergantian langsung. Setiap pose ditampilkan melalui kanal STEP standar GLB. Posisi wajah dapat ditinjau ulang dengan penggeser waktu. Tidak ada interpolasi bentuk mulut atau sinkronisasi suara. Aktifkan WebGL 2 untuk melihat wajah di Studio.
+
 ## R16.3 · ekspresi Sky dan Rose
 
 [Buka demo ekspresi](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html?ekspresi=1). Pilih satu dari 21 ekspresi untuk setiap karakter atau gunakan Demo 6 emosi. Demo membagi durasi klip menjadi tujuh bagian yang sama dari senyum, bingung, kaget, marah, sedih, tertawa hingga kembali tersenyum. Gunakan penggeser waktu untuk membandingkan pose.

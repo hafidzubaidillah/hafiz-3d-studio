@@ -2,6 +2,18 @@ import {inspect} from '../r15/rig.mjs?v=15.2'
 export const expressions=['Senyum','Bingung','Kaget','Marah','Sedih','Tertawa','Ceria','Girang','Terbahak','Menangis','Terharu','Kesal','Hampa','Pusing','Bengong','Kagum','Puas','Syok','Kedip','Tidur','Suka']
 const sequence=['Senyum','Bingung','Kaget','Marah','Sedih','Tertawa','Senyum']
 
+function eyebrow(mood,mirror){
+  const sad=mood==='Sedih',sob=mood==='Menangis',stun=mood==='Syok'
+  const angry=mood==='Marah',annoyed=mood==='Kesal',shock=mood==='Kaget'
+  const high=mood==='Bingung'&&!mirror,laugh=mood==='Tertawa'
+  if(['Senyum','Ceria','Puas','Terharu'].includes(mood))return 'M123 245Q158 229 205 250L205 257Q163 239 123 245'
+  return sad||sob||stun?'M124 250Q164 244 206 219Q205 237 124 250':
+   angry||annoyed?'M118 235Q139 235 216 264L211 275Q157 250 118 235':
+   shock||high?'M123 237Q159 200 207 223L206 231Q160 212 123 237':
+   laugh?'M128 254Q166 218 208 252Q166 232 128 254':
+   'M129 236Q174 228 208 252L205 259Q165 235 129 236'
+}
+
 // Coordinates in the R11 510-unit UV portrait. Preserve original irises and blush.
 async function paint(source,rose,mood){
  const canvas=document.createElement('canvas')
@@ -63,11 +75,7 @@ async function paint(source,rose,mood){
   c.fillStyle=base;c.fillRect(88,208,154,90)
   path('M101 295H240V343H147Q116 338 101 295Z',base)
   const high=puzzled&&!mirror
-  const brow=sad||sob||stun?'M124 250Q164 244 206 219Q205 237 124 250':
-   angry||annoyed?'M118 235Q139 235 216 264L211 275Q157 250 118 235':
-   shock||high?'M123 237Q159 200 207 223L206 231Q160 212 123 237':
-   laugh?'M128 254Q166 218 208 252Q166 232 128 254':
-   'M129 236Q174 228 208 252L205 259Q165 235 129 236'
+  const brow=eyebrow(mood,mirror)
   path(brow,ink)
   if(mood==='Girang'){
    path('M132 269L217 300L132 323',null,ink,16)
@@ -160,10 +168,69 @@ async function encode(canvas){
  return new Uint8Array(await blob.arrayBuffer())
 }
 
+// Draw only the moving lid. Brows, mouth and cheeks belong to the current pose.
+const natural=new Set(['Senyum','Ceria','Puas','Bingung','Kaget','Marah','Kesal','Sedih','Terharu'])
+function lid(source,rose,closed,mood){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=768
+ const c=canvas.getContext('2d')
+ c.scale(768/510,768/510)
+ c.drawImage(source,0,0,510,510)
+ const skin=c.getImageData(0,0,1,1).data
+ const color='rgb('+Array.from(skin.slice(0,3)).join(',')+')'
+ for(let i=0;i<2;i++){
+  c.save()
+  if(i){c.translate(510,0);c.scale(-1,1)}
+  c.fillStyle=color
+  c.fill(new Path2D('M85 205H242V344H146Q107 337 85 305Z'))
+  c.fillStyle='#2e192b'
+  c.fill(new Path2D(eyebrow(mood,i===1)))
+  // Recover the original lower iris through a narrow almond opening.
+  if(!closed){
+   c.save()
+   c.clip(new Path2D('M112 295Q169 291 232 306Q178 360 112 295'))
+   c.drawImage(source,0,0,510,510)
+   c.restore()
+  }
+  c.fillStyle='#2e192b'
+  c.fill(new Path2D(closed?'M109 299Q167 326 232 303Q178 342 109 299':'M104 287Q170 286 232 306Q170 296 116 300Z'))
+  if(rose)c.fill(new Path2D(closed?'M139 310L101 306L121 298Z':'M139 292L99 279L115 299Z'))
+  c.restore()
+ }
+ return encode(canvas)
+}
+
+// Absolute times keep seeking deterministic. Do not blink on every cut.
+export function schedule(choice,duration,rose,enabled=true){
+ const states=[[0,choice==='Demo'?'Senyum':choice]]
+ const put=(t,name)=>states.push([t,name])
+ if(choice==='Demo'){
+  const step=duration/sequence.length
+  for(let i=1;i<sequence.length;i++){
+   const from=sequence[i-1],to=sequence[i]
+   const t=i*step+(rose?.075:-.045)*step
+   const span=Math.min(.095,step*.28)
+   if(enabled&&duration>=2.4){
+    if(natural.has(from))put(t-span,from+'_Half')
+    if(i===(rose?3:1)||i===5)put(t-span*.5,from+'_Closed')
+    if(natural.has(to))put(t,to+'_Half')
+    put(t+span*.72,to)
+   }else put(i*step,to)
+  }
+ }else if(enabled&&natural.has(choice)){
+  const gaps=rose?[3.6,2.7,4.2]:[2.9,4.1,3.4]
+  let i=0
+  for(let t=rose?1.88:1.13;t+.19<duration;t+=gaps[i++%gaps.length]){
+   put(t,choice+'_Half');put(t+.05,choice+'_Closed')
+   put(t+.11,choice+'_Half');put(t+.19,choice)
+  }
+ }
+ return states
+}
 // One visible portrait at a time. STEP tracks work in a standard GLB mixer
 // without loading any Studio-specific code in the player.
-export async function express(bytes,choice){
- if(choice==='Senyum')return bytes
+export async function express(bytes,choice,enabled=true){
+ if(choice==='Senyum'&&!enabled)return bytes
  const demo=choice==='Demo'
  if(!demo&&!expressions.includes(choice))throw Error('Ekspresi tidak dikenal')
  const {doc:g,raw}=inspect(bytes)
@@ -172,16 +239,21 @@ export async function express(bytes,choice){
  const node=g.nodes[index],mesh=g.meshes[node.mesh],mat=g.materials[mesh.primitives[0].material]
  const tex=g.textures[mat.pbrMetallicRoughness.baseColorTexture.index]
  const image=g.images[tex.source],v=g.bufferViews[image.bufferView]
+ const rose=image.name==='female-neutral'
+ const tracks=g.animations.map(clip=>{
+  const duration=Math.max(...clip.samplers.map(s=>g.accessors[s.input].max[0]))
+  return schedule(choice,duration,rose,enabled)
+ })
+ const poses=[...new Set(tracks.flatMap(track=>track.map(([,pose])=>pose)))]
+ const animated=poses.length>1
  const source=await createImageBitmap(new Blob([raw.subarray(v.byteOffset,v.byteOffset+v.byteLength)],{type:image.mimeType}))
  const chunks=[raw],nodes=[]
  // Cloth uses Part_Head as a permanent collision surface. Keep its transform
  // invertible and hide only the material, never the collision geometry.
- if(demo){
+ if(animated){
   const mask=g.materials.push({name:'HeadCollision',alphaMode:'MASK',alphaCutoff:.5,
    pbrMetallicRoughness:{baseColorFactor:[0,0,0,0]}})-1
   node.mesh=g.meshes.push({name:'HeadCollision',primitives:[{...mesh.primitives[0],material:mask}]})-1
-  const smile=g.nodes.push({name:'Face_Senyum',mesh:g.meshes.indexOf(mesh)})-1
-  head.children.push(smile);nodes.push(smile)
  }
  let size=raw.length
  function append(data){
@@ -191,25 +263,36 @@ export async function express(bytes,choice){
   return view
  }
  try{
-  for(const mood of demo?sequence.slice(1,-1):[choice]){
-   const bufferView=append(await paint(source,image.name==='female-neutral',mood))
-   if(!demo){image.bufferView=bufferView;image.mimeType='image/png';break}
+  const cache=new Map()
+  for(const mood of poses){
+   const [base,phase]=mood.split('_')
+   if(!cache.has(base)){
+    const png=base==='Senyum'?null:await paint(source,rose,base)
+    cache.set(base,png)
+   }
+   let png=cache.get(base)
+   if(phase){
+    const open=png?await createImageBitmap(new Blob([png],{type:'image/png'})):source
+    try{png=await lid(open,rose,phase==='Closed',base)}finally{if(open!==source)open.close()}
+   }
+   const bufferView=png?append(png):image.bufferView
+   if(!animated){image.bufferView=bufferView;image.mimeType='image/png';break}
    const name='Face_'+mood
    const sourceId=g.images.push({name,mimeType:'image/png',bufferView})-1
    const texture=g.textures.push({...tex,source:sourceId})-1
    const m=structuredClone(mat);m.name=name;m.pbrMetallicRoughness.baseColorTexture.index=texture
    const material=g.materials.push(m)-1
    const id=g.meshes.push({name,primitives:[{...mesh.primitives[0],material}]})-1
-   const child=g.nodes.push({name,mesh:id,scale:[0,0,0]})-1
+   const child=g.nodes.push({name,mesh:id,scale:Array(3).fill(Number(!nodes.length))})-1
    head.children.push(child);nodes.push(child)
   }
  }finally{source.close()}
- if(demo)for(const clip of g.animations){
-  const duration=Math.max(...clip.samplers.map(s=>g.accessors[s.input].max[0]))
-  const times=new Float32Array(sequence.map((_,i)=>duration*i/sequence.length))
+ if(animated)for(const [k,clip] of g.animations.entries()){
+  const track=tracks[k]
+  const times=new Float32Array(track.map(([t])=>t))
   const input=g.accessors.push({bufferView:append(times),type:'SCALAR',componentType:5126,count:times.length,min:[0],max:[times.at(-1)]})-1
   nodes.forEach((id,i)=>{
-   const scale=new Float32Array(sequence.flatMap(m=>Array(3).fill(Number(m===sequence[i]))))
+   const scale=new Float32Array(track.flatMap(([,m])=>Array(3).fill(Number(m===poses[i]))))
    const output=g.accessors.push({bufferView:append(scale),type:'VEC3',componentType:5126,count:times.length})-1
    const sampler=clip.samplers.push({input,output,interpolation:'STEP'})-1
    clip.channels.push({sampler,target:{node:id,path:'scale'}})

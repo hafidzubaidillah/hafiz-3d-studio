@@ -1,4 +1,4 @@
-import {express,expressions} from './expression.mjs?v=16.3'
+import {express,expressions} from './expression.mjs?v=16.4'
 import {hijab,shades} from './hijab.mjs?v=16.2'
 import {cloth} from './cloth.mjs?v=16.0'
 import {wire} from './wire.mjs?v=16.0'
@@ -60,6 +60,7 @@ async function init(){
   pick[1].value='Sekolah';scarf.value=shades.Gading;angle.value=0
  }
  const faces=[$('faceSky'),$('faceRose')]
+ const blinks=[$('blinkSky'),$('blinkRose')]
  const demo=new URLSearchParams(location.search).has('ekspresi')
  for(const select of faces){
   for(const mood of expressions)select.add(new Option(mood,mood))
@@ -90,29 +91,31 @@ async function init(){
  let busy=false
  function lock(on){
   busy=on
-  for(const e of [...pick,...faces,scarf,$('download'),mode])e.disabled=on
+  for(const e of [...pick,...faces,...blinks,scarf,$('download'),mode])e.disabled=on
  }
  async function load(i){
   const body=rig(bases[i],pick[i].value,labels[i])
-  const bytes=await express(i===1?hijab(body,scarf.value):body,faces[i].value)
+  const bytes=await express(i===1?hijab(body,scarf.value):body,faces[i].value,blinks[i].checked)
   const result=await new GLTFLoader().parseAsync(bytes.buffer,'')
   const root=result.scene
   root.position.x=i?.51:-.51
   const bones=joints.map(n=>root.getObjectByName(n))
-  const actor={fabric:cloth(root),root,bones,bytes,clips:result.animations,mixer:new T.AnimationMixer(root)}
+  const portraits=root.getObjectByName('Head').children.filter(o=>o.name.startsWith('Face_'))
+  const actor={fabric:cloth(root),root,bones,portraits,bytes,clips:result.animations,mixer:new T.AnimationMixer(root)}
   if(actors[i])dispose(actors[i])
   actors[i]=actor;scene.add(root);switchTo(actor,mode.value,false);dirty=true
  }
  await load(0);await load(1);lock(false)
- function remember(){
-  for(const p of [...pick,...faces,scarf])p.dataset.previous=p.value
- }
- remember()
- for(const [i,p] of [...pick,...faces,scarf].entries())p.onchange=async()=>{
-  lock(true)
-  try{await load(i===0||i===2?0:1);remember();resetFabric=true}
-  catch(e){$('note').textContent='Set gagal dimuat. '+e.message;p.value=p.dataset.previous}
-  finally{lock(false)}
+ const controls=[[pick[0],faces[0],blinks[0]],[pick[1],faces[1],blinks[1],scarf]]
+ for(const [i,fields] of controls.entries())for(const field of fields){
+  const key=field.type==='checkbox'?'checked':'value'
+  let previous=field[key]
+  field.onchange=async()=>{
+   lock(true)
+   try{await load(i);previous=field[key];resetFabric=true}
+   catch(e){$('note').textContent='Set gagal dimuat. '+e.message;field[key]=previous}
+   finally{lock(false)}
+  }
  }
  function play(on){playing=on;$('play').textContent=on?'Jeda':'Putar';dirty=true}
  for(const id of ['wind','play','seek','prevFrame','nextFrame','show'])$(id).disabled=false
@@ -224,6 +227,8 @@ async function init(){
    for(const actor of actors){
     actor.root.rotation.y=+angle.value*Math.PI/180
     evaluate(actor,Math.min(seconds,d-1e-5),fade)
+    // Skip draw calls for collapsed GLB portraits in the WebGL preview.
+    for(const portrait of actor.portraits)portrait.visible=portrait.scale.x>0
     // Track each Root independently, without cancelling the exported stride.
     const z=actor.bones[0].position.z,theta=actor.root.rotation.y
     actor.root.position.set((actor===actors[0]?-.51:.51)-z*Math.sin(theta),0,-z*Math.cos(theta))
