@@ -1,7 +1,7 @@
 const all=[
  ['scoopy','Scoopy Prestige Green','Honda Scoopy • Seri 02. Jok bertingkat, velg lima palang, lampu LED terpisah dan panel digital.'],
  ['ninja','Ninja ZX-25R ABS SE','Kawasaki 2023 • Seri 02. Fairing hijau, empat pipa header, rem cakram dan panel TFT.'],
- ['avanza','Toyota Avanza','MPV tiga baris dengan empat pintu samping.'],
+ ['avanza','Toyota Avanza','1.5 G CVT • Seri 02. Tujuh kursi, setir kanan, empat pintu samping dan pintu bagasi.'],
  ['supra','Toyota GR Supra','Kupe dua kursi dengan kap panjang dan dua knalpot.'],
  ['carry','Suzuki Carry Pickup','Kabin dua kursi dan bak dengan pintu belakang berengsel.'],
  ['laguna','Laguna 01','Sepeda kota dengan keranjang depan. Demo putar tanpa kayuhan.'],
@@ -24,10 +24,10 @@ function select(i){
  $('title').textContent=name
  $('detail').textContent=desc
  $('note').textContent=old?'Aset asli dari koleksi HAFIZ.':'Model interpretasi tanpa logo. Mode 3D memperagakan roda dan kemudi'+(i>1?' serta pintu.':'.')
- $('zip').href=key+'.zip'+(i<2?'?v=2':'')
- $('source').href=old?'https://github.com/hafidzubaidillah/hafiz-3d-studio/tree/main/assets/handoff':key+'-source.zip'+(i<2?'?v=2':'')
+ $('zip').href=key+'.zip'+(i<=2?'?v=2':'')
+ $('source').href=old?'https://github.com/hafidzubaidillah/hafiz-3d-studio/tree/main/assets/handoff':key+'-source.zip'+(i<=2?'?v=2':'')
  $('source').textContent=old?'Panduan pemulihan Blender ↗':'Unduh sumber Blender'
- const angles=i<2?['Depan','Belakang','Kanan','Kemudi','Lampu','Buritan','Kiri','Panel']:i===5?['Utama','Belakang','Keranjang','Studio']:i===6?['Utama','Belakang','Samping','Panel']:['Depan','Belakang','Samping',i>1?'Pintu':'Kemudi']
+ const angles=i===2?['Depan','Belakang','Profil','Pintu','Gril','Buritan','Atas','Bagasi','Dasbor','Kemudi','Kursi','Baris kedua']:i<2?['Depan','Belakang','Kanan','Kemudi','Lampu','Buritan','Kiri','Panel']:i===5?['Utama','Belakang','Keranjang','Studio']:i===6?['Utama','Belakang','Samping','Panel']:['Depan','Belakang','Samping',i>1?'Pintu':'Kemudi']
  buttons('angles',[...angles,'Putar 3D'],j=>{
   stop();stop=()=>{};version++
   $('player').hidden=true;$('photo').hidden=false;$('lights').checked=false
@@ -38,7 +38,7 @@ function select(i){
    }
   })
   else{
-   $('photo').style.backgroundImage='url('+key+(j>=4?'-detail':'')+'.webp'+(i<2?'?v=2':'')+')'
+   $('photo').style.backgroundImage='url('+key+(j>=8?'-cabin':j>=4?'-detail':'')+'.webp'+(i<=2?'?v=2':'')+')'
    $('photo').style.backgroundPosition=(j%2*100)+'% '+(j%4>1?100:0)+'%'
    $('photo').setAttribute('aria-label',name+' • '+angles[j])
   }
@@ -47,7 +47,7 @@ function select(i){
 }
 const fleet=buttons('fleet',all.map(a=>a[1].split(' ').slice(1).join(' ')||a[1]),select)
 fleet.forEach((b,i)=>{
- const thumb=document.createElement('i');thumb.style.backgroundImage='url('+all[i][0]+'.webp'+(i<2?'?v=2':'')+')'
+ const thumb=document.createElement('i');thumb.style.backgroundImage='url('+all[i][0]+'.webp'+(i<=2?'?v=2':'')+')'
  b.textContent=['Scoopy','Ninja','Avanza','Supra','Carry','Laguna','Satria'][i]
  b.prepend(thumb)
 })
@@ -59,7 +59,7 @@ async function preview(key,index,id){
  if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL')
  const [T,{GLTFLoader},{OrbitControls},{default:Zip},res]=await Promise.all([
   import('three'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/controls/OrbitControls.js'),
-  import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'),fetch(key+'.zip'+(index<2?'?v=2':''))])
+  import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'),fetch(key+'.zip'+(index<=2?'?v=2':''))])
  if(id!==version)return
  const zip=await Zip.loadAsync(await res.arrayBuffer())
  const q=JSON.parse(await zip.file('project.json').async('string')),m=q.models[0]
@@ -76,6 +76,24 @@ async function preview(key,index,id){
  const cam=new T.PerspectiveCamera(36,1.5,.01,80)
  cam.position.copy(center).add(new T.Vector3(-2,1.3,-2.75).multiplyScalar(radius))
  const controls=new OrbitControls(cam,r.domElement);controls.target.copy(center);controls.update()
+ const outside=cam.position.clone()
+ $('cameras').replaceChildren()
+ if(key==='avanza'){
+  const views=[
+   [outside.toArray(),center.toArray(),36],
+   [[.373,1.315,-.154],[.31,.99,-.702],79],
+   [[0,1.283,.04],[0,.91,-.76],74],
+   [[0,1.34,-.56],[0,1.05,.86],76]
+  ]
+  buttons('cameras',['Luar','Pengemudi','Dasbor','Lihat belakang'],j=>{
+   const [eye,look,fov]=views[j]
+   cam.position.fromArray(eye)
+   cam.fov=fov
+   cam.updateProjectionMatrix()
+   controls.target.fromArray(look)
+   controls.update()
+  })[0].click()
+ }
  const mixer=new T.AnimationMixer(model)
  if(m.clip)mixer.clipAction(glb.animations.find(a=>a.name===m.clip)).play()
  const lamps=new Map()
@@ -99,6 +117,7 @@ async function preview(key,index,id){
   r.render(scene,cam)
  })
  stop=()=>{
+  $('cameras').replaceChildren()
   r.setAnimationLoop(null);controls.dispose();obs.disconnect();r.domElement.remove()
   $('pause').onclick=$('lights').onchange=$('scrub').oninput=null
   model.traverse(o=>{o.geometry?.dispose();if(o.material){for(const v of Object.values(o.material))if(v?.isTexture)v.dispose();o.material.dispose()}})

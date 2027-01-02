@@ -34,7 +34,7 @@ def drive(data,r):
 with TemporaryDirectory() as path:
  p=Path(path);(p/'models').mkdir()
  models=[];tracks=[];refs=json.loads((here/'references.json').read_text())
- for k,r,x,ref in zip(keys,[.2424,dict(Wheel_Front=.2929,Wheel_Rear=.3059),.311,.332,.285],[-4.4,-2.8,-.6,2.2,5],refs):
+ for k,r,x,ref in zip(keys,[.2424,dict(Wheel_Front=.2929,Wheel_Rear=.3059),.3202,.332,.285],[-4.4,-2.8,-.6,2.2,5],refs):
   name='models/'+k+'.glb'
   with zipfile.ZipFile(here/(k+'.zip')) as z:(p/name).write_bytes(drive(z.read(name),r))
   ref.update(ids=[k],object=ref['name'],estimates='Skala desain dalam meter. Radius ban '+str(r),

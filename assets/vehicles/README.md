@@ -2,13 +2,13 @@
 
 [Buka Garasi](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/vehicles/) · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html)
 
-Pilih kendaraan, periksa empat gambar (delapan untuk Scoopy dan Ninja) atau jalankan Putar 3D pada perangkat WebGL 2. Seret untuk berputar dan gulir untuk memperbesar. Kontrol lampu mengubah emisi material pada model baru, tanpa proyeksi sorot. Tombol ZIP menyediakan proyek hafiz-custom-v1. Ekstrak GLB dari models bila ingin menyusun adegan lain. Berkas *-source.zip khusus Blender, jangan dimuat ke Render Studio.
+Pilih kendaraan, periksa empat gambar (delapan untuk Scoopy dan Ninja, dua belas untuk Avanza) atau jalankan Putar 3D pada perangkat WebGL 2. Seret untuk berputar dan gulir untuk memperbesar. Kontrol lampu mengubah emisi material pada model baru, tanpa proyeksi sorot. Tombol ZIP menyediakan proyek hafiz-custom-v1. Ekstrak GLB dari models bila ingin menyusun adegan lain. Berkas *-source.zip khusus Blender, jangan dimuat ke Render Studio.
 
 | Paket | Isi | Radius ban desain |
 |---|---|---|
 | scoopy.zip | Prestige Green seri 02, ban 100/90-12 | 0,2424 m |
 | ninja.zip | ZX-25R ABS SE seri 02 | depan 0,2929 m dan belakang 0,3059 m |
-| avanza.zip | MPV, 3 baris, 4 pintu | 0,311 m |
+| avanza.zip | 1.5 G CVT seri 02, 7 kursi, 5 pintu | 0,3202 m |
 | supra.zip | Kupe, 2 pintu | 0,332 m |
 | carry.zip | Pikap, 2 pintu, pintu bak | 0,285 m |
 | jalan.zip | Kelima kendaraan melaju 8 m dalam 6 detik | Sesuai model |
@@ -16,6 +16,23 @@ Pilih kendaraan, periksa empat gambar (delapan untuk Scoopy dan Ninja) atau jala
 | satria.zip | Demo asli Suzuki Satria FU V1, menunggu tinjauan | Lihat paket lama |
 
 Model baru adalah interpretasi bergaya sederhana tanpa logo, dengan ukuran perkiraan. Foto pada references.json digunakan untuk mempelajari siluet, tidak dibundel. Nama dan merek milik pemegangnya. Tidak ada klaim lisensi atau persetujuan produsen. Perbedaan bentuk dicatat di review. Kabin, sambungan, engsel dan komponen penggerak disederhanakan. Pemeriksaan visual terbatas pada gambar Blender, belum disetujui untuk pengambilan dekat.
+
+## Avanza 1.5 G CVT seri 02
+
+Ninja ZX-25R seri 02 dan Scoopy seri 02 telah disetujui pemilik proyek. Pertahankan paket dan gambar keduanya. Avanza sedang ditinjau.
+
+[Acuan Toyota Indonesia 2022](https://www.toyota.astra.co.id/sites/default/files/2022-07/brochures/leaflet_avanza_q2_0722.pdf). Enam tautan gambar ada di references.json. Dimensi acuan 4.395 × 1.730 × 1.700 mm dengan jarak sumbu 2.750 mm. Lebar badan nominal diukur tanpa aksesori. Lebar model termasuk spion sekitar 2.130 mm. Radius roda dihitung dari ban 195/60 R16.
+
+- Di Putar 3D pilih kamera luar, pengemudi, dasbor atau lihat belakang. Geser waktu ke detik 4,5 untuk melihat empat pintu dan pintu bagasi terbuka. Lampu belakang bagian dalam dan wiper belakang ikut terangkat.
+- Tujuh SeatTarget tersusun 2+3+2. Titik pertama di kanan depan. Penempatan karakter, sabuk, dan pemeriksaan benturan belum disiapkan. Kemudi dan roda memiliki kurva demo, instrumen serta tombol hanya visual.
+- Untuk memperbarui Avanza saja jalankan dari assets/vehicles setelah semua ZIP kendaraan lain tersedia.
+
+```sh
+blender -b --python-exit-code 1 -P build.py -- avanza
+blender -b avanza.blend --python-exit-code 1 -P studio-avanza.py -- 0,1,2,3,4,5,6,7,8,9,10,11 14
+python3 -c "from pack import *; demo('avanza',2,json.loads((here/'references.json').read_text())[2])"
+python3 drive.py
+```
 
 ## Ninja ZX-25R ABS SE seri 02
 
@@ -59,13 +76,17 @@ D=assets/vehicles
 blender -b --python-exit-code 1 -P $D/build.py -- scoopy ninja avanza supra carry
 blender -b $D/scoopy.blend --python-exit-code 1 -P $D/studio-scoopy.py -- 02136745 18
 blender -b $D/ninja.blend --python-exit-code 1 -P $D/studio-ninja.py -- 72045163 16
+blender -b $D/avanza.blend --python-exit-code 1 -P $D/studio-avanza.py -- 0,1,2,3,4,5,6,7,8,9,10,11 14
 python3 $D/pack.py
 python3 $D/drive.py
 montage $D/scoopy[0-3].jpg -tile 2x2 -geometry 900x600+0+0 -quality 91 $D/scoopy.webp
 montage $D/scoopy[4-7].jpg -tile 2x2 -geometry 900x600+0+0 -quality 91 $D/scoopy-detail.webp
 montage $D/ninja[0-3].jpg -tile 2x2 -geometry 900x600+0+0 -quality 91 $D/ninja.webp
 montage $D/ninja[4-7].jpg -tile 2x2 -geometry 900x600+0+0 -quality 91 $D/ninja-detail.webp
-for k in avanza supra carry; do
+montage $D/avanza[0-3].jpg -tile 2x2 -geometry 900x600+0+0 -quality 91 $D/avanza.webp
+montage $D/avanza[4-7].jpg -tile 2x2 -geometry 900x600+0+0 -quality 91 $D/avanza-detail.webp
+montage $D/avanza8.jpg $D/avanza9.jpg $D/avanza10.jpg $D/avanza11.jpg -tile 2x2 -geometry 900x600+0+0 -quality 91 $D/avanza-cabin.webp
+for k in supra carry; do
   montage "$D/$k"?.jpg -tile 2x2 -geometry 720x480+0+0 -quality 88 "$D/$k.webp"
 done
 npm ci

@@ -44,6 +44,23 @@ for(const id of ['scoopy','ninja','avanza','supra','carry','laguna','satria','ja
     assert(Math.abs(pos('Wheel_Rear').y-.3059)<.0001)
     for(const name of ['HandTarget','HandTarget001','PassengerTarget','FootTarget','Fender','TFT','Silencer','Chain','Shock','Rotor','TailLamp'])assert(obj.getObjectByName(name),name)
    }
+   if(id==='avanza' && !t){
+    const dimensions=new Box3().setFromObject(obj,true).getSize(new Vector3())
+    const pos=name=>obj.getObjectByName(name).getWorldPosition(new Vector3())
+    const seats=[]
+    obj.traverse(o=>{if(o.name.startsWith('SeatTarget'))seats.push(o)})
+    console.log('Avanza incl. mirrors (m)',dimensions.toArray(),seats.length)
+    assert.equal(seats.length,7)
+    assert(Math.abs(dimensions.z-4.395)<.005)
+    assert(Math.abs(dimensions.y-1.7)<.005)
+    assert(Math.abs(pos('Wheel_Front1').z-pos('Wheel_Rear1').z+2.75)<.001)
+    assert(Math.abs(pos('Wheel_Front1').y-.3202)<.001)
+    assert(pos('SteeringWheel').x>0)
+    for(const name of ['CVT','Infotainment','RearWindow','Gauge','RearAir','RearWiper'])assert(obj.getObjectByName(name),name)
+   }
+   if(id==='avanza' && t===4.3){
+    assert(obj.getObjectByName('RearPlate').getWorldPosition(new Vector3()).y>1.6)
+   }
    if(id==='jalan')q.models.forEach(({id},i)=>{
     const vehicle=scene.getObjectByName(id),u=t/6,d=8*u*u*(3-2*u)
     assert(Math.abs(vehicle.position.z-(4-d))<.00001)
@@ -70,8 +87,9 @@ for(const id of ['scoopy','ninja','avanza','supra','carry','laguna','satria','ja
   const bike=['scoopy','ninja'].includes(id)
   assert.equal(count('Wheel_'),bike?2:4)
   assert.equal(count('Steer_'),bike?1:2)
+  if(id==='avanza')assert(moved.has('SteeringWheel'))
   assert.equal(count('Door_'),bike?0:id==='avanza'?4:2)
-  assert.equal(count('Tailgate'),id==='carry'?1:0)
+  assert.equal(count('Tailgate'),['carry','avanza'].includes(id)?1:0)
  }
  console.log(id,size.join(' x '),moved.size)
  stage.dispose()

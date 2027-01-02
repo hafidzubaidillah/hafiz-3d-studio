@@ -21,7 +21,7 @@ def put(n,pos,data=None,par=None):
  if data is None:b.context.view_layer.update()
  return o
 def shape(n,p,m,bm,bev=0,smooth=True):
- if bev:bmesh.ops.bevel(bm,geom=list(bm.edges),offset=bev,segments=4,affect='EDGES',clamp_overlap=True)
+ if bev:bmesh.ops.bevel(bm,geom=list(bm.edges),offset=bev,segments=3 if parent and root.name=='avanza' else 4,affect='EDGES',clamp_overlap=True)
  bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
  for f in bm.faces:f.smooth=smooth
  for e in bm.edges:
@@ -34,11 +34,11 @@ def box(p,d,m,r=.01,n='Panel',rot=(0,0,0)):
  bm=bmesh.new();bmesh.ops.create_cube(bm,size=1,matrix=Matrix.Diagonal(V(d).to_4d()))
  o=shape(n,p,m,bm,min(min(d)*.47,r));o.rotation_euler=rot;return o
 def egg(p,d,m,n='Shell',rot=(0,0,0)):
- bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=32,v_segments=16,radius=1,matrix=Matrix.Diagonal(V(d).to_4d()))
+ bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=24 if root.name=='avanza' else 32,v_segments=12 if root.name=='avanza' else 16,radius=1,matrix=Matrix.Diagonal(V(d).to_4d()))
  o=shape(n,p,m,bm);o.rotation_euler=rot;return o
 def rod(a,c,r,m,n='Bar',end=None):
  u=V(c)-V(a);bm=bmesh.new()
- bmesh.ops.create_cone(bm,cap_ends=True,segments=24,radius1=r,radius2=end or r,depth=u.length)
+ bmesh.ops.create_cone(bm,cap_ends=True,segments=16 if root.name=='avanza' else 24,radius1=r,radius2=end or r,depth=u.length)
  o=shape(n,(V(a)+V(c))/2,m,bm);o.rotation_euler=u.to_track_quat('Z','Y').to_euler();return o
 def loft(n,rows,m,r=0):
  bm=bmesh.new();vs=[[bm.verts.new(p) for p in row] for row in rows]
@@ -76,7 +76,7 @@ def wheel(x,y,r,w,front,side):
  parent=put('Wheel_'+side,p)
  for i in range(145):key(parent,0,i/24,-2*pi*min(1,i/48))
  def disc(x1,x2,rad,m):rod(p+V(X)*x1,p+V(X)*x2,rad,m,'Hub')
- R=r*(.73 if not truck else .61)
+ R=.2032 if root.name=='avanza' else r*(.73 if not truck else .61)
  ring(p,(r+R)/2,(r-R)/2,w,rubber,'Tyre')
  ring(p,R,.011,w*.94,silver)
  disc(-.026,.026,R*.79,metal)
@@ -87,7 +87,7 @@ def wheel(x,y,r,w,front,side):
   ring(p+V(X)*d,R*.92,.005,.006,paint if sport else dark)
   for j in range(10 if car else 6):
    a=j*2*pi/(10 if car else 6)
-   box(p+V((d,R*.55*sin(a),R*.55*cos(a))),(.024,.038,R*.93),silver if j%2 or not sport else dark,.007,'Spoke',(-a+.11,0,0))
+   box(p+V((d,R*.55*sin(a),R*.55*cos(a))),(.024,.038,R*.93),silver if (j%2 or not sport) and (root.name!='avanza' or j%2) else dark,.007,'Spoke',(-a+.11,0,0))
    discpos=p+V((d*.72,R*.66*sin(a),R*.66*cos(a)))
    rod(discpos-V(X)*.009,discpos+V(X)*.009,.009,dark)
   disc(d,d+s*.02,.045,silver)
@@ -332,6 +332,7 @@ def moto():
 
 exec((out/'scoopy.py').read_text())
 exec((out/'ninja.py').read_text())
+exec((out/'avanza.py').read_text())
 
 def build(k):
  global sc,parent,root,paint,dark,metal,seat,silver,gold,rubber,led,red,amber,screen,glass,black,car,sport,truck
@@ -346,7 +347,7 @@ def build(k):
  seat=mat('Seat','753d28' if k=='scoopy' else '3b4251',0,.67)
  led=mat('Headlight','d4f6ff');red=mat('Brake','e51727');amber=mat('Signal','ff8b14')
  screen=mat('Display','248bad');glass=mat('Glass','163451',.29,.132,.72)
- (scoopy if k=='scoopy' else auto if car else ninja)()
+ (avanza if k=='avanza' else scoopy if k=='scoopy' else auto if car else ninja)()
  sc.frame_set(1)
  b.ops.export_scene.gltf(filepath=str(out/(k+'.glb')),export_apply=True,export_extras=True,export_animation_mode='SCENE',export_frame_range=True,export_force_sampling=True)
 
@@ -370,6 +371,6 @@ def stage(k):
   cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
   sc.frame_set(f);sc.render.filepath=str(out/(k+str(i)+'.jpg'))
   if not i:b.ops.wm.save_as_mainfile(filepath=str(out/(k+'.blend')))
-  if k in ('ninja','scoopy'):break
+  if k in ('ninja','scoopy','avanza'):break
   b.ops.render.render(write_still=True)
 for k in sys.argv[sys.argv.index('--')+1:]:build(k)
