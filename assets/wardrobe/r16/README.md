@@ -1,5 +1,9 @@
 # HAFIZ Studio R16 · kain dinamis
 
+## R16.2 · rok sekolah panjang
+
+[Buka seragam Rose dengan hijab Gading](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html?sekolah=1). Rok abu-abu berlipit mencapai mata kaki dan melipat di atas lutut saat duduk. Pilihan hijab dapat diganti atau dilepas sebelum mengunduh ZIP.
+
 ## R16.1 · hijab Rose
 
 [Buka gamis dan hijab Mawar](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html?hijab=1). Pilih **Hijab Rose** untuk mengganti warna atau mengembalikan rambut. Pilihan diterapkan juga saat mengunduh ZIP. Tanpa parameter hijab, halaman tetap dibuka dengan model asli.
@@ -15,7 +19,7 @@ node assets/wardrobe/r16/hijab-test.mjs /path/to/R13.2
 
 [Buka Studio Kain](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html) · [Video Blender](demo.mp4) · [Hasil per set](audit.csv)
 
-Pilih set Sky dan Rose secara terpisah. Gunakan penanda gerakan dan kendali angin samping. Pada perangkat tanpa WebGL 2, set Sekolah dengan klip Rangkaian tanpa angin menggunakan video Blender. Centang tampilan kerangka atau ubah pakaian untuk melihat proyeksi 2D dari geometri kain yang disimulasikan. Untuk melihat rok dari samping, putar tampilan lalu pilih Duduk dan Bangkit.
+Pilih set Sky dan Rose secara terpisah. Gunakan penanda gerakan dan kendali angin samping. Perangkat tanpa WebGL 2 menampilkan proyeksi kain 2D. Video lama dengan rok pendek hanya tersedia sebagai arsip lewat ?arsip=1. Untuk melihat rok dari samping, putar tampilan lalu pilih Duduk dan Bangkit.
 
 ## Apa yang dihitung
 

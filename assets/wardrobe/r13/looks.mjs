@@ -205,10 +205,10 @@ export function tailor(id,rose,emit){
  const pants=rose&&id===14?main:bottom
  const sarong=id===6&&!rose,skirt=rose&&[0,2,3,4,5,6,7,8,13].includes(id)
  if(skirt||sarong){
-  const floor=dress?.084:sarong?.112:id===4||id===3?.129:.267
+  const floor=school?.089:dress?.084:sarong?.112:id===4||id===3?.129:.267
   const count=dress?12:sarong?8:20
   const cloth=(a,t,pad=0)=>{
-   const width=(dress?.231:sarong?.188:.204)-.052*t
+   const width=school?.223-.071*t:(dress?.231:sarong?.188:.204)-.052*t
    const w=pad+(.006+.008*(1-t))*(.7*cos(count*a+.43*t)+.27*sin(2*count*a+.86*t))
    return [(width+w)*sin(a),floor+(.54-floor)*t+.004*cos(5*a)*(1-t),.042+(width*.725+w)*cos(a)]
   }
@@ -216,7 +216,7 @@ export function tailor(id,rose,emit){
    grid(c,144,4,(u,v)=>cloth(u*tau,start+h*v,pad),[17,1])
   }
   grid(dress?main:pants,144,32,(u,v)=>cloth(u*tau,v),[20,10])
-  band(dress?trim:sarong?gold:pants,0,.039)
+  band(dress?trim:sarong?gold:pants,0,school?.024:.039)
   if(dress)band(gold,.052,.01)
   if(sarong){
    for(let j=0;j<8;j++)band(j%2?'59837b':'93a991',.087+.112*j,.025)

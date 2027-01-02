@@ -1,7 +1,7 @@
 import {support} from './support.mjs?v=15.1'
 import {rig as base,inspect} from '../r14/rig.mjs?v=14.0'
 import {clips as previous} from '../r14/motion.mjs?v=14.0'
-import {drape} from "./drape.mjs?v=15.1"
+import {drape} from "./drape.mjs?v=15.2"
 import {controller,seat,joints,clips} from './motion.mjs?v=15.1'
 export {inspect}
 export function rig(bytes,key,label){
@@ -21,7 +21,7 @@ export function rig(bytes,key,label){
   const mesh=g.meshes[n.mesh]
   mesh.weights=[0];mesh.extras={targetNames:['SeatedFold']}
   for(const pr of mesh.primitives){
-   const {delta,min,max}=drape(array(pr.attributes.POSITION),skirt)
+   const {delta,min,max}=drape(array(pr.attributes.POSITION),skirt,key==='Sekolah'&&label==='Rose')
    pr.targets=[{POSITION:add(delta,'VEC3',delta.length/3,{min,max})}]
   }
  }

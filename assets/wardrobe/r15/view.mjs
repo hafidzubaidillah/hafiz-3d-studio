@@ -2,8 +2,8 @@ import {switchTo,evaluate} from './blend.mjs?v=15.1'
 import * as T from 'three'
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'
-import {outfitSource,looks} from '../r14/source.mjs?v=14.0'
-import {rig} from './rig.mjs?v=15.1'
+import {outfitSource,looks} from '../r14/source.mjs?v=14.1'
+import {rig} from './rig.mjs?v=15.2'
 import {clips,joints,gait} from './motion.mjs?v=15.1'
 const $=id=>document.getElementById(id)
 const pick=[$('sky'),$('rose')],angle=$('angle'),status=$('status')

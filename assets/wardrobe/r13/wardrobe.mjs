@@ -1,4 +1,4 @@
-import {tailor,looks} from './looks.mjs?v=13.2'
+import {tailor,looks} from './looks.mjs?v=13.3'
 export {looks}
 // R12 contains a neutral shirt under the hoodie. Preserve the rig and head.
 // Only use this on the two exact source characters.

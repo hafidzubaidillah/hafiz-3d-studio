@@ -1,12 +1,12 @@
-import {hijab,shades} from './hijab.mjs?v=16.1'
+import {hijab,shades} from './hijab.mjs?v=16.2'
 import {cloth} from './cloth.mjs?v=16.0'
 import {wire} from './wire.mjs?v=16.0'
 import {switchTo,evaluate} from '../r15/blend.mjs?v=15.1'
 import * as T from 'three'
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'
-import {outfitSource,looks} from '../r14/source.mjs?v=14.0'
-import {rig} from '../r15/rig.mjs?v=15.1'
+import {outfitSource,looks} from '../r14/source.mjs?v=14.1'
+import {rig} from '../r15/rig.mjs?v=15.2'
 import {clips,joints,gait} from '../r15/motion.mjs?v=15.1'
 const $=id=>document.getElementById(id)
 const pick=[$('sky'),$('rose')],angle=$('angle'),status=$('status')
@@ -43,17 +43,20 @@ async function init(){
   $('windLabel').textContent=+wind.value?(+wind.value>0?'Kanan ':'Kiri ')+Math.abs(+wind.value)+'%':'Tenang'
   dirty=true
  }
- let videoFailed=false,alignVideo=true
+ let videoFailed=!new URLSearchParams(location.search).has('arsip'),alignVideo=true
  function fallback(){videoFailed=true;film.hidden=true;show.checked=true;dirty=true}
  film.onerror=fallback
  film.onloadedmetadata=()=>{dirty=true;alignVideo=true}
- if(!renderer){film.src='r16/demo.mp4?v=16.0';film.muted=true;film.preload='auto'}
+ if(!renderer&&!videoFailed){film.src='r16/demo.mp4?v=16.0';film.muted=true;film.preload='auto'}
  for(const select of pick)for(const [key,name] of looks)select.add(new Option(name,key))
  for(const [id,title] of Object.entries({Rangkaian:'Jalan → lari → jalan → duduk → berdiri',Jalan:'Berjalan maju',Lari:'Berlari maju',Kursi:'Duduk lalu berdiri',Duduk:'Duduk',Berdiri:'Berdiri',Netral:'Pose netral',Napas:'Bernapas',Sapa:'Melambaikan tangan',Raih:'Meraih ke depan',Langkah:'Jalan di tempat',Tekuk:'Menekuk lutut'}))mode.add(new Option(title,id))
  const scarf=$('hijab')
  for(const [label,hex] of Object.entries(shades))scarf.add(new Option(label,hex))
  if(new URLSearchParams(location.search).has('hijab')){
   pick[1].value='Ibadah';scarf.value=shades.Mawar;angle.value=0
+ }
+ if(new URLSearchParams(location.search).has('sekolah')){
+  pick[1].value='Sekolah';scarf.value=shades.Gading;angle.value=0
  }
  mode.value='Rangkaian'
  let seconds=0,playing=true,prev=0,dirty=true
@@ -228,7 +231,7 @@ async function init(){
    const t=seconds
    const title=t<1.8?'Berjalan':t<2.65?'Mempercepat':t<4.1?'Berlari':t<5.16?'Melambat':t<6.1?'Berjalan':t<d-5?'Berhenti':t<d-3.35?'Menurunkan badan':t<d-2?'Duduk':t<d-.24?'Bangkit':'Berdiri'
    $('phase').textContent=mode.value==='Rangkaian'?title+'  ·  '+gait(mode.value,t).z.toFixed(2).replace('.',',')+' m':mode.selectedOptions[0].text
-   status.textContent=video?'Video Blender · Sekolah':renderer?'R16 · Simulasi kain':'Kain dan kerangka · 2D'
+   status.textContent=video?'Arsip R16.0 · Sekolah':renderer?'R16 · Simulasi kain':'Kain dan kerangka · 2D'
    seek.value=seconds/d;$('clock').textContent=[seconds,d].map(v=>v.toFixed(2).replace('.',',')).join(' / ')+' dtk'
    last=tag;dirty=false
   }

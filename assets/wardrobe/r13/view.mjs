@@ -4,7 +4,7 @@ import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'
 import {bakeHoodie} from '../hoodie-r10.mjs?v=10.1'
 import {portrait} from '../r11/portrait.mjs?v=11.1'
 import {hair} from '../r12/hair.mjs?v=12.1'
-import {wardrobe,looks} from './wardrobe.mjs?v=13.2'
+import {wardrobe,looks} from './wardrobe.mjs?v=13.3'
 const $=id=>document.getElementById(id)
 const pick=[$('sky'),$('rose')],angle=$('angle'),status=$('status')
 async function read(path){

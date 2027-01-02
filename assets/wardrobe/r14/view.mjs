@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'
-import {outfitSource,looks} from './source.mjs?v=14.0'
+import {outfitSource,looks} from './source.mjs?v=14.1'
 import {rig} from './rig.mjs?v=14.0'
 import {clips,joints} from './motion.mjs?v=14.0'
 const $=id=>document.getElementById(id)

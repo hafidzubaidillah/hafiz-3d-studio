@@ -1,5 +1,5 @@
 import {BufferGeometry,Float32BufferAttribute,Color} from 'three'
-import {inspect} from '../r15/rig.mjs?v=15.1'
+import {inspect} from '../r15/rig.mjs?v=15.2'
 const {sin,cos,PI,abs}=Math
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 export const shades={Mawar:'#bd6e80',Sage:'#87aaa0',Gading:'#f8e9cf',Nila:'#48537e',Hitam:'#292838'}
