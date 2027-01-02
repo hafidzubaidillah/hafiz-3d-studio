@@ -17,9 +17,16 @@ def drive(data,r):
   d['accessors'].append(a)
   return len(d['accessors'])-1
  times=floats([i/24 for i in range(146)],'SCALAR')
- quat=floats([v for i in range(146) for v in (-sin(distance(i)/(2*r)),0,0,cos(distance(i)/(2*r)))],'VEC4')
- targets=[dict(sampler=0,target=dict(node=j,path='rotation')) for j,o in enumerate(d['nodes']) if o['name'].startswith('Wheel_')]
- d['animations'].append(dict(name='Jalan',samplers=[dict(input=times,output=quat)],channels=targets))
+ samplers=[];targets=[]
+ for idx,node in enumerate(d['nodes']):
+  name=node.get('name','')
+  if not name.startswith('Wheel_'):continue
+  radius=r[name] if isinstance(r,dict) else r
+  if not samplers or isinstance(r,dict):
+   quat=floats([v for i in range(146) for v in (-sin(distance(i)/(2*radius)),0,0,cos(distance(i)/(2*radius)))],'VEC4')
+   samplers.append(dict(input=times,output=quat))
+  targets.append(dict(sampler=len(samplers)-1,target=dict(node=idx,path='rotation')))
+ d['animations'].append(dict(name='Jalan',samplers=samplers,channels=targets))
  d['buffers'][0]['byteLength']=len(binary)
  raw=json.dumps(d,separators=(',',':')).encode()
  raw+=b' '*(-len(raw)%4)
@@ -27,7 +34,7 @@ def drive(data,r):
 with TemporaryDirectory() as path:
  p=Path(path);(p/'models').mkdir()
  models=[];tracks=[];refs=json.loads((here/'references.json').read_text())
- for k,r,x,ref in zip(keys,[.2424,.31,.311,.332,.285],[-4.4,-2.8,-.6,2.2,5],refs):
+ for k,r,x,ref in zip(keys,[.2424,dict(Wheel_Front=.2929,Wheel_Rear=.3059),.311,.332,.285],[-4.4,-2.8,-.6,2.2,5],refs):
   name='models/'+k+'.glb'
   with zipfile.ZipFile(here/(k+'.zip')) as z:(p/name).write_bytes(drive(z.read(name),r))
   ref.update(ids=[k],object=ref['name'],estimates='Skala desain dalam meter. Radius ban '+str(r),

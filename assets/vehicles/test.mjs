@@ -31,6 +31,19 @@ for(const id of ['scoopy','ninja','avanza','supra','carry','laguna','satria','ja
     assert(Math.abs(pos('Wheel_Front').y-.2424)<.0001)
     for(const name of ['HandTarget','HandTarget001','PassengerTarget','FootTarget','FrontFender','Optic','LCD','Muffler','BrakeDisc','CVT'])assert(obj.getObjectByName(name),name)
    }
+   if(id==='ninja' && !t){
+    const pos=name=>obj.getObjectByName(name).getWorldPosition(new Vector3())
+    const dimensions=new Box3().setFromObject(obj,true).getSize(new Vector3())
+    console.log('Ninja ZX-25R (metres)',dimensions.toArray(),pos('SeatTarget').y)
+    assert(Math.abs(dimensions.z-1.98)<.005)
+    assert(Math.abs(dimensions.x-.75)<.005)
+    assert(Math.abs(dimensions.y-1.11)<.005)
+    assert(Math.abs(pos('SeatTarget').y-.785)<.0001)
+    assert(Math.abs(pos('Wheel_Front').z-pos('Wheel_Rear').z+1.38)<.0001)
+    assert(Math.abs(pos('Wheel_Front').y-.2929)<.0001)
+    assert(Math.abs(pos('Wheel_Rear').y-.3059)<.0001)
+    for(const name of ['HandTarget','HandTarget001','PassengerTarget','FootTarget','Fender','TFT','Silencer','Chain','Shock','Rotor','TailLamp'])assert(obj.getObjectByName(name),name)
+   }
    if(id==='jalan')q.models.forEach(({id},i)=>{
     const vehicle=scene.getObjectByName(id),u=t/6,d=8*u*u*(3-2*u)
     assert(Math.abs(vehicle.position.z-(4-d))<.00001)
