@@ -1,5 +1,15 @@
 # HAFIZ Studio R16 · kain dinamis
 
+## R16.5 · dialog dan lirikan
+
+[Buka mode dialog](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html?dialog=1). Mode ini memakai gerakan Bernapas selama empat detik. Ekspresi Senyum menambahkan lirikan ke arah lawan bicara dan alis terangkat. Sakelar lirikan tidak mengubah pengaturan kedipan.
+
+1. Pilih gerakan, ekspresi dan satu pembicara. Masukkan MP3 atau WAV berisi suara bersih.
+2. Pilih awal rekaman dalam detik, lalu tekan **Pakai suara**. Studio memakai durasi klip, memotong audio panjang atau menambahkan hening di akhir audio pendek. Gunakan **Lepas suara** sebelum mengganti pembicara atau gerakan.
+3. Putar, geser waktu, atau unduh ZIP. Gerakan Bernapas dengan suara diekspor memakai kamera dekat. Hanya potongan yang dipilih disimpan sebagai audio/narration.wav mono 24 kHz. Pemrosesan berlangsung di perangkat.
+
+Bukaan mulut menggunakan empat tingkat volume setiap 50 milidetik. Musik dan derau dapat memicu gerakan. Tidak ada pengenalan fonem atau pemisahan pembicara. Animasi mulut hanya terpasang pada klip terpilih. Semua pose memakai kanal STEP glTF. Untuk memeriksa ZIP dialog yang telah diekstrak, jalankan `node assets/wardrobe/r16/dialogue-test.mjs DIREKTORI`.
+
 ## R16.4 · kedipan dan peralihan ekspresi
 
 [Buka pratinjau](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html?ekspresi=1). Gunakan **Kedip Sky** dan **Kedip Rose** untuk mengatur masing-masing tokoh. Centang keduanya saat menjalankan uji demo di bawah. Matikan untuk mempertahankan ekspresi statis atau pergantian langsung R16.3.

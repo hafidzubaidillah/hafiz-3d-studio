@@ -1,3 +1,4 @@
+import {lips} from './dialogue.mjs?v=16.5'
 import {inspect} from '../r15/rig.mjs?v=15.2'
 export const expressions=['Senyum','Bingung','Kaget','Marah','Sedih','Tertawa','Ceria','Girang','Terbahak','Menangis','Terharu','Kesal','Hampa','Pusing','Bengong','Kagum','Puas','Syok','Kedip','Tidur','Suka']
 const sequence=['Senyum','Bingung','Kaget','Marah','Sedih','Tertawa','Senyum']
@@ -200,6 +201,41 @@ function lid(source,rose,closed,mood){
  return encode(canvas)
 }
 
+// Shift the iris inside a fixed eyelid outline. Fade displacement at the
+// corners and lower rim so the skin and lashes stay attached.
+async function glance(source,rose,direction){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=1024
+ const c=canvas.getContext('2d')
+ c.drawImage(source,0,0,1024,1024)
+ const pixels=c.getImageData(0,0,1024,1024),copy=pixels.data.slice()
+ const ramp=t=>Math.max(0,Math.min(1,t))
+ for(let row=420;row<690;row++)for(let col=200;col<825;col++){
+  const x=Math.min(col,1023-col)*510/1024,y=row*510/1024
+  if(x>236)continue
+  const u=(x-175)/60
+  const roof=rose?268+32*u*u:274+14*u+13*u*u
+  const weight=ramp((y-roof)/9)*ramp((335-y)/9)*ramp((58-Math.abs(x-175))/15)
+  const brow=ramp((y-211)/9)*ramp(((rose?254:263)-y)/10)*ramp((220-x)/12)
+  const dx=Math.round(direction*19*weight)
+  const dy=Math.round(((col<512)===(direction>0)?12:6)*brow)
+  if(!dx&&!dy)continue
+  const dest=(row*1024+col)*4,src=dest+(dy*1024-dx)*4
+  for(let j=0;j<3;j++)pixels.data[dest+j]=copy[src+j]
+ }
+ c.putImageData(pixels,0,0)
+ return encode(canvas)
+}
+function attention(track,duration,rose){
+ const start=rose?.56:.33
+ for(let t=start;t+.25<duration;t+=2.42){
+  const end=Math.min(t+.64,duration-.05)
+  if(track.some(([at])=>at>=t-.24&&at<=end+.04))continue
+  track.push([t,rose?'Senyum_Left':'Senyum_Right'],[end,'Senyum'])
+ }
+ return track.sort((a,b)=>a[0]-b[0])
+}
+
 // Absolute times keep seeking deterministic. Do not blink on every cut.
 export function schedule(choice,duration,rose,enabled=true){
  const states=[[0,choice==='Demo'?'Senyum':choice]]
@@ -229,11 +265,11 @@ export function schedule(choice,duration,rose,enabled=true){
 }
 // One visible portrait at a time. STEP tracks work in a standard GLB mixer
 // without loading any Studio-specific code in the player.
-export async function express(bytes,choice,enabled=true){
- if(choice==='Senyum'&&!enabled)return bytes
+export async function express(bytes,choice,enabled=true,dialogue=null,look=true){
+ if(choice==='Senyum'&&!enabled&&!dialogue&&!look)return bytes
  const demo=choice==='Demo'
  if(!demo&&!expressions.includes(choice))throw Error('Ekspresi tidak dikenal')
- const {doc:g,raw}=inspect(bytes)
+ const {doc:g,raw,array}=inspect(bytes)
  const head=g.nodes.find(n=>n.name==='Head')
  const index=head.children.find(i=>g.nodes[i].name.startsWith('Part_Head'))
  const node=g.nodes[index],mesh=g.meshes[node.mesh],mat=g.materials[mesh.primitives[0].material]
@@ -242,7 +278,8 @@ export async function express(bytes,choice,enabled=true){
  const rose=image.name==='female-neutral'
  const tracks=g.animations.map(clip=>{
   const duration=Math.max(...clip.samplers.map(s=>g.accessors[s.input].max[0]))
-  return schedule(choice,duration,rose,enabled)
+  const track=schedule(choice,duration,rose,enabled)
+  return look&&choice==='Senyum'?attention(track,duration,rose):track
  })
  const poses=[...new Set(tracks.flatMap(track=>track.map(([,pose])=>pose)))]
  const animated=poses.length>1
@@ -271,7 +308,8 @@ export async function express(bytes,choice,enabled=true){
     cache.set(base,png)
    }
    let png=cache.get(base)
-   if(phase){
+   if(phase==='Left'||phase==='Right')png=await glance(source,rose,phase==='Right'?1:-1)
+   else if(phase){
     const open=png?await createImageBitmap(new Blob([png],{type:'image/png'})):source
     try{png=await lid(open,rose,phase==='Closed',base)}finally{if(open!==source)open.close()}
    }
@@ -286,6 +324,7 @@ export async function express(bytes,choice,enabled=true){
    const child=g.nodes.push({name,mesh:id,scale:Array(3).fill(Number(!nodes.length))})-1
    head.children.push(child);nodes.push(child)
   }
+  if(dialogue)await lips(g,array,append,mesh.primitives[0],head,source,dialogue)
  }finally{source.close()}
  if(animated)for(const [k,clip] of g.animations.entries()){
   const track=tracks[k]

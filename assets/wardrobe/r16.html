@@ -27,16 +27,25 @@ input{min-width:60px;width:100%;accent-color:#137161}#download{background:#11696
 .breeze{display:flex;justify-content:space-between;align-items:center;margin-top:13px}.breeze label{margin:0}.breeze output{font-size:12px;color:#116961}
 #stage{min-height:560px}#phase{bottom:32px}
 @media(max-width:780px){#stage{min-height:250px;height:47vh}#phase{bottom:12px}}
+details{margin-top:14px;padding:12px;border:1px solid #ccd9d6;border-radius:12px}summary{font-weight:700;cursor:pointer}#start{font:inherit;border:1px solid #ccd9d6;border-radius:12px;padding:11px;box-sizing:border-box}details button{margin-top:10px;font-size:13px;padding:10px 3px}
 </style>
-<main><header><strong>HAFIZ STUDIO · KAIN R16.4</strong><a href="r15.html">Gerak R15.2</a></header>
+<main><header><strong>HAFIZ STUDIO · KAIN R16.5</strong><a href="r15.html">Gerak R15.2</a></header>
 <section><article><div id="stage"><canvas id="surface"></canvas><video id="film" hidden muted playsinline preload="none" aria-label="Render Blender set Sekolah"></video><canvas id="bones"></canvas><span id="status" role="status">Memuat model dasar · 21 MB</span><output id="phase"></output></div>
 <footer><button disabled id="reset">Depan</button><input type="range" disabled id="angle" min="-180" max="180" value="-32" aria-label="Sudut pandang"><button disabled id="back">Belakang</button></footer></article>
 <aside><h1>Sky &amp; Rose</h1><p>Atur wajah setiap tokoh. Pilih Demo 6 emosi untuk melihat perubahan sepanjang klip.</p>
 <div class="pair"><div><label for="faceSky">Ekspresi Sky</label><select disabled id="faceSky"></select><label><input type="checkbox" id="blinkSky" checked disabled> Kedip Sky</label></div><div><label for="faceRose">Ekspresi Rose</label><select disabled id="faceRose"></select><label><input type="checkbox" id="blinkRose" checked disabled> Kedip Rose</label></div></div>
+<label><input type="checkbox" id="look" checked disabled> Lirikan dan alis saat senyum</label>
 <label for="clip">Gerakan</label><select disabled id="clip"></select>
 <div class="row"><button disabled id="play">Jeda</button><output id="clock">0,00 dtk</output><select aria-label="Kecepatan" id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option></select></div>
 <div class="time"><label for="seek">Waktu</label><button id="prevFrame" disabled aria-label="Mundur satu frame">−1 frame</button><button id="nextFrame" disabled aria-label="Maju satu frame">+1 frame</button></div><input type="range" disabled id="seek" min="0" max="1" value="0" step="0.001">
 <nav aria-label="Tinjau fase" id="marks" hidden><button data-at="1.1">Jalan</button><button data-at="3.2">Lari</button><button data-at="5.6">Pelan</button><button data-at="8.9">Duduk</button><button data-at="10.7">Bangkit</button></nav>
+<details id="dialog"><summary>Dialog dan gerak mulut</summary>
+<small>Musik ikut menggerakkan mulut. Gunakan suara bersih. Audio mengikuti durasi gerakan, dipotong atau ditambah hening di akhir.</small>
+<label for="recording">Rekaman lokal</label><input disabled id="recording" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav">
+<div class="pair"><div><label for="speaker">Pembicara</label><select disabled id="speaker"><option value="0">Sky</option><option value="1">Rose</option></select></div>
+<div><label for="start">Awal (detik)</label><input disabled id="start" type="number" min="0" step=".05" value="0"></div></div>
+<div class="pair"><button disabled id="apply">Pakai suara</button><button disabled id="remove">Lepas suara</button></div>
+<small id="voiceInfo" role="status"></small></details>
 <label><input type="checkbox" disabled id="show">Tampilkan kerangka</label>
 <div class="breeze"><label for="wind">Angin samping</label><output id="windLabel">Tenang</output></div>
 <input id="wind" type="range" min="-100" max="100" value="0" step="5" disabled>
@@ -46,4 +55,4 @@ input{min-width:60px;width:100%;accent-color:#137161}#download{background:#11696
 <small id="note">Render Studio R16 menghitung kain saat diputar. Pemutar GLB biasa memakai animasi dasar.</small>
 <p><a href="../../render.html">Render Studio</a> · <a href="r16/demo.mp4">Video contoh</a></p></aside></section></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module" src="./r16/view.mjs?v=16.4"></script></html>
+<script type="module" src="./r16/view.mjs?v=16.5"></script></html>

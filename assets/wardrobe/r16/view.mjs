@@ -1,4 +1,5 @@
-import {express,expressions} from './expression.mjs?v=16.4'
+import {wave,segment,envelope} from './dialogue.mjs?v=16.5'
+import {express,expressions} from './expression.mjs?v=16.5'
 import {hijab,shades} from './hijab.mjs?v=16.2'
 import {cloth} from './cloth.mjs?v=16.0'
 import {wire} from './wire.mjs?v=16.0'
@@ -68,7 +69,9 @@ async function init(){
   if(demo)select.value='Demo'
  }
  if(demo){angle.value=0;scarf.value=shades.Gading}
- mode.value=demo?'Napas':'Rangkaian'
+ const dialog=new URLSearchParams(location.search).has('dialog')
+ if(dialog){$('dialog').open=true;angle.value=0;scarf.value=shades.Gading}
+ mode.value=demo||dialog?'Napas':'Rangkaian'
  if(!renderer)$('note').textContent='Wajah 3D memerlukan WebGL 2. Ekspresi tetap disimpan di ZIP.'
  let seconds=0,playing=true,prev=0,dirty=true
  function dispose(actor){
@@ -88,19 +91,53 @@ async function init(){
  }
  let fade=1,fadeDuration=.46
  function jump(t){fade=1;seconds=t;resetFabric=true;alignVideo=true;play(false)}
+ let voice=null
+ const speaker=$('speaker'),recording=$('recording'),start=$('start'),look=$('look')
+ const voiceControls=[speaker,recording,start,$('apply')]
+ async function setVoice(remove){
+  const previous=voice
+  play(false);lock(true)
+  try{
+   if(remove)voice=null
+   else{
+    const file=recording.files[0]
+    if(!file)throw Error('Pilih rekaman MP3 atau WAV terlebih dahulu.')
+    const rate=24000,duration=clips[mode.value]
+    const decoder=new OfflineAudioContext(1,1,rate)
+    const buffer=await decoder.decodeAudioData(await file.arrayBuffer())
+    const pcm=segment(buffer,start.valueAsNumber,duration)
+    const wav=wave(pcm,rate),url=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}))
+    voice={clip:mode.value,index:+speaker.value,keys:envelope(pcm,rate),wav,url,player:new Audio(url)}
+   }
+   const index=remove?previous.index:voice.index
+   await load(index)
+   if(previous)URL.revokeObjectURL(previous.url)
+   jump(0)
+   $('voiceInfo').textContent=remove?'Suara dilepas.':'Suara '+labels[index]+' siap. Tekan Putar atau unduh ZIP. Lepas suara untuk mengganti klip.'
+  }catch(e){
+   if(voice&&voice!==previous)URL.revokeObjectURL(voice.url)
+   voice=previous
+   $('voiceInfo').textContent='Audio gagal diproses. '+e.message
+  }finally{lock(false)}
+ }
+ $('apply').onclick=()=>setVoice(false)
+ $('remove').onclick=()=>setVoice(true)
+ $('speed').onchange=()=>{if(voice)voice.player.playbackRate=+$('speed').value}
  let busy=false
  function lock(on){
   busy=on
-  for(const e of [...pick,...faces,...blinks,scarf,$('download'),mode])e.disabled=on
+  for(const e of [...pick,...faces,...blinks,scarf,look,$('download')])e.disabled=on
+  for(const e of [...voiceControls,mode])e.disabled=on||!!voice
+  $('remove').disabled=on||!voice
  }
  async function load(i){
   const body=rig(bases[i],pick[i].value,labels[i])
-  const bytes=await express(i===1?hijab(body,scarf.value):body,faces[i].value,blinks[i].checked)
+  const bytes=await express(i===1?hijab(body,scarf.value):body,faces[i].value,blinks[i].checked,voice?.index===i?voice:null,look.checked)
   const result=await new GLTFLoader().parseAsync(bytes.buffer,'')
   const root=result.scene
   root.position.x=i?.51:-.51
   const bones=joints.map(n=>root.getObjectByName(n))
-  const portraits=root.getObjectByName('Head').children.filter(o=>o.name.startsWith('Face_'))
+  const portraits=root.getObjectByName('Head').children.filter(o=>/^(Face_|Mouth_)/.test(o.name))
   const actor={fabric:cloth(root),root,bones,portraits,bytes,clips:result.animations,mixer:new T.AnimationMixer(root)}
   if(actors[i])dispose(actors[i])
   actors[i]=actor;scene.add(root);switchTo(actor,mode.value,false);dirty=true
@@ -117,7 +154,25 @@ async function init(){
    finally{lock(false)}
   }
  }
- function play(on){playing=on;$('play').textContent=on?'Jeda':'Putar';dirty=true}
+ look.onchange=async()=>{
+  lock(true)
+  try{await load(0);await load(1);resetFabric=true}
+  catch(e){look.checked=!look.checked;await load(0);$('note').textContent=e.message}
+  finally{lock(false)}
+ }
+ function play(on){
+  if(voice){
+   const player=voice.player
+   player.pause()
+   if(on){
+    player.playbackRate=+$('speed').value
+    player.currentTime=seconds
+    player.play().catch(e=>{
+     if(e.name!=='AbortError'&&voice?.player===player){play(false);$('voiceInfo').textContent=e.message}
+    })
+   }
+  }
+  playing=on;$('play').textContent=on?'Jeda':'Putar';dirty=true}
  for(const id of ['wind','play','seek','prevFrame','nextFrame','show'])$(id).disabled=false
  for(const [id,sign] of [['prevFrame',-1],['nextFrame',1]])$(id).onclick=()=>{
   const rate=film.hidden?60:24
@@ -140,12 +195,13 @@ async function init(){
   lock(true)
   try{
    const zip=new JSZip(),clip=mode.value
+   if(voice)zip.file('audio/narration.wav',voice.wav)
    const models=actors.map((a,i)=>{
     const file='models/'+labels[i]+'.glb'
     zip.file(file,a.bytes)
     return {id:i?'girl':'boy',file,position:[i?.51:-.51,0,0],clip}
    })
-   zip.file('project.json',JSON.stringify({format:'hafiz-custom-v1',clothVersion:16,clothWind:Number(wind.value)/100,duration:clips[clip],title:'HAFIZ | Kain R16',aspect:'landscape',background:'#dfe9f1',camera:{eye:[0,1.02,4.55],target:[0,.83,0],fov:31},models},null,2))
+   zip.file('project.json',JSON.stringify({format:'hafiz-custom-v1',clothVersion:16,clothWind:Number(wind.value)/100,duration:clips[clip],title:'HAFIZ | Kain R16',aspect:'landscape',background:'#dfe9f1',camera:voice&&clip==='Napas'?{eye:[0,1.2,2.25],target:[0,1.2,0],fov:30}:{eye:[0,1.02,4.55],target:[0,.83,0],fov:31},models},null,2))
    const a=document.createElement('a')
    a.href=URL.createObjectURL(await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}}))
    a.download='HAFIZ-R16-'+clip+'.zip';document.body.append(a);a.click();a.remove()
@@ -183,7 +239,7 @@ async function init(){
  }
  function frame(now){
   const w=stage.clientWidth,h=stage.clientHeight,d=clips[mode.value],tag=[w,h,angle.value,show.checked].join('/')
-  const available=faces.every(f=>f.value==='Senyum')&&!scarf.value&&+wind.value===0&&!renderer&&!videoFailed&&mode.value==='Rangkaian'&&pick.every(p=>p.value==='Sekolah')
+  const available=!voice&&faces.every(f=>f.value==='Senyum')&&!scarf.value&&+wind.value===0&&!renderer&&!videoFailed&&mode.value==='Rangkaian'&&pick.every(p=>p.value==='Sekolah')
   if(!renderer){
    show.disabled=!available
    if(!available)show.checked=true
@@ -203,7 +259,8 @@ async function init(){
    dirty=true
   }
   if(playing){
-   if(!video)seconds+=dt
+   if(voice)seconds=voice.player.ended?d:voice.player.currentTime
+   else if(!video)seconds+=dt
    else if(!alignVideo&&!film.seeking)seconds=film.ended?d:film.currentTime
    if(seconds>=d){seconds=d;play(false)}
   }
@@ -218,10 +275,13 @@ async function init(){
     }
     if(playing&&film.paused&&seconds<d)film.play().catch(e=>{if(e.name!=='AbortError')fallback()})
    }
-   if(overlay.width!==w||overlay.height!==h){
+   const close=mode.value==='Napas'&&(dialog||!!voice)
+   if(overlay.width!==w||overlay.height!==h||camera.userData.close!==close){
+    camera.userData.close=close
+    camera.position.y=close?1.2:.82;camera.updateMatrixWorld()
     overlay.width=w;overlay.height=h
     renderer?.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer?.setSize(w,h,false)
-    const span=Math.max(1.95,2.14*h/w)
+    const span=Math.max(close?1.12:1.95,2.14*h/w)
     camera.left=-span*w/h/2;camera.right=-camera.left;camera.top=span/2;camera.bottom=-camera.top;camera.updateProjectionMatrix()
    }
    for(const actor of actors){
