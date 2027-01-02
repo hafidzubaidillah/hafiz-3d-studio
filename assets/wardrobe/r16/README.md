@@ -1,5 +1,18 @@
 # HAFIZ Studio R16 · kain dinamis
 
+## R16.1 · hijab Rose
+
+[Buka gamis dan hijab Mawar](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html?hijab=1). Pilih **Hijab Rose** untuk mengganti warna atau mengembalikan rambut. Pilihan diterapkan juga saat mengunduh ZIP. Tanpa parameter hijab, halaman tetap dibuka dengan model asli.
+
+Satu bergo dengan pilihan Mawar, Sage, Gading, Nila dan Hitam. Referensi [bergo oval tampak depan, samping dan belakang](https://down-id.img.susercontent.com/file/id-11134207-7r98p-lxcp39dys2yle1) dan [jatuh kain di dada](https://shopee.co.id/Peef-Hijab-Hijab-Bargo-Hamidah-Instant-Menutupi-Dada-i.1161344819.27259389652). Model prosedural orisinal tanpa salinan tekstur foto. Bagian kepala mengikuti tulang Head. Panel bawah mengikuti Head dan Chest dengan simulasi tambahan di R16. Rambut dan telinga disembunyikan di salinan GLB. Tanpa WebGL, proyeksi kain hanya menggambar panel simulasi. Tidak ada animasi melepas hijab. Kontak dengan lengan dan tudung saat bergerak cepat masih perlu tinjauan visual.
+
+Contoh dari root repo setelah menyiapkan direktori R9 seperti di bawah. Uji menggunakan folder hasil ekstraksi ZIP lemari R13.2 yang berisi models/.
+
+```sh
+node assets/wardrobe/r16/build.mjs "$D/r9" "$D/mawar" Ibadah Rangkaian Mawar
+node assets/wardrobe/r16/hijab-test.mjs /path/to/R13.2
+```
+
 [Buka Studio Kain](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/wardrobe/r16.html) · [Video Blender](demo.mp4) · [Hasil per set](audit.csv)
 
 Pilih set Sky dan Rose secara terpisah. Gunakan penanda gerakan dan kendali angin samping. Pada perangkat tanpa WebGL 2, set Sekolah dengan klip Rangkaian tanpa angin menggunakan video Blender. Centang tampilan kerangka atau ubah pakaian untuk melihat proyeksi 2D dari geometri kain yang disimulasikan. Untuk melihat rok dari samping, putar tampilan lalu pilih Duduk dan Bangkit.

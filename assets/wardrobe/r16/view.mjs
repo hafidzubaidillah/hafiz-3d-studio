@@ -1,3 +1,4 @@
+import {hijab,shades} from './hijab.mjs?v=16.1'
 import {cloth} from './cloth.mjs?v=16.0'
 import {wire} from './wire.mjs?v=16.0'
 import {switchTo,evaluate} from '../r15/blend.mjs?v=15.1'
@@ -49,6 +50,11 @@ async function init(){
  if(!renderer){film.src='r16/demo.mp4?v=16.0';film.muted=true;film.preload='auto'}
  for(const select of pick)for(const [key,name] of looks)select.add(new Option(name,key))
  for(const [id,title] of Object.entries({Rangkaian:'Jalan → lari → jalan → duduk → berdiri',Jalan:'Berjalan maju',Lari:'Berlari maju',Kursi:'Duduk lalu berdiri',Duduk:'Duduk',Berdiri:'Berdiri',Netral:'Pose netral',Napas:'Bernapas',Sapa:'Melambaikan tangan',Raih:'Meraih ke depan',Langkah:'Jalan di tempat',Tekuk:'Menekuk lutut'}))mode.add(new Option(title,id))
+ const scarf=$('hijab')
+ for(const [label,hex] of Object.entries(shades))scarf.add(new Option(label,hex))
+ if(new URLSearchParams(location.search).has('hijab')){
+  pick[1].value='Ibadah';scarf.value=shades.Mawar;angle.value=0
+ }
  mode.value='Rangkaian'
  let seconds=0,playing=true,prev=0,dirty=true
  function dispose(actor){
@@ -71,10 +77,11 @@ async function init(){
  let busy=false
  function lock(on){
   busy=on
-  for(const e of [...pick,$('download'),mode])e.disabled=on
+  for(const e of [...pick,scarf,$('download'),mode])e.disabled=on
  }
  async function load(i){
-  const bytes=rig(bases[i],pick[i].value,labels[i])
+  const body=rig(bases[i],pick[i].value,labels[i])
+  const bytes=i===1?hijab(body,scarf.value):body
   const result=await new GLTFLoader().parseAsync(bytes.buffer,'')
   const root=result.scene
   root.position.x=i?.51:-.51
@@ -84,12 +91,16 @@ async function init(){
   actors[i]=actor;scene.add(root);switchTo(actor,mode.value,false);dirty=true
  }
  await load(0);await load(1);lock(false)
- pick.forEach((p,i)=>p.onchange=async()=>{
+ function remember(){
+  for(const p of [...pick,scarf])p.dataset.previous=p.value
+ }
+ remember()
+ for(const [i,p] of [pick[0],pick[1],scarf].entries())p.onchange=async()=>{
   lock(true)
-  try{await load(i)}
-  catch(e){$('note').textContent='Set gagal dimuat. '+e.message;p.value=p.dataset.previous||'Sekolah'}
-  finally{p.dataset.previous=p.value;lock(false)}
- })
+  try{await load(i===0?0:1);remember();resetFabric=true}
+  catch(e){$('note').textContent='Set gagal dimuat. '+e.message;p.value=p.dataset.previous}
+  finally{lock(false)}
+ }
  function play(on){playing=on;$('play').textContent=on?'Jeda':'Putar';dirty=true}
  for(const id of ['wind','play','seek','prevFrame','nextFrame','show'])$(id).disabled=false
  for(const [id,sign] of [['prevFrame',-1],['nextFrame',1]])$(id).onclick=()=>{
@@ -156,7 +167,7 @@ async function init(){
  }
  function frame(now){
   const w=stage.clientWidth,h=stage.clientHeight,d=clips[mode.value],tag=[w,h,angle.value,show.checked].join('/')
-  const available=+wind.value===0&&!renderer&&!videoFailed&&mode.value==='Rangkaian'&&pick.every(p=>p.value==='Sekolah')
+  const available=!scarf.value&&+wind.value===0&&!renderer&&!videoFailed&&mode.value==='Rangkaian'&&pick.every(p=>p.value==='Sekolah')
   if(!renderer){
    show.disabled=!available
    if(!available)show.checked=true
