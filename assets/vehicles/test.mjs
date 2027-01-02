@@ -20,6 +20,17 @@ for(const id of ['scoopy','ninja','avanza','supra','carry','laguna','satria','ja
    scene.updateMatrixWorld(true)
    const obj=scene.getObjectByName(q.models[0].id)
    assert(obj)
+   if(id==='scoopy' && t===0){
+    const pos=name=>obj.getObjectByName(name).getWorldPosition(new Vector3())
+    const dimensions=new Box3().setFromObject(obj,true).getSize(new Vector3())
+    console.log('Scoopy (metres)',dimensions.toArray(),pos('SeatTarget').y)
+    assert(Math.abs(dimensions.z-1.869)<.002)
+    assert(Math.abs(dimensions.x-.693)<.001)
+    assert(Math.abs(pos('SeatTarget').y-.746)<.0001)
+    assert(Math.abs(pos('Wheel_Front').distanceTo(pos('Wheel_Rear'))-1.251)<.0001)
+    assert(Math.abs(pos('Wheel_Front').y-.2424)<.0001)
+    for(const name of ['HandTarget','HandTarget001','PassengerTarget','FootTarget','FrontFender','Optic','LCD','Muffler','BrakeDisc','CVT'])assert(obj.getObjectByName(name),name)
+   }
    if(id==='jalan')q.models.forEach(({id},i)=>{
     const vehicle=scene.getObjectByName(id),u=t/6,d=8*u*u*(3-2*u)
     assert(Math.abs(vehicle.position.z-(4-d))<.00001)

@@ -2,11 +2,11 @@
 
 [Buka Garasi](https://hafidzubaidillah.github.io/hafiz-3d-studio/assets/vehicles/) · [Render Studio](https://hafidzubaidillah.github.io/hafiz-3d-studio/render.html)
 
-Pilih kendaraan, periksa empat gambar atau jalankan Putar 3D pada perangkat WebGL 2. Seret untuk berputar dan gulir untuk memperbesar. Kontrol lampu mengubah emisi material pada model baru, tanpa proyeksi sorot. Tombol ZIP menyediakan proyek hafiz-custom-v1. Ekstrak GLB dari models bila ingin menyusun adegan lain. Berkas *-source.zip khusus Blender, jangan dimuat ke Render Studio.
+Pilih kendaraan, periksa empat gambar (delapan untuk Scoopy) atau jalankan Putar 3D pada perangkat WebGL 2. Seret untuk berputar dan gulir untuk memperbesar. Kontrol lampu mengubah emisi material pada model baru, tanpa proyeksi sorot. Tombol ZIP menyediakan proyek hafiz-custom-v1. Ekstrak GLB dari models bila ingin menyusun adegan lain. Berkas *-source.zip khusus Blender, jangan dimuat ke Render Studio.
 
 | Paket | Isi | Radius ban desain |
 |---|---|---|
-| scoopy.zip | Skuter, jok dan pijakan, kemudi | 0,251 m |
+| scoopy.zip | Prestige Green seri 02, ban 100/90-12 | 0,2424 m |
 | ninja.zip | Motor sport, visor dan jok bertingkat | 0,310 m |
 | avanza.zip | MPV, 3 baris, 4 pintu | 0,311 m |
 | supra.zip | Kupe, 2 pintu | 0,332 m |
@@ -16,6 +16,14 @@ Pilih kendaraan, periksa empat gambar atau jalankan Putar 3D pada perangkat WebG
 | satria.zip | Demo asli Suzuki Satria FU V1, menunggu tinjauan | Lihat paket lama |
 
 Model baru adalah interpretasi bergaya sederhana tanpa logo, dengan ukuran perkiraan. Foto pada references.json digunakan untuk mempelajari siluet, tidak dibundel. Nama dan merek milik pemegangnya. Tidak ada klaim lisensi atau persetujuan produsen. Perbedaan bentuk dicatat di review. Kabin, sambungan, engsel dan komponen penggerak disederhanakan. Pemeriksaan visual terbatas pada gambar Blender, belum disetujui untuk pengambilan dekat.
+
+## Scoopy seri 02
+
+[Brosur Astra Honda Motor](https://imagewebsite.astra-honda.com/uploads/download/fa-e-brochure-honda-scoopy-1-27112026-033617.pdf#page=8). Perbandingan sudut foto ada di references.json. Warna dan profil mengikuti foto hijau, sedangkan desain panel dan stoplamp juga merujuk foto generasi sama dengan warna berbeda. Tidak menyertakan logo atau tekstur fotografi.
+
+Model GLB saat setang lurus memiliki panjang 1.869,2 mm dan lebar 693 mm. Jarak sumbu 1.251 mm. Titik duduk pengemudi 746 mm, penumpang 793 mm. Radius nominal ban 242,4 mm diperoleh dari 12 inci × 25,4 / 2 + 100 × 0,90. Tinggi model 1.213 mm termasuk spion. Brosur menyebut 1.075 mm, dasar pengukuran tinggi belum dipastikan. Skala selain ukuran teruji adalah perkiraan.
+
+Periksa bentuk dek dan bodi lewat Kanan dan Kiri. Lampu dan Buritan menampilkan detail optik. Panel menunjukkan angka statis. Kemudi memperlihatkan setang saat diputar. Indikator, garis grafis, pelek, sambungan, dan komponen mesin masih interpretasi. Tidak ada klaim presisi manufaktur. Untuk proyek baru, gunakan GLB dan radius terbaru secara berpasangan. Versi pertama tetap tersedia di commit a5db32e.
 
 ## Animasi dan pemasangan karakter
 
@@ -33,9 +41,12 @@ Blender 4.3, Python 3, Node 22. Bekerjalah pada salinan untuk membangun ulang. P
 python3 assets/handoff/restore_assets.py --extract --output ./hafiz-local-assets
 D=assets/vehicles
 blender -b --python-exit-code 1 -P $D/build.py -- scoopy ninja avanza supra carry
+blender -b $D/scoopy.blend --python-exit-code 1 -P $D/studio-scoopy.py -- 02136745 18
 python3 $D/pack.py
 python3 $D/drive.py
-for k in scoopy ninja avanza supra carry; do
+montage $D/scoopy[0-3].jpg -tile 2x2 -geometry 900x600+0+0 -quality 91 $D/scoopy.webp
+montage $D/scoopy[4-7].jpg -tile 2x2 -geometry 900x600+0+0 -quality 91 $D/scoopy-detail.webp
+for k in ninja avanza supra carry; do
   montage "$D/$k"?.jpg -tile 2x2 -geometry 720x480+0+0 -quality 88 "$D/$k.webp"
 done
 npm ci

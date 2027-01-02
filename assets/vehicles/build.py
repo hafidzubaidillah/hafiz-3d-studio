@@ -330,6 +330,8 @@ def moto():
  box((0,-.934,.459),(.264,.02,.113),black,.009,'Plate',(-.26,0,0))
  for s in [-1,1]:egg((s*.12,yy+.032,.811 if sport else .597),(.037,.047,.034),amber)
 
+exec((out/'scoopy.py').read_text())
+
 def build(k):
  global sc,parent,root,paint,dark,metal,seat,silver,gold,rubber,led,red,amber,screen,glass,black,car,sport,truck
  b.ops.wm.read_factory_settings(use_empty=True);sc=b.context.scene
@@ -343,9 +345,10 @@ def build(k):
  seat=mat('Seat','753d28' if k=='scoopy' else '3b4251',0,.67)
  led=mat('Headlight','d4f6ff');red=mat('Brake','e51727');amber=mat('Signal','ff8b14')
  screen=mat('Display','248bad');glass=mat('Glass','163451',.29,.132,.72)
- (auto if car else moto)()
+ (scoopy if k=='scoopy' else auto if car else moto)()
  sc.frame_set(1)
  b.ops.export_scene.gltf(filepath=str(out/(k+'.glb')),export_apply=True,export_extras=True,export_animation_mode='SCENE',export_frame_range=True,export_force_sampling=True)
+
  stage(k)
 
 def stage(k):
@@ -366,5 +369,6 @@ def stage(k):
   cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
   sc.frame_set(f);sc.render.filepath=str(out/(k+str(i)+'.jpg'))
   if not i:b.ops.wm.save_as_mainfile(filepath=str(out/(k+'.blend')))
+  if k=='scoopy':break
   b.ops.render.render(write_still=True)
 for k in sys.argv[sys.argv.index('--')+1:]:build(k)
