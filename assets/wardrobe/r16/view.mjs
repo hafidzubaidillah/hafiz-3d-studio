@@ -1,3 +1,4 @@
+import {subtitleFrame} from '../../engine/subtitles.mjs?v=1'
 import {wave,segment,envelope} from './dialogue.mjs?v=16.5'
 import {express,expressions} from './expression.mjs?v=16.5'
 import {hijab,shades} from './hijab.mjs?v=16.2'
@@ -91,6 +92,12 @@ async function init(){
  }
  let fade=1,fadeDuration=.46
  function jump(t){fade=1;seconds=t;resetFabric=true;alignVideo=true;play(false)}
+ const caption=$('caption'),panel=document.createElement('canvas'),subtitleAt=subtitleFrame(panel)
+ caption.oninput=()=>{dirty=true}
+ function captionCue(){
+  const text=caption.value.trim()
+  return text?{actor:(voice?.index??+speaker.value)?'girl':'boy',start:0,end:clips[mode.value],text}:null
+ }
  let voice=null
  const speaker=$('speaker'),recording=$('recording'),start=$('start'),look=$('look')
  const voiceControls=[speaker,recording,start,$('apply')]
@@ -201,7 +208,8 @@ async function init(){
     zip.file(file,a.bytes)
     return {id:i?'girl':'boy',file,position:[i?.51:-.51,0,0],clip}
    })
-   zip.file('project.json',JSON.stringify({format:'hafiz-custom-v1',clothVersion:16,clothWind:Number(wind.value)/100,duration:clips[clip],title:'HAFIZ | Kain R16',aspect:'landscape',background:'#dfe9f1',camera:voice&&clip==='Napas'?{eye:[0,1.2,2.25],target:[0,1.2,0],fov:30}:{eye:[0,1.02,4.55],target:[0,.83,0],fov:31},models},null,2))
+   const cue=captionCue()
+   zip.file('project.json',JSON.stringify({...(cue?{dialogue:[cue]}:{}),format:'hafiz-custom-v1',clothVersion:16,clothWind:Number(wind.value)/100,duration:clips[clip],title:'HAFIZ | Kain R16',aspect:'landscape',background:'#dfe9f1',camera:voice&&clip==='Napas'?{eye:[0,1.2,2.25],target:[0,1.2,0],fov:30}:{eye:[0,1.02,4.55],target:[0,.83,0],fov:31},models},null,2))
    const a=document.createElement('a')
    a.href=URL.createObjectURL(await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}}))
    a.download='HAFIZ-R16-'+clip+'.zip';document.body.append(a);a.click();a.remove()
@@ -303,6 +311,12 @@ async function init(){
    ctx.clearRect(0,0,w,h)
    if(!renderer&&!video)for(const a of actors)wire(a,ctx,camera,w,h)
    if(show.checked)actors.forEach((a,i)=>drawRig(a,i,w,h))
+   const box=subtitleAt(captionCue(),seconds,16/9)
+   if(box){
+    const width=Math.min(w,16*h/9)*box.w
+    const height=width*panel.height/panel.width
+    ctx.drawImage(panel,(w-width)/2,h*(1-box.bottom)-height,width,height)
+   }
    const t=seconds
    const title=t<1.8?'Berjalan':t<2.65?'Mempercepat':t<4.1?'Berlari':t<5.16?'Melambat':t<6.1?'Berjalan':t<d-5?'Berhenti':t<d-3.35?'Menurunkan badan':t<d-2?'Duduk':t<d-.24?'Bangkit':'Berdiri'
    $('phase').textContent=mode.value==='Rangkaian'?title+'  ·  '+gait(mode.value,t).z.toFixed(2).replace('.',',')+' m':mode.selectedOptions[0].text

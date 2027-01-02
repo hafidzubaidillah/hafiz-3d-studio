@@ -1,3 +1,4 @@
+import {subtitleFrame} from './engine/subtitles.mjs?v=1';
 import {applyR5} from './engine/r5-assets.js?v=1';
 import {applyMount,validateMounts} from './engine/mount.js?v=5.3.73';
 import {compileWearables} from './engine/wearables.js?v=5.3.72';
@@ -65,7 +66,7 @@ if(r.isCPU){
  $('safeViewport').before(notice);
 }
 r.shadowMap.enabled=!r.isCPU;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;
-const scene=new T.Scene();scene.background=new T.Color(0xd6c9b8);scene.fog=new T.Fog(0xd6c9b8,15,40);const camera=new T.PerspectiveCamera(35,16/9,.1,100);const ambient=new T.HemisphereLight(0xfff4df,0x77849b,2);scene.add(ambient);const sun=new T.DirectionalLight(0xffe4bf,3);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);const town=new T.Group();scene.add(town);world(town);const room=bedroom(scene);let actor=hafizChibi();scene.add(actor.root);let resetPose=snapshotPose(actor);const fadeScene=new T.Scene(),fadeCamera=new T.Camera();const fadeMaterial=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});const fadeQuad=new T.Mesh(new T.PlaneGeometry(2,2),fadeMaterial);fadeQuad.frustumCulled=false;fadeScene.add(fadeQuad);const subtitleScene=new T.Scene(),subtitleCanvas=document.createElement('canvas');subtitleCanvas.width=1024;subtitleCanvas.height=192;const subtitleCtx=subtitleCanvas.getContext('2d'),subtitleTex=new T.CanvasTexture(subtitleCanvas);subtitleTex.colorSpace=T.SRGBColorSpace;const subtitleMat=new T.MeshBasicMaterial({map:subtitleTex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});const subtitleQuad=new T.Mesh(new T.PlaneGeometry(1,1),subtitleMat);subtitleQuad.frustumCulled=false;subtitleScene.add(subtitleQuad);let lastSubtitle='';
+const scene=new T.Scene();scene.background=new T.Color(0xd6c9b8);scene.fog=new T.Fog(0xd6c9b8,15,40);const camera=new T.PerspectiveCamera(35,16/9,.1,100);const ambient=new T.HemisphereLight(0xfff4df,0x77849b,2);scene.add(ambient);const sun=new T.DirectionalLight(0xffe4bf,3);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);const town=new T.Group();scene.add(town);world(town);const room=bedroom(scene);let actor=hafizChibi();scene.add(actor.root);let resetPose=snapshotPose(actor);const fadeScene=new T.Scene(),fadeCamera=new T.Camera();const fadeMaterial=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthTest:false,depthWrite:false,toneMapped:false});const fadeQuad=new T.Mesh(new T.PlaneGeometry(2,2),fadeMaterial);fadeQuad.frustumCulled=false;fadeScene.add(fadeQuad);const subtitleScene=new T.Scene(),subtitleCanvas=document.createElement('canvas');const subtitleAt=subtitleFrame(subtitleCanvas),subtitleTex=new T.CanvasTexture(subtitleCanvas);subtitleTex.colorSpace=T.SRGBColorSpace;const subtitleMat=new T.MeshBasicMaterial({map:subtitleTex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});const subtitleQuad=new T.Mesh(new T.PlaneGeometry(1,1),subtitleMat);subtitleQuad.frustumCulled=false;subtitleScene.add(subtitleQuad);
 $('air').onchange=$('dof').onchange=()=>{if(projectValid)draw(+$('seek').value)};
 $('surfaces').onchange=()=>{if(projectValid&&dynamic){finishSurfaces(dynamic,$('surfaces').checked);lens.reset();draw(+$('seek').value)}};
 $('sourcesOnly').onchange=$('day').onchange=$('cine').onchange=$('living').onchange=()=>{lens.reset();if(projectValid)draw(+$('seek').value)};
@@ -74,37 +75,12 @@ const roomFrame=windowFrame(),contacts=contactLayer(scene);
 const paintSources=sourceLighting(scene,sun);
 const visual=createVisual(r,scene,camera,sun,$('visualMode'));
 $('visualMode').onchange=()=>{lens.reset();visual.release();if(projectValid)draw(+$('seek').value)};
-function drawSubtitle(cue){
- if(!cue)return;
- const portrait=camera.aspect<1,ctx=subtitleCtx;
- const key=cue.actor+' '+cue.text+' '+portrait;
- if(key!==lastSubtitle){
-  ctx.clearRect(0,0,1024,192);
-  let font=53,rows;
-  do{
-   ctx.font='bold '+font+'px sans-serif';
-   rows=[''];
-   for(const word of cue.text.split(/\s+/)){
-    const last=rows.length-1,line=(rows[last]+' '+word).trim();
-    if(rows[last]&&ctx.measureText(line).width>925)rows.push(word);
-    else rows[last]=line;
-   }
-   font--;
-  }while(rows.length>2&&font>29);
-  if(rows.length>2)rows=[rows[0],rows.slice(1).join(' ')];
-  const actor=cue.actor.toUpperCase();
-  const width=Math.min(1004,Math.max(240,...rows.map(x=>ctx.measureText(x).width+76)));
-  const height=rows.length===1?119:177;
-  ctx.fillStyle='rgba(9,17,34,.9)';ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(512-width/2,184-height,width,height,26);else ctx.rect(512-width/2,184-height,width,height);ctx.fill();
-  ctx.textAlign='center';ctx.fillStyle='#ffffff';
-  rows.forEach((x,i)=>ctx.fillText(x,512,157-58*(rows.length-i-1),926));
-  ctx.font='bold 32px sans-serif';ctx.fillStyle='#ffda7b';
-  ctx.fillText(actor,512,226-height,width-28);
-  subtitleTex.needsUpdate=true;lastSubtitle=key;
- }
- const w=portrait?1.48:1.4,h=w*192/1024*camera.aspect;
- subtitleQuad.scale.set(w,h,1);subtitleQuad.position.set(portrait?-.133333:0,portrait?-.58+h/2:-1+h/2+.045,0);
+function drawSubtitle(cue,time){
+ const frame=subtitleAt(cue,time,camera.aspect);
+ if(!frame)return;
+ const {dirty,w,h,bottom}=frame;
+ if(dirty)subtitleTex.needsUpdate=true;
+ subtitleQuad.scale.set(2*w,2*h,1);subtitleQuad.position.set(0,-1+2*bottom+h,0);
  const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(subtitleScene,fadeCamera)}finally{r.autoClear=auto}
 }
 $('engineVersion').textContent='HAFIZ 5.3.73 · R5'+(r.isCPU?' · CPU':' · WebGL');
@@ -238,13 +214,14 @@ paintPov(view.pov&&castActors.get(view.pov.actor).joints.head,()=>renderLook(r,s
 if(join?.mix){
  paintView(join.a);saveView();paintView(join.b);mixView(1-join.u);
 }else paintView(shot);
-if(!capturingPhone)paintOpening(r,fadeCamera,shot,screen,camera.aspect);if(cue&&!capturingPhone&&!phoneInsert)drawSubtitle(cue);camera.up.set(0,1,0);
+if(!capturingPhone)paintOpening(r,fadeCamera,shot,screen,camera.aspect);if(cue&&!capturingPhone&&!phoneInsert)drawSubtitle(cue,screen);camera.up.set(0,1,0);
 if(c.fade>0){fadeMaterial.opacity=c.fade;const auto=r.autoClear;r.autoClear=false;try{r.clearDepth();r.render(fadeScene,fadeCamera)}finally{r.autoClear=auto}}}
 let independent=null;
 function draw(t){
  t=pictureTime(t,p.duration);
 if(independent){
  visual.release();independent.draw(t,r,camera,(sc,paint)=>{detailPass?.apply(sc);renderLook(r,sc,t,p.look,p.lightOrigin,paint)});
+ if(Array.isArray(p.dialogue))drawSubtitle(dialogueAt(p.dialogue,t,p.duration),t);
  $('trackInfo').textContent='Custom 3D · '+(p.models?.length??0)+' GLB · '+describeTracks(tracks,t);
  return
 }
